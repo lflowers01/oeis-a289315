@@ -1,0 +1,102 @@
+/-
+Copyright 2026 Lucas Flowers.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+module
+
+public import Solution
+public import OeisA289315.Convergents
+
+/-!
+# Meaning, Non-Vacuity, Sign-Lock, and Transitive Axiom Audit for `OeisA289315`
+
+Verifies:
+1. Arithmetic sign lock (`+∏ c_j` vs `(-1)^m * ∏ c_j`) on concrete `q = 4, m = 1` witness.
+2. Concrete OEIS partial-numerator sequences (`CF1` and `CF2`) at `q = 4` (`A289315`),
+   `q = 3` (`A289314`), and `q = 2` (`A005321`).
+3. Concrete Hankel determinant evaluations at `q = 4` for `m = 0, 1, 2, 3`.
+4. Proved equality bridge (`fishburnSeq_eq_catTable`) identifying `fishburnSeq q n` with the
+   computable Rogers–Stieltjes table entry `catTable q n 0`.
+5. `#print axioms` checks on all nine `comparator.json` headline theorems.
+-/
+
+@[expose] public section
+
+namespace OeisA289315
+
+open scoped Polynomial PowerSeries.WithPiTopology
+
+/-- Arithmetic sign lock at `q = 4, m = 1`: `[X^1](F_4(X) * Q_1(X) - P_1(X)) = +3` (`+c_1`, not `-3`). -/
+theorem audit_cf1_sign_lock_q4_m1 :
+    PowerSeries.coeff 1
+      (fishburnGF (4 : ℤ) * (cf1ConvQ (4 : ℤ) 1 : PowerSeries ℤ) -
+        (cf1ConvP (4 : ℤ) 1 : PowerSeries ℤ)) = 3 := by
+  rw [((bala_cf1_parametric (4 : ℤ)).2 1).2.2]
+  decide
+
+/-- Concrete Bala `CF1` and `CF2` partial-numerator locks at `q = 4` (`OEIS A289315`). -/
+theorem audit_bala_a289315_cf_coeffs :
+    (cf1Coeff (4 : ℤ) 1 = 3 ∧ cf1Coeff (4 : ℤ) 2 = 9 ∧
+      cf1Coeff (4 : ℤ) 3 = 60 ∧ cf1Coeff (4 : ℤ) 4 = 225 ∧
+      cf1Coeff (4 : ℤ) 5 = 1008 ∧ cf1Coeff (4 : ℤ) 6 = 3969) ∧
+    (cf2Coeff (4 : ℤ) 0 = 3 ∧ cf2Coeff (4 : ℤ) 1 = 12 ∧
+      cf2Coeff (4 : ℤ) 2 = 45 ∧ cf2Coeff (4 : ℤ) 3 = 240 ∧
+      cf2Coeff (4 : ℤ) 4 = 945 ∧ cf2Coeff (4 : ℤ) 5 = 4032) := by
+  decide
+
+/-- Concrete Bala `CF1` and `CF2` partial-numerator locks at `q = 3` (`OEIS A289314`). -/
+theorem audit_bala_a289314_cf_coeffs :
+    (cf1Coeff (3 : ℤ) 1 = 2 ∧ cf1Coeff (3 : ℤ) 2 = 4 ∧
+      cf1Coeff (3 : ℤ) 3 = 24 ∧ cf1Coeff (3 : ℤ) 4 = 64 ∧
+      cf1Coeff (3 : ℤ) 5 = 234 ∧ cf1Coeff (3 : ℤ) 6 = 676) ∧
+    (cf2Coeff (3 : ℤ) 0 = 2 ∧ cf2Coeff (3 : ℤ) 1 = 6 ∧
+      cf2Coeff (3 : ℤ) 2 = 16 ∧ cf2Coeff (3 : ℤ) 3 = 72 ∧
+      cf2Coeff (3 : ℤ) 4 = 208 ∧ cf2Coeff (3 : ℤ) 5 = 702) := by
+  decide
+
+/-- Concrete Bala `CF1` and `CF2` partial-numerator locks at `q = 2` (`OEIS A005321`). -/
+theorem audit_bala_a005321_cf_coeffs :
+    (cf1Coeff (2 : ℤ) 1 = 1 ∧ cf1Coeff (2 : ℤ) 2 = 1 ∧
+      cf1Coeff (2 : ℤ) 3 = 6 ∧ cf1Coeff (2 : ℤ) 4 = 9 ∧
+      cf1Coeff (2 : ℤ) 5 = 28 ∧ cf1Coeff (2 : ℤ) 6 = 49) ∧
+    (cf2Coeff (2 : ℤ) 0 = 1 ∧ cf2Coeff (2 : ℤ) 1 = 2 ∧
+      cf2Coeff (2 : ℤ) 2 = 3 ∧ cf2Coeff (2 : ℤ) 3 = 12 ∧
+      cf2Coeff (2 : ℤ) 4 = 21 ∧ cf2Coeff (2 : ℤ) 5 = 56) := by
+  decide
+
+/-- Concrete Hankel determinant evaluations for `OEIS A289315` (`q = 4`, `m = 0..3`). -/
+theorem audit_a289315_hankel_dets :
+    (fishburnHankel (4 : ℤ) 0).det = 1 ∧
+      (fishburnHankel (4 : ℤ) 1).det = 1 ∧
+      (fishburnHankel (4 : ℤ) 2).det = 27 ∧
+      (fishburnHankel (4 : ℤ) 3).det = 9841500 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [(fishburn_hankel_det (4 : ℤ) _).2] <;> decide
+
+/-- Proved equality bridge identifying `fishburnSeq` with computable `catTable`. -/
+theorem audit_fishburnSeq_eq_catTable (q : ℤ) (n : ℕ) :
+    fishburnSeq q n = catTable q n 0 :=
+  fishburnSeq_eq_catTable q n
+
+-- Transitive axiom locks on all nine `comparator.json` target theorems:
+#print axioms OeisA289315.fishburnGF_hasSum
+#print axioms OeisA289315.bala_continuant_eval_bridge
+#print axioms OeisA289315.bala_cf1_cf2_contraction_eq
+#print axioms OeisA289315.bala_cf1_parametric
+#print axioms OeisA289315.bala_cf2_parametric
+#print axioms OeisA289315.bala_cf1_cf2_tendsto
+#print axioms OeisA289315.fishburn_hankel_det
+#print axioms OeisA289315.bala_oeis_a005321_a289314_a289315
+#print axioms OeisA289315.fishburn_initial_values_and_boundary_locks
+
+end OeisA289315

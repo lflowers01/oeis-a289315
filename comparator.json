@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA289315.fishburnGF_hasSum",
+    "OeisA289315.bala_continuant_eval_bridge",
+    "OeisA289315.bala_cf1_cf2_contraction_eq",
+    "OeisA289315.bala_cf1_parametric",
+    "OeisA289315.bala_cf2_parametric",
+    "OeisA289315.bala_cf1_cf2_tendsto",
+    "OeisA289315.fishburn_hankel_det",
+    "OeisA289315.bala_oeis_a005321_a289314_a289315",
+    "OeisA289315.fishburn_initial_values_and_boundary_locks"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

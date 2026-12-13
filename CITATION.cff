@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this formalization or companion paper, please cite it as below."
+title: "Stieltjes Continued Fractions and Hankel Determinants for Generalized q-Fishburn Generating Functions"
+type: software
+version: "1.0.0"
+# Aligned with lakefile.toml version = "1.0.0". Pre-release submission snapshot; add public repository-code and Zenodo DOI after P10 release and P12 registration.
+license: "Apache-2.0"
+authors:
+  - family-names: "Flowers"
+    given-names: "Lucas"
+    affiliation: "Purdue University"
+    email: "flower58@purdue.edu"
+keywords:
+  - "Fishburn matrices"
+  - "interval orders"
+  - "Stieltjes continued fractions"
+  - "Jacobi continued fractions"
+  - "Hankel determinants"
+  - "q-binomial coefficients"
+  - "OEIS A289315"
+  - "OEIS A289314"
+  - "OEIS A005321"
+  - "Lean 4"
+  - "Mathlib"
+  - "formal verification"
+preferred-citation:
+  type: article
+  title: "Stieltjes Continued Fractions and Hankel Determinants for Generalized q-Fishburn Generating Functions"
+  authors:
+    - family-names: "Flowers"
+      given-names: "Lucas"
+      affiliation: "Purdue University"
+  year: 2026
+  notes: "Companion manuscript included at paper/paper.pdf in this submission snapshot."
