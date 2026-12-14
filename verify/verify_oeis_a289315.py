@@ -47,8 +47,9 @@ checks that cannot be stripped by `python -O`, requiring `--deg >= 15`; default
      q-Meixner specialization at Q = 1/q, b = 1, c = -1 (q in {2, 3, 4}: Newton
      moments k = 0..5, leading coefficient kappa_n = (-1)^n Q^(n^2)/(Q;Q)_n,
      L(p_0) = 1, L(Y^r p_n(Y)) = 0 for 0 <= r < n <= 5, and 3-term recurrence
-     k = 0..3), (q, y)-Fubini S-fraction (q in {2, 3, 4}, y in {-2, -1, 1, 2},
-     degree 10, plus Q(q) substitution alpha_m * (-(q - 1)) == c_m(q) at y = -1),
+     k = 0..3), conjectural (q, y)-Fubini S-fraction under S_q(n, k) = [k]_q S_q(n-1, k) +
+     S_q(n-1, k-1) (q in {2, 3, 4}, y in {-2, -1, 1, 2}, degree 10, plus exact Q(q)
+     numerator scaling alpha_m(q, -1) * (-(q - 1)) == c_m(q) at y = -1),
      and inverse binomial transform B_inv_q(x) = F_q(x/(1+x))/(1+x) (degree 10
      for q in {2, 3, 4}, matching hard-coded OEIS A005327(n + 1) prefix for q = 2,
      0 <= n <= 6; Hwang, Jin, and Schlosser 2023, Sec. 5.3).
@@ -834,7 +835,7 @@ def verify_companions() -> dict:
                     rhs_m[d] += lk_m * monic_m[k - 1][d]
             require([Fraction(0)] + monic_m[k] == rhs_m, f"q-Meixner 3-term recurrence at q={q_int}, k={k}")
 
-    # 4. (q, y)-Fubini S-fraction (degree 10) & inverse binomial transform B_inv_q(x) = F_q(x/(1+x))/(1+x)
+    # 4. Conjectural (q, y)-Fubini S-fraction (degree 10, S_q(n,k) = [k]_q S_q(n-1,k) + S_q(n-1,k-1)), exact y=-1 scaling, & B_inv_q(x)
     for q in (2, 3, 4):
         deg = 10
         sz = deg + 1

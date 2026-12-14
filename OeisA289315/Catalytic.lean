@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 # Catalytic Column Series and Zero-Division Unit Tail Unfoldings (Lemmas L1–L5)
 
 Establishes:
-* **Lemma L1**: Rational-basis valuation, leading coefficient, shift identity, and `HasSum`
-  equivalence for `fishburnGF`.
+* **Lemma L1**: Rational-basis lower-degree vanishing, degree-`n` coefficient, shift identity,
+  and `HasSum` equivalence for `fishburnGF`.
 * **Lemma L2**: Division-free Gaussian `q`-binomial absorption over any `CommRing R`.
 * **Lemma L3**: Three-term polynomial recurrence for `catWeight`.
 * **Lemma L4**: Three-term recurrences for `catColSeries` and `catUnitSeries`.

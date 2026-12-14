@@ -18,9 +18,11 @@ project:
     Bala conjectured two Stieltjes continued fractions (CF1 and CF2) for F_q(X) at q = 4, 3, 2
     on OEIS A289315, A289314, and A005321. Informally over Q(q), the contracted Jacobi
     recurrence parameters also arise from a formal specialization (Q = q^-1, b = 1, c = -1,
-    Y = 1 - v, outside the parameter range 0 < bQ < 1, c > 0 of the standard positive discrete
-    q-Meixner weight, though positive-definite for integers q >= 2 by Theorem 1.4) of the
-    q-Meixner polynomials (Koekoek and Swarttouw 1998, Section 3.13, eqs. 3.13.1 and 3.13.4),
+    Y = 1 - v, outside the parameter range 0 < Q < 1, 0 < b < Q^-1, c > 0 of the standard
+    positive discrete q-Meixner weight at v = Q^-x on Q^-N, though for integers q >= 2 the
+    positive Hankel determinants of Theorem 1.4 make the Hankel matrices and moment functional
+    positive-definite) of the q-Meixner polynomials (Koekoek and Swarttouw 1998, Section 3.13,
+    eqs. 3.13.1, 3.13.2, and 3.13.4),
     whose positive-degree specialized polynomials are annihilated by L(Y^m) = [X^m] F_q(X)
     (L(p_0) = 1, L(p_n) = 0 for n >= 1). Formulating Bala's CF1 and CF2 conjectures over an
     arbitrary commutative ring R without fraction-field localizations or Q = q^-1 inversions,
@@ -123,13 +125,13 @@ sources:
       - "Vit Jelinek"
     id: "https://doi.org/10.1016/j.jcta.2011.11.010"
     type: "paper"
-    location: "Journal of Combinatorial Theory, Series A 119 (3) (2012), 599-614 (preprint https://arxiv.org/abs/1106.2261v1): Theorem 2.1 (at v = w = x = y = q - 1 across the four primitive element classes plus empty matrix), Corollary 2.4 (q = 2), and Section 3 (self-dual interval orders)"
+    location: "Journal of Combinatorial Theory, Series A 119 (3) (2012), 599-614 (preprint https://arxiv.org/abs/1106.2261v1): Theorem 2.1 (at v = w = x = y = q - 1 across the four primitive element classes plus empty matrix), Corollary 2.4 (q = 2), and Section 3, Theorem 3.1 (self-dual interval orders)"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
       Supplies the combinatorial background identifying F_q(X) (after adding 1 for the empty
       0 x 0 matrix at v = w = x = y = q - 1 in Theorem 2.1, with Corollary 2.4 giving q = 2
-      and Section 3 developing self-dual interval orders separately) as the ordinary generating
+      and Section 3, Theorem 3.1 developing self-dual interval orders separately) as the ordinary generating
       function of n x n Fishburn matrices over {0, ..., q - 1}. Challenge.lean and
       OeisA289315/Defs.lean take the algebraic series fishburnGF q as input; Jelinek's general
       combinatorial theorem remains external to Lean and Python, while
@@ -141,22 +143,23 @@ sources:
       - "Rene F. Swarttouw"
     id: "https://tudelft.roelofkoekoek.nl/documents/as98.pdf"
     type: "paper"
-    location: "Delft University of Technology, Report 98-17 (1998), Section 3.13 (q-Meixner), pp. 97-98, equations (3.13.1) and (3.13.4)"
+    location: "Delft University of Technology, Report 98-17 (1998), Section 3.13 (q-Meixner), pp. 97-98, equations (3.13.1), (3.13.2), and (3.13.4)"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
       Classical hypergeometric reference whose q-Meixner polynomials M_n(v; b, c; Q), under the
       informal algebraic specialization Q = q^-1, b = 1, c = -1 and Y = 1 - v over Q(q) (outside
-      the parameter range c > 0, 0 < Q < 1, 0 < bQ < 1 of the standard positive discrete
-      q-Meixner weight; see also Alvarez-Nodarse and Duran 2015,
+      the parameter range c > 0, 0 < Q < 1, 0 < b < Q^-1 of the standard positive discrete
+      q-Meixner weight at v = Q^-x on Q^-N; see also Alvarez-Nodarse and Duran 2015,
       https://doi.org/10.1016/j.jmaa.2014.11.011, Section 4; though for integers q >= 2 the
       positive Hankel determinants of Theorem 1.4 make the moment
       functional L(Y^m) = [X^m] F_q(X) positive-definite on R[Y] and on R[v] via v = 1 - Y),
       yield monic polynomials p_n(Y) = kappa_n^-1 M_n(1 - Y; 1, -1; Q) (kappa_n =
       (-1)^n Q^(n^2)/(Q; Q)_n) with recurrence parameters b_k(q) and lambda_k(q) satisfying
       L(p_0) = 1 and L(p_n) = 0 for n >= 1 via L((v; Q)_k) = Q^-k (Q; Q)_k and (1; Q)_n = 0.
-      Keeping this Q(q) derivation and ring transfer informal in Remark 3.6, our Lean 4 package
-      proves the results directly in PowerSeries R over any CommRing R.
+      Remark 3.6 develops only this rational-function-field Q(q) specialization (without a
+      ring-transfer proof), while our Lean 4 package proves the results directly over the
+      coefficient ring in PowerSeries R.
   - title: "Asymptotics and statistics on Fishburn matrices: Dimension distribution and a conjecture of Stoimenow"
     authors:
       - "Hsien-Kuei Hwang"
@@ -169,12 +172,16 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       Tabulates the ordinary generating functions F_q(z) for q = 2, 3, 4 (Section 5.1, Table 1),
-      derives saddle-point asymptotics with the q-series constant kappa_HJS(q) in Section 5.1
-      (denoted H(1) there, distinct from the formal series H_q(w) in Remark 5.3(b); Vaclav
-      Kotesovec recorded the squared q-Pochhammer form (q^-1; q^-1)_infty^2 at q = 2, 3, 4 on
-      OEIS A005321, A289314, and A289315), proves generalized Andresen-Kjeldsen recurrences
-      (Section 5.2), and tabulates the q = 2 inverse-binomial series B_inv_2(X) =
-      F_2(X/(1 + X))/(1 + X) in OEIS A005327 (starting at index 1, pinned
+      derives the fixed-dimension asymptotics with the q-series constant kappa_HJS(q) by
+      partial-fraction decomposition in Section 5.1 (denoted H(1) there, distinct from the formal
+      series H_q(w) in Remark 5.3(b), whereas their saddle-point analysis in Sections 2-4 treats
+      the fixed-size problem; Vaclav Kotesovec recorded the squared q-Pochhammer form
+      (q^-1; q^-1)_infty^2 at q = 2, 3, 4 on OEIS A005321, A289314, and A289315), analyzes the
+      binary (q = 2) recurrences originally introduced by E. Andresen and K. Kjeldsen (Discrete
+      Math. 14(2):103-119, 1976, https://doi.org/10.1016/0012-365X(76)90054-6) to derive
+      bivariate generating functions and asymptotics in Section 5.2, and tabulates the q = 2
+      inverse-binomial series B_inv_2(X) = F_2(X/(1 + X))/(1 + X) in OEIS A005327 (starting at
+      index 1, pinned
       https://github.com/oeis/oeisdata/blob/f2bf7df1b8db4aa91a1db6d8888f4c24ae095528/seq/A005/A005327.seq,
       blob 0ba44a8fde70406b4953f841f088e19b76fb3c84) in Section 5.3 without continued fractions
       or Hankel determinants.
@@ -209,17 +216,29 @@ sources:
       - "Jiang Zeng"
     id: "https://doi.org/10.1016/0377-0427(93)e0211-4"
     type: "paper"
-    location: "Journal of Computational and Applied Mathematics 57 (3) (1995), 413-424 (preprint Seminaire Lotharingien de Combinatoire B24e, 1990, https://www.mat.univie.ac.at/~slc/opapers/s24zeng.html)"
+    location: "Journal of Computational and Applied Mathematics 57 (3) (1995), 413-424 (preprint Seminaire Lotharingien de Combinatoire B24e, 1990, https://www.mat.univie.ac.at/~slc/opapers/s24zeng.html): Theorem 1, eq. (1.4), and Lemma 3"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
       Establishes continued-fraction expansions for the ordinary generating functions of the
-      q-Stirling numbers (without the ordered-block [k]_q! factor). Inserting the [k]_q! factor
-      gives the (q, y)-Fubini series sum_{n >= 0} (sum_{k=0}^n S_q(n, k) [k]_q! y^k) t^n tested
-      to degree 10 in verify/verify_oeis_a289315.py, whose Q(q) specialization y = -1,
-      t = -(q - 1)X divides by q - 1 to match CF1; our Lean formalization instead proves CF1
-      and CF2 directly from the rational-product series F_q(X) over any CommRing R without
-      dividing by q - 1.
+      unweighted q-Stirling numbers S_q(n, k) = [k]_q S_q(n - 1, k) + S_q(n - 1, k - 1)
+      (S_q(0, 0) = 1, without the ordered-block [k]_q! factor). Inserting [k]_q! gives the
+      (q, y)-Fubini series sum_{n >= 0} (sum_{k=0}^n S_q(n, k) [k]_q! y^k) t^n, whose general
+      two-parameter S-fraction is conjectural here (tested only through degree 10 at selected q
+      and y in verify/verify_oeis_a289315.py), distinct from the exact algebraic numerator
+      scaling alpha_m(q, -1) * (-(q - 1)) = c_m(q) at y = -1 over Q(q); our Lean formalization
+      instead proves CF1 and CF2 directly from the rational-product series F_q(X) over any
+      CommRing R without dividing by q - 1.
+
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/4d0f6c3af2ad0b8104d4a34426cb8b849b543efd/proofs/oeis-a022493.lean"
+    relationship: "other"
+    note: >-
+      Neighboring Lean 4 formalization in lefttosolve2/open-math-agents (Issue #125282) of S.
+      Gladkovskii's Euler continued-fraction rewrite of partial sums sum prod (1 - (1 - x)^i)
+      for the weight-counted Fishburn numbers OEIS A022493. Distinct from the dimension-counted
+      Fishburn conjectures (OEIS A005321, A289314, A289315) and their supporting sources; this
+      package neither imports nor adapts that file.
 
 status:
   scope: >-
@@ -415,13 +434,16 @@ fidelity:
     sign lock at q = 4, m = 1, explicit Hankel locks at q = 4, m = 0..3 only, and
     audit_fishburnSeq_eq_catTable, while #print axioms inspects the nine selected declarations
     and leanprover/comparator enforces comparator.json. In the manuscript, Proposition 2.3's
-    direct series expansion and Section 4's matrix-continuant, even-elimination, and auxiliary
-    even J-continuant (P^J_k, Q^J_k) arguments are prose proof routes (Lean instead uses
-    catTable + decide, genConv shift/linearity, coupled odd/even invariants, and
-    cf1_remainder_pair). Remarks 3.6 (informal Q(q) q-Meixner specialization and ring transfer)
-    and 5.3 (Mobius q = 2 obstruction, H_q(w) = G_q(-w) rational s_3/s_5 non-integrality,
-    shifted Hankel formula, and Stieltjes moment positivity for integers q >= 2) are informal
-    companion discussions backed by bounded checks in verify/verify_oeis_a289315.py.
+    direct series expansion, Propositions 4.1-4.2's matrix-continuant and even-elimination
+    proofs, and Lemma 4.3's auxiliary even J-continuant definitions (P^J_k, Q^J_k) and equality
+    to (P^(1)_{2k}, Q^(1)_{2k}) are prose proof routes (Lean instead uses catTable + decide,
+    genConv shift/linearity, coupled odd/even invariants, and proves the full even remainder
+    identity directly in the even conjunct of unselected cf1_remainder_pair). Remark 3.6
+    (developing the rational-function-field Q(q) q-Meixner specialization without a ring-transfer
+    proof, as Lean works directly over CommRing R) and Remark 5.3 (Mobius q = 2 obstruction,
+    H_q(w) = G_q(-w) rational s_3/s_5 non-integrality, shifted Hankel formula, and Stieltjes
+    moment positivity for integers q >= 2) are informal companion discussions backed by bounded
+    checks in verify/verify_oeis_a289315.py.
     (4) Module split and targeted Mathlib imports: Challenge.lean and OeisA289315/Defs.lean
     import nine targeted public Mathlib.* modules (zero umbrella import Mathlib), and
     Solution.lean imports OeisA289315/{Defs,Catalytic,Convergents,Hankel}.lean without
@@ -521,7 +543,7 @@ alignment:
 acknowledgements: >-
   Mathlib (v4.36.0); Peter Bala, N. J. A. Sloane, Vladeta Jovovic, Vladimir Kruchinin, Vaclav
   Kotesovec, and the OEIS Foundation;
-  T. Lockman Greenough, Vit Jelinek, Hsien-Kuei Hwang, Emma Yu Jin, Michael J. Schlosser,
+  E. Andresen, K. Kjeldsen, T. Lockman Greenough, Vit Jelinek, Hsien-Kuei Hwang, Emma Yu Jin, Michael J. Schlosser,
   Roelof Koekoek, Rene F. Swarttouw, Rogelio Alvarez-Nodarse, Antonio J. Duran, Thomas J.
   Stieltjes, Leonard J. Rogers, Hubert S. Wall,
   Philippe Flajolet, Alan D. Sokal, and Jiang Zeng for prior work on Fishburn matrices,

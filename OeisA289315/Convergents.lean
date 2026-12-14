@@ -26,9 +26,9 @@ Establishes:
   denominators `(cf1ConvQ q m).coeff 0 = (cf2ConvQ q m).coeff 0 = 1`.
 * **Lemma L7**: Coupled continuant invariant proving `(cf1ConvP, cf1ConvQ)` and `(cf2ConvP, cf2ConvQ)`
   agree at all odd indices `2 * k + 1` (and `cf1TruncEval q (2 * k) = cf2TruncEval q (2 * k)`).
-* **Lemma L8**: Exact formal remainder formulas for `CF1` and `CF2`, `X^m`-adic valuation/leading
-  coefficients, coefficient stabilization for `d ≤ n`, `WithPiTopology` `Tendsto`, and concrete
-  OEIS/degenerate boundary evaluations (`q = 2, 3, 4, 1, 0, -1`).
+* **Lemma L8**: Exact formal remainder formulas for `CF1` and `CF2`, degree-`m` coefficient and
+  order lower bound, coefficient stabilization for `d ≤ n`, `WithPiTopology` `Tendsto`, and
+  concrete OEIS/degenerate boundary evaluations (`q = 2, 3, 4, 1, 0, -1`).
 -/
 
 @[expose] public section
