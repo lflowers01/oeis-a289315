@@ -226,15 +226,17 @@ Throughout this section, $R$ is an arbitrary commutative ring and $q \in R$. Our
 \centering
 \begin{tikzpicture}[>=stealth, font=\footnotesize,
   box/.style={draw=black!70, rounded corners=3pt, fill=gray!8, inner sep=4.5pt, align=center}]
-  \node[box, text width=1.60in] (basis) at (0, 1.55) {Rational basis $B_n(X)$\\and shift Lemma~\ref{lem:basis}\\$B_{n+1} = X(B_n - (q^{n+1}-1)B_{n+1})$};
-  \node[box, text width=1.60in] (qbin) at (0, 0) {$q$-Binomial absorption\\Lemma~\ref{lem:qbinom} (\texttt{qBinom\_absorption})\\$(q^{k+1}-1)\qbin{m}{k+1} = (q^{m-k}-1)\qbin{m}{k}$};
-  \node[box, text width=1.68in] (wstep) at (4.95, 0.78) {Catalytic weight step\\Lemma~\ref{lem:weight-step} (\texttt{catWeight\_step})\\and unit series $\widetilde{C}_k(X)$ (Prop.~\ref{prop:col-rec})};
-  \node[box, text width=1.68in] (tails) at (9.90, 1.55) {Unit tails $J_k, G_m, D_m$\\and remainder rates\\Theorem~\ref{thm:bala-main} ($\CFone, \CFtwo$)};
-  \node[box, text width=1.68in] (hankel) at (9.90, 0) {Rogers--Stieltjes $L_m D_m L_m^T$\\and Hankel determinant\\Theorem~\ref{thm:hankel-main} ($\det H_m(q)$)};
-  \draw[thick, ->] (basis.east) -- ([yshift=4pt]wstep.west);
-  \draw[thick, ->] (qbin.east) -- ([yshift=-4pt]wstep.west);
-  \draw[thick, ->] ([yshift=4pt]wstep.east) -- (tails.west);
-  \draw[thick, ->] ([yshift=-4pt]wstep.east) -- (hankel.west);
+  \node[box, text width=1.60in] (basis) {Rational basis $B_n(X)$\\and shift Lemma~\ref{lem:basis}\\$B_{n+1} = X(B_n - (q^{n+1}-1)B_{n+1})$};
+  \node[box, text width=1.60in, below=0.38cm of basis] (qbin) {$q$-Binomial absorption\\Lemma~\ref{lem:qbinom} (\texttt{qBinom\_absorption})\\$(q^{k+1}-1)\qbin{m}{k+1} = (q^{m-k}-1)\qbin{m}{k}$};
+  \coordinate (leftmid) at ($(basis.east)!0.5!(qbin.east)$);
+  \node[box, text width=1.68in, right=0.44cm of leftmid] (wstep) {Catalytic weight step\\Lemma~\ref{lem:weight-step} (\texttt{catWeight\_step})\\and unit series $\widetilde{C}_k(X)$ (Prop.~\ref{prop:col-rec})};
+  \coordinate (rightmid) at ([xshift=0.44cm]wstep.east);
+  \node[box, text width=1.68in, anchor=south west] (tails) at ([yshift=0.19cm]rightmid) {Unit tails $J_k, G_m, D_m$\\and remainder rates\\Theorem~\ref{thm:bala-main} ($\CFone, \CFtwo$)};
+  \node[box, text width=1.68in, anchor=north west] (hankel) at ([yshift=-0.19cm]rightmid) {Rogers--Stieltjes $L_m D_m L_m^T$\\and Hankel determinant\\Theorem~\ref{thm:hankel-main} ($\det H_m(q)$)};
+  \draw[thick, ->] (basis.east) -- ([yshift=5pt]wstep.west);
+  \draw[thick, ->] (qbin.east) -- ([yshift=-5pt]wstep.west);
+  \draw[thick, ->] ([yshift=5pt]wstep.east) -- (tails.west);
+  \draw[thick, ->] ([yshift=-5pt]wstep.east) -- (hankel.west);
 \end{tikzpicture}
 \caption{Division-free proof architecture over an arbitrary commutative ring $R$, proceeding from the rational basis $B_n(X)$ and Gaussian $q$-binomial absorption to the unit column series $\widetilde{C}_k(X)$, both Stieltjes continued fractions ($\CFone$, $\CFtwo$), and the Hankel determinant factorization.}\label{fig:pipeline}
 \end{figure}
@@ -606,7 +608,7 @@ The author thanks the Mathlib community for its formal power series and matrix d
 
 \section{Disclosure of AI assistance}\label{sec:ai}
 
-This research was directed by Lucas Flowers (human author and responsible maintainer), who personally set the research scope, inspected the target specifications in \texttt{Challenge.lean}, \texttt{comparator.json}, and the rendered manuscript, reviewed all automated gate outputs, and takes sole responsibility for the mathematical accuracy, formalization fidelity, citations, and public claims of this work. Under the author's direction, \texttt{gemini-4-carbon} (Google DeepMind, accessed via T3 Code's emulated Antigravity driver) carried out candidate screening, prior-art auditing, construction of the $q$-binomial rational-basis proof and Hankel determinant factorization, Lean~4 (\texttt{v4.36.0}) formalization, standalone Python verification, and manuscript drafting; automated scripts executed the Lean build, \texttt{leanchecker} kernel replays, \texttt{verify/verify\_oeis\_a289315.py --selfcheck}, and metadata/claim/privacy scans; \texttt{gemini-4-neon} (Google DeepMind) executed separate read-only Layer-4 prior-art and fallback editorial review audits; and \texttt{gpt-6.2-sol} (OpenAI Codex CLI, read-only) executed pre-submission editorial review. No AI system is listed as an author.
+This research was directed by Lucas Flowers (human author and responsible maintainer), who personally set the research scope, inspected the target specifications in \texttt{Challenge.lean}, \texttt{comparator.json}, and the rendered manuscript, reviewed all automated gate outputs, and takes sole responsibility for the mathematical accuracy, formalization fidelity, citations, and public claims of this work. Under the author's direction, \texttt{gemini-4-carbon} (Google DeepMind, accessed via T3 Code's emulated Antigravity driver) carried out candidate screening, prior-art auditing, construction of the $q$-binomial rational-basis proof and Hankel determinant factorization, Lean~4 (\texttt{v4.36.0}) formalization, standalone Python verification, and manuscript drafting; automated scripts executed the Lean build, \texttt{leanchecker} kernel replays, \texttt{verify/\allowbreak verify\_\allowbreak oeis\_\allowbreak a289315.py --selfcheck}, and metadata/claim/privacy scans; \texttt{gemini-4-neon} (Google DeepMind) executed separate read-only Layer-4 prior-art and fallback editorial review audits; and \texttt{gpt-6.2-sol} (OpenAI Codex CLI, read-only) executed pre-submission editorial review. No AI system is listed as an author.
 
 \section*{Code and data availability}
 
