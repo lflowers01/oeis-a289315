@@ -37,7 +37,7 @@ catalytic column series `catColSeries` / `catUnitSeries` over any `CommRing R`.
   T. L. Greenough (1976) for `q = 2` interval-order enumeration; V. Jovović (`OEIS A005321`,
   Mar 10, 2008) for the explicit `q = 2` rational-product o.g.f.; V. Jelínek (*J. Combin. Theory
   Ser. A* 119(3), 2012, Thm. 2.1 at `v = w = x = y = q - 1` plus the empty matrix, and Cor. 2.4 for
-  `q = 2`; <https://doi.org/10.1016/j.jcta.2011.11.010>, <https://arxiv.org/abs/1106.2261v2>);
+  `q = 2`; <https://doi.org/10.1016/j.jcta.2011.11.010>, <https://arxiv.org/abs/1106.2261v1>);
   and H.-K. Hwang, E. Y. Jin, and M. J. Schlosser (*Random Structures Algorithms* 62(2), 2023,
   §5.1 Table 1 & §5.2; <https://doi.org/10.1002/rsa.21100>, <https://arxiv.org/abs/2012.13570v1>).
 * Conjectured Stieltjes continued fractions `CF1` and `CF2` at `q = 4, 3, 2`: Peter Bala (Jul 2017,

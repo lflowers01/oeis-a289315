@@ -19,16 +19,20 @@ public import Solution
 public import OeisA289315.Convergents
 
 /-!
-# Meaning, Non-Vacuity, Sign-Lock, and Transitive Axiom Audit for `OeisA289315`
+# Meaning, Non-Vacuity, Sign-Lock, and Axiom Inspection Audit for `OeisA289315`
 
-Verifies:
-1. Arithmetic sign lock (`+∏ c_j` vs `(-1)^m * ∏ c_j`) on concrete `q = 4, m = 1` witness.
+In `namespace OeisA289315`, verifies:
+1. Arithmetic sign lock (`+∏ c_j` vs `(-1)^m * ∏ c_j`) on concrete `q = 4, m = 1` witness
+   (`OeisA289315.audit_cf1_sign_lock_q4_m1`).
 2. Concrete OEIS partial-numerator sequences (`CF1` and `CF2`) at `q = 4` (`A289315`),
    `q = 3` (`A289314`), and `q = 2` (`A005321`).
 3. Concrete Hankel determinant evaluations at `q = 4` for `m = 0, 1, 2, 3`.
-4. Proved equality bridge (`fishburnSeq_eq_catTable`) identifying `fishburnSeq q n` with the
-   computable Rogers–Stieltjes table entry `catTable q n 0`.
-5. `#print axioms` checks on all nine `comparator.json` headline theorems.
+4. Exported equality witness `OeisA289315.audit_fishburnSeq_eq_catTable` wrapping
+   `OeisA289315.fishburnSeq_eq_catTable` (`OeisA289315/Convergents.lean`), identifying
+   `fishburnSeq q n` with the computable Rogers–Stieltjes table entry `catTable q n 0`.
+5. `#print axioms` commands reporting transitive axiom dependencies on all nine `comparator.json`
+   headline theorems for inspection (`leanprover/comparator` enforces the selected axiom allowlist
+   configured in `comparator.json`).
 -/
 
 @[expose] public section
@@ -83,12 +87,14 @@ theorem audit_a289315_hankel_dets :
       (fishburnHankel (4 : ℤ) 3).det = 9841500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [(fishburn_hankel_det (4 : ℤ) _).2] <;> decide
 
-/-- Proved equality bridge identifying `fishburnSeq` with computable `catTable`. -/
+/-- Exported wrapper around `OeisA289315.fishburnSeq_eq_catTable` (`OeisA289315/Convergents.lean`),
+identifying `fishburnSeq` with computable `catTable`. -/
 theorem audit_fishburnSeq_eq_catTable (q : ℤ) (n : ℕ) :
     fishburnSeq q n = catTable q n 0 :=
   fishburnSeq_eq_catTable q n
 
--- Transitive axiom locks on all nine `comparator.json` target theorems:
+-- `#print axioms` reports transitive axiom dependencies for inspection;
+-- `leanprover/comparator` enforces the allowlist configured in `comparator.json`:
 #print axioms OeisA289315.fishburnGF_hasSum
 #print axioms OeisA289315.bala_continuant_eval_bridge
 #print axioms OeisA289315.bala_cf1_cf2_contraction_eq

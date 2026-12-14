@@ -28,23 +28,33 @@ division-free proofs of all nine target theorems in `Challenge.lean` / `comparat
 
 *Primary sources of conjecture statements (retrieved `2026-12-13`):*
 * Peter Bala posted the `q = 4, 3, 2` continued-fraction conjectures on
-  [OEIS A289315](https://oeis.org/A289315) (Jul 3, 2017; `q = 4`),
-  [OEIS A289314](https://oeis.org/A289314) (Jul 3, 2017; `q = 3`), and
-  [OEIS A005321](https://oeis.org/A005321) (Jul 6, 2017; `q = 2`, sequence entered by N. J. A. Sloane);
-  the arbitrary `CommRing R` formulation proved here is this submission's extension.
+  [OEIS A289315](https://oeis.org/A289315) (Jul 3, 2017; `q = 4`; pinned
+  <https://github.com/oeis/oeisdata/blob/f2bf7df1b8db4aa91a1db6d8888f4c24ae095528/seq/A289/A289315.seq>,
+  blob `a9edca13d2214ec6d749e221568965efd6c45af6`),
+  [OEIS A289314](https://oeis.org/A289314) (Jul 3, 2017; `q = 3`; pinned
+  <https://github.com/oeis/oeisdata/blob/f2bf7df1b8db4aa91a1db6d8888f4c24ae095528/seq/A289/A289314.seq>,
+  blob `1f79589aa82df311b0e2db6799c61191c14bf09b`), and
+  [OEIS A005321](https://oeis.org/A005321) (Jul 6, 2017; `q = 2`, sequence entered by N. J. A. Sloane;
+  pinned <https://github.com/oeis/oeisdata/blob/22f61a38082e35fa4d80f1b8c92d0874238bd522/seq/A005/A005321.seq>,
+  blob `6a356df88434346f7e85bcdac9da3b984d48ac6d`);
+  this file formulates and proves both continued fractions over an arbitrary `CommRing R`.
 
 *Prior-art attribution:*
 * Combinatorial Fishburn-matrix enumeration and rational-product generating series `F_q(X)`:
   T. L. Greenough (1976) for `q = 2` interval-order enumeration; V. Jovović (`OEIS A005321`,
   Mar 10, 2008) for the explicit `q = 2` rational-product o.g.f.; V. Jelínek (*J. Combin. Theory
   Ser. A* 119(3), 2012, Thm. 2.1 at `v = w = x = y = q - 1` plus the empty matrix, and Cor. 2.4 for
-  `q = 2`; <https://doi.org/10.1016/j.jcta.2011.11.010>, <https://arxiv.org/abs/1106.2261v2>);
+  `q = 2`; <https://doi.org/10.1016/j.jcta.2011.11.010>, <https://arxiv.org/abs/1106.2261v1>);
+  V. Kruchinin (`OEIS A005321`, Oct 10, 2019, `q = 2` `q`-Stirling sum via `OEIS A139382`, pinned
+  <https://github.com/oeis/oeisdata/blob/6f541bb38707f9468d7da5b1570fb6304d1bb088/seq/A139/A139382.seq>);
   and H.-K. Hwang, E. Y. Jin, and M. J. Schlosser (*Random Structures Algorithms* 62(2), 2023,
-  §5.1 Table 1 & §5.2; <https://doi.org/10.1002/rsa.21100>, <https://arxiv.org/abs/2012.13570v1>).
+  §5.1 Table 1 & §§5.2–5.3; <https://doi.org/10.1002/rsa.21100>, <https://arxiv.org/abs/2012.13570v1>).
 * Classical Stieltjes–Rogers catalytic arrays, S- and J-fraction contraction, Hankel determinants,
-  and formal `q`-Meixner specialization (`Q = q⁻¹, b = 1, c = -1, Y = 1 - v`):
+  `q`-Stirling continued fractions, and `q`-Meixner specialization (`Q = q⁻¹, b = 1, c = -1, Y = 1 - v`):
   T. J. Stieltjes (1889/1894), L. J. Rogers (1907, <https://doi.org/10.1112/plms/s2-4.1.72>),
-  H. S. Wall (1948), P. Flajolet (1980), and R. Koekoek and R. F. Swarttouw (1998, §3.13,
+  H. S. Wall (1948, Ch. I §4 & Ch. XI), P. Bala (2015, <https://oeis.org/A002439/a002439.pdf>, §1),
+  P. Flajolet (1980), J. Zeng (1990/1995, <https://www.mat.univie.ac.at/~slc/opapers/s24zeng.html>,
+  <https://doi.org/10.1016/0377-0427(93)e0211-4>), and R. Koekoek and R. F. Swarttouw (1998, §3.13,
   eqs. 3.13.1 & 3.13.4).
 -/
 

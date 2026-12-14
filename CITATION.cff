@@ -3,7 +3,7 @@ message: "If you use this formalization or companion paper, please cite it as be
 title: "Stieltjes Continued Fractions and Hankel Determinants for Generalized q-Fishburn Generating Functions"
 type: software
 version: "1.0.0"
-# Aligned with lakefile.toml version = "1.0.0". Pre-release submission snapshot; add public repository-code and Zenodo DOI after P10 release and P12 registration.
+# Aligned with lakefile.toml version = "1.0.0".
 license: "Apache-2.0"
 authors:
   - family-names: "Flowers"

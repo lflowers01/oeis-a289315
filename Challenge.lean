@@ -30,18 +30,24 @@ public import Mathlib.Topology.Instances.Int
 
 *Primary sources of conjecture statements (retrieved `2026-12-13`):*
 * Peter Bala, [OEIS A289315](https://oeis.org/A289315) (Jul 3, 2017; `revision = 28`,
-  `2026-05-30`, `"Two conjectural continued fractions for the o.g.f."`), `q = 4`.
+  `2026-05-30`, `"Two conjectural continued fractions for the o.g.f."`; pinned
+  <https://github.com/oeis/oeisdata/blob/f2bf7df1b8db4aa91a1db6d8888f4c24ae095528/seq/A289/A289315.seq>,
+  blob `a9edca13d2214ec6d749e221568965efd6c45af6`), `q = 4`.
 * Peter Bala, [OEIS A289314](https://oeis.org/A289314) (Jul 3, 2017; `revision = 30`,
-  `2026-05-30`, `"Two conjectural continued fractions for the o.g.f."`), `q = 3`.
+  `2026-05-30`, `"Two conjectural continued fractions for the o.g.f."`; pinned
+  <https://github.com/oeis/oeisdata/blob/f2bf7df1b8db4aa91a1db6d8888f4c24ae095528/seq/A289/A289314.seq>,
+  blob `1f79589aa82df311b0e2db6799c61191c14bf09b`), `q = 3`.
 * Peter Bala, [OEIS A005321](https://oeis.org/A005321) (Jul 6, 2017; `revision = 95`,
-  `2026-10-23`, `"Two conjectural continued fractions for the o.g.f."`), `q = 2`.
+  `2026-10-23`, `"Two conjectural continued fractions for the o.g.f."`; pinned
+  <https://github.com/oeis/oeisdata/blob/22f61a38082e35fa4d80f1b8c92d0874238bd522/seq/A005/A005321.seq>,
+  blob `6a356df88434346f7e85bcdac9da3b984d48ac6d`), `q = 2`.
 
 *Prior-art attribution for defining generating series and classical continued-fraction theory:*
 * Defining rational-product generating series `F_q(X)` for `n × n` Fishburn matrices over
   `{0, ..., q - 1}`: T. L. Greenough (1976) and V. Jovović ([OEIS A005321](https://oeis.org/A005321),
   Mar 10, 2008) for `q = 2`; V. Jelínek, *Counting general and self-dual interval orders*,
   J. Combin. Theory Ser. A 119(3) (2012), 599–614
-  (<https://doi.org/10.1016/j.jcta.2011.11.010>; <https://arxiv.org/abs/1106.2261v2>), Theorem 2.1
+  (<https://doi.org/10.1016/j.jcta.2011.11.010>; <https://arxiv.org/abs/1106.2261v1>), Theorem 2.1
   & Corollary 2.4; and H.-K. Hwang, E. Y. Jin, and M. J. Schlosser,
   <https://doi.org/10.1002/rsa.21100> (<https://arxiv.org/abs/2012.13570v1>, §2.3).
 * Classical Stieltjes–Rogers catalytic arrays, S- and J-fraction contraction, and Hankel determinants:
