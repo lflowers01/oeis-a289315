@@ -47,9 +47,11 @@ checks that cannot be stripped by `python -O`, requiring `--deg >= 15`; default
      q-Meixner specialization at Q = 1/q, b = 1, c = -1 (q in {2, 3, 4}: Newton
      moments k = 0..5, leading coefficient kappa_n = (-1)^n Q^(n^2)/(Q;Q)_n,
      L(p_0) = 1, L(Y^r p_n(Y)) = 0 for 0 <= r < n <= 5, and 3-term recurrence
-     k = 0..3), conjectural (q, y)-Fubini S-fraction under S_q(n, k) = [k]_q S_q(n-1, k) +
-     S_q(n-1, k-1) (q in {2, 3, 4}, y in {-2, -1, 1, 2}, degree 10, plus exact Q(q)
-     numerator scaling alpha_m(q, -1) * (-(q - 1)) == c_m(q) at y = -1),
+     k = 0..3, plus CommRing Favard orthogonality L(p_m * p_n) == delta_{m,n} * Lambda_n
+     and reciprocal continuants Q^(1)_{2n}(X) == reflect_n(p_n)(X)), proved (q, y)-Fubini
+     S-fraction under S_q(n, k) = [k]_q S_q(n-1, k) + S_q(n-1, k-1) (q in {2, 3, 4},
+     y in {-2, -1, 1, 2}, degree 10, plus exact y = -1 specialization), four-parameter
+     factorized S-fraction F(t; q, a, b, c) and Jelinek Lemma 2.8 functional equation,
      and inverse binomial transform B_inv_q(x) = F_q(x/(1+x))/(1+x) (degree 10
      for q in {2, 3, 4}, matching hard-coded OEIS A005327(n + 1) prefix for q = 2,
      0 <= n <= 6; Hwang, Jin, and Schlosser 2023, Sec. 5.3).
@@ -835,7 +837,7 @@ def verify_companions() -> dict:
                     rhs_m[d] += lk_m * monic_m[k - 1][d]
             require([Fraction(0)] + monic_m[k] == rhs_m, f"q-Meixner 3-term recurrence at q={q_int}, k={k}")
 
-    # 4. Conjectural (q, y)-Fubini S-fraction (degree 10, S_q(n,k) = [k]_q S_q(n-1,k) + S_q(n-1,k-1)), exact y=-1 scaling, & B_inv_q(x)
+    # 4. Proved (q, y)-Fubini S-fraction (degree 10), 4-parameter S-fraction, Jelinek Lemma 2.8, Favard orthogonality, & B_inv_q(x)
     for q in (2, 3, 4):
         deg = 10
         sz = deg + 1
@@ -848,7 +850,7 @@ def verify_companions() -> dict:
         for n in range(1, sz):
             for k in range(1, n + 1):
                 Sq[n][k] = qint[k] * Sq[n - 1][k] + Sq[n - 1][k - 1]
-        for y in (-2, -1, 1, 2):
+        for y in (-2, -1, 1, 2, 3, 5):
             fub = [sum(Sq[n][k] * qfac[k] * (y ** k) for k in range(n + 1)) for n in range(sz)]
             alpha = lambda m, q=q, y=y, qint=qint: (
                 y * (q ** ((m + 1) // 2 - 1)) * qint[(m + 1) // 2]
@@ -864,6 +866,47 @@ def verify_companions() -> dict:
                         alpha(m) * (-(q - 1)) == cm_expected,
                         f"(q, -1)-Fubini substitution alpha_{m} * (-(q-1)) == c_{m}(q) at q={q}",
                     )
+            # General-y Koekoek-Swarttouw q-Meixner check (Theorem 1.5(ii)): M_n(1 + (q-1)T; 1, y; Q)
+            Q_fub = Fraction(1, q)
+            y_frac = Fraction(y)
+            fub_rat = [Fraction(val) for val in fub]
+            p_fub: List[List[Fraction]] = [[Fraction(1)], [-y_frac, Fraction(1)]]
+            for k_f in range(1, 5):
+                bk_f = Fraction(y * (q ** k_f) * qint[k_f + 1] + qint[k_f] * (1 + y * (q ** k_f)))
+                lk_f = Fraction(y * (q ** (k_f - 1)) * (qint[k_f] ** 2) * (1 + y * (q ** k_f)))
+                nxt_f = [Fraction(0)] * (k_f + 2)
+                for d_f, c_f in enumerate(p_fub[k_f]):
+                    nxt_f[d_f + 1] += c_f
+                    nxt_f[d_f] -= bk_f * c_f
+                for d_f, c_f in enumerate(p_fub[k_f - 1]):
+                    nxt_f[d_f] -= lk_f * c_f
+                p_fub.append(nxt_f)
+            for n_f in range(6):
+                mn_poly = [Fraction(0)] * (n_f + 1)
+                v_poch = [Fraction(1)]
+                for k_f in range(n_f + 1):
+                    if k_f > 0:
+                        qj = Q_fub ** (k_f - 1)
+                        v_poch = fpoly_mul(v_poch, [1 - qj, -Fraction(q - 1) * qj])
+                    wt_f = (
+                        qpoch_frac(Q_fub ** (-n_f), Q_fub, k_f)
+                        / (qpoch_frac(Q_fub, Q_fub, k_f) ** 2)
+                        * ((-Q_fub ** (n_f + 1) / y_frac) ** k_f)
+                    )
+                    for d_f, cv_f in enumerate(v_poch):
+                        mn_poly[d_f] += wt_f * cv_f
+                scale_f = (
+                    (Q_fub ** (n_f * n_f))
+                    / ((y_frac ** n_f) * qpoch_frac(Q_fub, Q_fub, n_f))
+                    * (Fraction(1 - q) ** n_f)
+                )
+                expected_mn = [scale_f * c_f for c_f in p_fub[n_f]]
+                require(mn_poly == expected_mn, f"general-y q-Meixner identity at q={q}, y={y}, n={n_f}")
+                mom_mn = sum(c_f * fub_rat[d_f] for d_f, c_f in enumerate(mn_poly))
+                require(
+                    mom_mn == (Fraction(1) if n_f == 0 else Fraction(0)),
+                    f"L^Fub(M_{n_f}) == delta_{n_f,0} at q={q}, y={y}",
+                )
 
         # Inverse binomial transform B_inv_q(x) = F_q(x/(1+x))/(1+x); at q = 2, [x^n] B_inv_2(x) = A005327(n + 1)
         fq_indep = [0] * sz
@@ -900,12 +943,98 @@ def verify_companions() -> dict:
                 R_inv[m + 1][k] = (R_inv[m][k - 1] if k > 0 else 0) + bk * R_inv[m][k] + lk1 * R_inv[m][k + 1]
         require([R_inv[m][0] for m in range(sz)] == b_inv_q, f"B_inv_q J-fraction at q={q}")
 
+    # 5. Four-parameter S-fraction F(t; q, a, b, c), Jelinek Lemma 2.8, and CommRing Favard/reciprocal checks
+    def q_int_val(qv: int, n_idx: int) -> int:
+        return sum(qv ** j for j in range(n_idx))
+
+    def four_param_series(qv: int, av: int, bv: int, cv: int, sz: int) -> List[int]:
+        basis_cur = [1] + [0] * (sz - 1)
+        out_s = [0] * sz
+        num_prod = 1
+        for n_idx in range(sz):
+            for d_idx in range(n_idx, sz):
+                out_s[d_idx] += num_prod * basis_cur[d_idx]
+            if n_idx < sz - 1:
+                qi = q_int_val(qv, n_idx + 1)
+                num_prod *= av + bv * qi
+                den_inv = ps_inv_unit1([1, -(cv * qi)] + [0] * (sz - 2), sz)
+                basis_cur = ps_mul(basis_cur, [0] + den_inv[:-1], sz)
+        return out_s
+
+    for (qv, av, bv, cv) in ((2, 1, 3, -2), (3, -1, 2, 1), (4, 0, 3, -3), (0, 2, -1, 3), (-1, 1, 2, -1)):
+        sz4 = 11
+        f4 = four_param_series(qv, av, bv, cv, sz4)
+        alpha4 = lambda m, qv=qv, av=av, bv=bv, cv=cv: (
+            0 if m == 0 else (
+                (qv ** (m // 2)) * (av + bv * q_int_val(qv, m // 2 + 1))
+                if m % 2 == 1
+                else q_int_val(qv, m // 2) * (cv + bv * (qv ** (m // 2)))
+            )
+        )
+        require(s_frac_tail_eval(alpha4, 1, sz4 - 1, sz4) == f4, f"4-param S-fraction at {(qv, av, bv, cv)}")
+        for m_h in range(6):
+            det4 = bareiss_det([[f4[i + j] for j in range(m_h)] for i in range(m_h)])
+            exp_q4 = math.comb(m_h, 3)
+            closed4 = (qv ** exp_q4 if exp_q4 > 0 else 1)
+            for r_h in range(1, m_h):
+                qr = q_int_val(qv, r_h)
+                closed4 *= (qr * (av + bv * qr) * (cv + bv * (qv ** r_h))) ** (m_h - r_h)
+            require(det4 == closed4, f"4-param Hankel det at {(qv, av, bv, cv)}, m={m_h}")
+
+    # Jelinek Lemma 2.8 functional equation: (1 + v*t)*H(t, v, w) == 1 + (v + w + v*w)*t*H(t, v + w + v*w, w)
+    for (vv, wv) in ((1, 1), (2, 3), (0, 3), (-2, 2)):
+        szj = 11
+        h_vw = four_param_series(1 + wv, 0, wv * (1 + vv), -wv, szj)
+        vp = vv + wv + vv * wv
+        h_next = four_param_series(1 + wv, 0, wv * (1 + vp), -wv, szj)
+        lhs_j = ps_mul([1, vv] + [0] * (szj - 2), h_vw, szj)
+        rhs_j = [1] + [vp * val for val in h_next[:-1]]
+        require(lhs_j == rhs_j, f"Jelinek Lemma 2.8 functional eq at (v={vv}, w={wv})")
+
+    # CommRing q-Meixner Favard orthogonality & reciprocal continuant Q^(1)_{2n}(X) == reflect_n(p_n)(X)
+    for qv in (-1, 0, 1, 2, 3, 4):
+        szm = 15
+        fqm = four_param_series(qv, 0, qv - 1, -(qv - 1), szm)
+        b_qm = lambda k, qv=qv: (qv ** k - 1) ** 2 + (qv ** k) * (qv ** (k + 1) - 1)
+        l_qm = lambda k, qv=qv: (qv ** k) * ((qv ** (k + 1) - 1) ** 3)
+        polys: List[List[int]] = [[1], [-b_qm(0), 1]]
+        for n_p in range(1, 6):
+            prev1, prev2 = polys[n_p], polys[n_p - 1]
+            p_next = [0] * (n_p + 2)
+            for d_p, c_p in enumerate(prev1):
+                p_next[d_p + 1] += c_p
+                p_next[d_p] -= b_qm(n_p) * c_p
+            for d_p, c_p in enumerate(prev2):
+                p_next[d_p] -= l_qm(n_p - 1) * c_p
+            polys.append(p_next)
+        q_conv: List[List[int]] = [[1], [1]]
+        for m_c in range(1, 13):
+            k_c = (m_c + 1) // 2
+            cm_c = (qv ** (k_c - 1)) * (qv ** k_c - 1) if m_c % 2 == 1 else (qv ** k_c - 1) ** 2
+            qn = list(q_conv[-1]) + [0] * max(0, len(q_conv[-2]) + 1 - len(q_conv[-1]))
+            for d_c, val_c in enumerate(q_conv[-2]):
+                qn[d_c + 1] -= cm_c * val_c
+            q_conv.append(qn)
+        for n_p in range(7):
+            for j_p in range(n_p + 1):
+                q2n_j = q_conv[2 * n_p][j_p] if j_p < len(q_conv[2 * n_p]) else 0
+                require(q2n_j == polys[n_p][n_p - j_p], f"reciprocal Q_{{2*{n_p}}} at q={qv}, j={j_p}")
+            for m_p in range(7):
+                prod_mn = [0] * (n_p + m_p + 1)
+                for i_p, a_p in enumerate(polys[m_p]):
+                    for j_p, b_p in enumerate(polys[n_p]):
+                        prod_mn[i_p + j_p] += a_p * b_p
+                mom_val = sum(c_p * fqm[d_p] for d_p, c_p in enumerate(prod_mn))
+                exp_norm = math.prod(l_qm(r_p) for r_p in range(n_p)) if m_p == n_p else 0
+                require(mom_val == exp_norm, f"Favard orthogonality at q={qv}, m={m_p}, n={n_p}")
+
     return {
         "combinatorial_matrix_counts_small_qn": matrix_counts,
         "hq_eq_gq_minus_w_sfrac_q3_s1_to_s5": sfrac_h3,
         "hq_eq_gq_minus_w_sfrac_q5_s1_to_s5": sfrac_h5,
         "a169726_prefix_k0_to_7_matched": True,
         "qfubini_deg10_and_b_inv_2_a005327_n0_to_6_matched": True,
+        "four_param_jelinek_and_commring_qmeixner_verified": True,
     }
 
 

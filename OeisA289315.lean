@@ -19,13 +19,16 @@ public import OeisA289315.Defs
 public import OeisA289315.Catalytic
 public import OeisA289315.Convergents
 public import OeisA289315.Hankel
+public import OeisA289315.FourParam
+public import OeisA289315.QMeixner
 
 /-!
 # Library Root for `OeisA289315`
 
-Re-exports the four proof submodules (`Defs`, `Catalytic`, `Convergents`, and `Hankel`)
-establishing Peter Bala's continued-fraction conjectures and closed Hankel determinants for
-generalized `q`-Fishburn generating functions over any commutative ring.
+Re-exports the six proof submodules (`Defs`, `Catalytic`, `Convergents`, `Hankel`, `FourParam`,
+and `QMeixner`) establishing Peter Bala's continued-fraction conjectures, closed Hankel
+determinants, the four-parameter Jelinek / `(q, y)`-Fubini Stieltjes continued fractions, and
+division-free `q`-Meixner orthogonal-polynomial theorems over any commutative ring.
 -/
 
 @[expose] public section

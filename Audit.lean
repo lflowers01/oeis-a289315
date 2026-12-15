@@ -17,6 +17,8 @@ module
 
 public import Solution
 public import OeisA289315.Convergents
+public import OeisA289315.FourParam
+public import OeisA289315.QMeixner
 
 /-!
 # Meaning, Non-Vacuity, Sign-Lock, and Axiom Inspection Audit for `OeisA289315`
@@ -93,6 +95,27 @@ theorem audit_fishburnSeq_eq_catTable (q : ℤ) (n : ℕ) :
     fishburnSeq q n = catTable q n 0 :=
   fishburnSeq_eq_catTable q n
 
+/-- Concrete `(q, y)`-Fubini partial-numerator locks at `q = 2, y = 1` (`m = 1..4`). -/
+theorem audit_fubini_q2_y1_coeffs :
+    fubiniCoeff (2 : ℤ) (1 : ℤ) 1 = 1 ∧
+      fubiniCoeff (2 : ℤ) (1 : ℤ) 2 = 3 ∧
+      fubiniCoeff (2 : ℤ) (1 : ℤ) 3 = 6 ∧
+      fubiniCoeff (2 : ℤ) (1 : ℤ) 4 = 15 := by
+  decide
+
+/-- Concrete degree-1 monic `q`-Meixner polynomial coefficient check at `q = 2`:
+`p_1(Y) = Y - 1`. -/
+theorem audit_qMeixnerPoly_q2_deg1 :
+    (qMeixnerPoly (2 : ℤ) 1).coeff 0 = -1 ∧
+      (qMeixnerPoly (2 : ℤ) 1).coeff 1 = 1 := by
+  refine ⟨?_, ?_⟩
+  · rw [qMeixnerPoly, orthPoly, Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C,
+      ite_eq_right (by decide), ite_eq_left rfl]
+    decide
+  · rw [qMeixnerPoly, orthPoly, Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C,
+      ite_eq_left rfl, ite_eq_right (by decide)]
+    decide
+
 -- `#print axioms` reports transitive axiom dependencies for inspection;
 -- `leanprover/comparator` enforces the allowlist configured in `comparator.json`:
 #print axioms OeisA289315.fishburnGF_hasSum
@@ -104,5 +127,17 @@ theorem audit_fishburnSeq_eq_catTable (q : ℤ) (n : ℕ) :
 #print axioms OeisA289315.fishburn_hankel_det
 #print axioms OeisA289315.bala_oeis_a005321_a289314_a289315
 #print axioms OeisA289315.fishburn_initial_values_and_boundary_locks
+#print axioms OeisA289315.fourParam_parametric
+#print axioms OeisA289315.fourParam_tendsto
+#print axioms OeisA289315.fourParam_hankel_det
+#print axioms OeisA289315.fubiniGF_eq_fourParamGF
+#print axioms OeisA289315.fubini_sfrac_parametric
+#print axioms OeisA289315.fubini_sfrac_tendsto
+#print axioms OeisA289315.jelinek_lemma_2_8_feq
+#print axioms OeisA289315.fishburnGF_eq_fourParamGF
+#print axioms OeisA289315.fishburnGF_eq_one_add_cf2_fourParamGF
+#print axioms OeisA289315.qMeixnerPoly_orthogonality
+#print axioms OeisA289315.fishburnMoment_newtonBasis
+#print axioms OeisA289315.cf1ConvQ_two_mul_coeff
 
 end OeisA289315
