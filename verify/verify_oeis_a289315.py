@@ -55,6 +55,14 @@ checks that cannot be stripped by `python -O`, requiring `--deg >= 15`; default
      and inverse binomial transform B_inv_q(x) = F_q(x/(1+x))/(1+x) (degree 10
      for q in {2, 3, 4}, matching hard-coded OEIS A005327(n + 1) prefix for q = 2,
      0 <= n <= 6; Hwang, Jin, and Schlosser 2023, Sec. 5.3).
+  6. Wave 2 symbolic CommRing (Z[q,a,b,c], Z[q,y], Z[v,w], Z[q]) and integer checks
+     scaled by --deg: fourParamOrthPoly_eq_newton_sum, qMeixnerPoly_eq_newton_sum,
+     catWeight == fourParamWeight(q, 0, q - 1), four-parameter and (q, y)-Fubini
+     Favard orthogonality, Newton moments, continuant reciprocity, fubini_hankel_det,
+     fishburn_shifted_hankel_det, Zeng q-Charlier (y, 0, 1), Simion-Stanton q = 1
+     Laguerre/Meixner, Simion-Stanton q-Laguerre (0, 1, 0) with 8-base identity
+     [n]_{q^2, q} = q^(n-1)[n]_q, homogenized parameter scaling, Jelinek diagonal
+     normalization G(t,v,w,v,w)/(t v), and falsification negative controls.
 
 Uses only the Python 3 standard library (`python -I verify/verify_oeis_a289315.py --selfcheck`).
 """
@@ -67,7 +75,7 @@ import json
 import math
 import sys
 import time
-from typing import Callable, Dict, List, Sequence
+from typing import Any, Callable, Dict, List, Sequence
 
 Q_TEST_VALUES = (-2, -1, 0, 1, 2, 3, 4, 5, 6)
 MIN_DEGREE = 15
@@ -1038,6 +1046,774 @@ def verify_companions() -> dict:
     }
 
 
+class MPoly:
+    """Exact sparse multivariate polynomial over Z in nvars indeterminates."""
+
+    __slots__ = ("nvars", "terms")
+
+    def __init__(self, nvars: int, terms: Dict[tuple[int, ...], int] | None = None) -> None:
+        self.nvars = nvars
+        self.terms = {k: v for k, v in (terms or {}).items() if v != 0}
+
+    @staticmethod
+    def const(nvars: int, c: int) -> "MPoly":
+        return MPoly(nvars, {(0,) * nvars: c} if c else {})
+
+    @staticmethod
+    def var(nvars: int, idx: int) -> "MPoly":
+        exps = [0] * nvars
+        exps[idx] = 1
+        return MPoly(nvars, {tuple(exps): 1})
+
+    def __bool__(self) -> bool:
+        return bool(self.terms)
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, int):
+            return self == MPoly.const(self.nvars, other)
+        if not isinstance(other, MPoly) or self.nvars != other.nvars:
+            return False
+        return self.terms == other.terms
+
+    def __neg__(self) -> "MPoly":
+        return MPoly(self.nvars, {k: -v for k, v in self.terms.items()})
+
+    def __add__(self, other: "MPoly | int") -> "MPoly":
+        if isinstance(other, int):
+            other = MPoly.const(self.nvars, other)
+        res = dict(self.terms)
+        for k, v in other.terms.items():
+            nv = res.get(k, 0) + v
+            if nv:
+                res[k] = nv
+            else:
+                res.pop(k, None)
+        return MPoly(self.nvars, res)
+
+    __radd__ = __add__
+
+    def __sub__(self, other: "MPoly | int") -> "MPoly":
+        if isinstance(other, int):
+            other = MPoly.const(self.nvars, other)
+        return self + (-other)
+
+    def __rsub__(self, other: int) -> "MPoly":
+        return MPoly.const(self.nvars, other) - self
+
+    def __mul__(self, other: "MPoly | int") -> "MPoly":
+        if isinstance(other, int):
+            return MPoly(self.nvars) if other == 0 else MPoly(self.nvars, {k: v * other for k, v in self.terms.items()})
+        res: Dict[tuple[int, ...], int] = {}
+        for k1, v1 in self.terms.items():
+            for k2, v2 in other.terms.items():
+                k = tuple(a + b for a, b in zip(k1, k2))
+                res[k] = res.get(k, 0) + v1 * v2
+        return MPoly(self.nvars, res)
+
+    __rmul__ = __mul__
+
+    def __pow__(self, n: int) -> "MPoly":
+        require(n >= 0, "MPoly exponent must be non-negative")
+        res = MPoly.const(self.nvars, 1)
+        base = self
+        e = n
+        while e > 0:
+            if e & 1:
+                res = res * base
+            base = base * base
+            e >>= 1
+        return res
+
+    def eval_at(self, vals: Sequence[int]) -> int:
+        total = 0
+        for exps, coeff in self.terms.items():
+            term = coeff
+            for v, e in zip(vals, exps):
+                if e:
+                    term *= v ** e
+            total += term
+        return total
+
+
+def ring_up_trim(p: List[Any], zero: Any) -> List[Any]:
+    out = list(p)
+    while out and out[-1] == zero:
+        out.pop()
+    return out
+
+
+def ring_up_add(p: Sequence[Any], q: Sequence[Any], zero: Any) -> List[Any]:
+    n = max(len(p), len(q))
+    return ring_up_trim([(p[i] if i < len(p) else zero) + (q[i] if i < len(q) else zero) for i in range(n)], zero)
+
+
+def ring_up_sub(p: Sequence[Any], q: Sequence[Any], zero: Any) -> List[Any]:
+    n = max(len(p), len(q))
+    return ring_up_trim([(p[i] if i < len(p) else zero) - (q[i] if i < len(q) else zero) for i in range(n)], zero)
+
+
+def ring_up_scale(c: Any, p: Sequence[Any], zero: Any) -> List[Any]:
+    return ring_up_trim([c * x for x in p], zero)
+
+
+def ring_up_mul(p: Sequence[Any], q: Sequence[Any], zero: Any) -> List[Any]:
+    if not p or not q:
+        return []
+    res = [zero] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        if a != zero:
+            for j, b in enumerate(q):
+                if b != zero:
+                    res[i + j] = res[i + j] + a * b
+    return ring_up_trim(res, zero)
+
+
+def ring_up_coeff(p: Sequence[Any], d: int, zero: Any) -> Any:
+    return p[d] if 0 <= d < len(p) else zero
+
+
+def ring_ps_mul(f: Sequence[Any], g: Sequence[Any], deg: int, zero: Any) -> List[Any]:
+    res = [zero] * (deg + 1)
+    for i in range(min(len(f), deg + 1)):
+        fi = f[i]
+        if fi != zero:
+            for j in range(min(len(g), deg + 1 - i)):
+                gj = g[j]
+                if gj != zero:
+                    res[i + j] = res[i + j] + fi * gj
+    return res
+
+
+def ring_ps_inv_unit(f: Sequence[Any], deg: int, zero: Any, one: Any) -> List[Any]:
+    require(len(f) > 0 and f[0] == one, "ring_ps_inv_unit requires constant term 1")
+    g = [zero] * (deg + 1)
+    g[0] = one
+    for n in range(1, deg + 1):
+        s = zero
+        for k in range(1, min(n + 1, len(f))):
+            if f[k] != zero and g[n - k] != zero:
+                s = s + f[k] * g[n - k]
+        g[n] = -s
+    return g
+
+
+def ring_det_minor(mat: Sequence[Sequence[Any]], zero: Any, one: Any) -> Any:
+    n = len(mat)
+    if n == 0:
+        return one
+    if n == 1:
+        return mat[0][0]
+    if n == 2:
+        return mat[0][0] * mat[1][1] - mat[0][1] * mat[1][0]
+    total = zero
+    for j in range(n):
+        entry = mat[0][j]
+        if entry != zero:
+            sub = [[mat[r][c] for c in range(n) if c != j] for r in range(1, n)]
+            term = entry * ring_det_minor(sub, zero, one)
+            total = total + term if (j % 2 == 0) else total - term
+    return total
+
+
+def r_qint(q: Any, n: int, zero: Any, one: Any) -> Any:
+    res = zero
+    p = one
+    for _ in range(n):
+        res = res + p
+        p = p * q
+    return res
+
+
+def r_biparam_qint(p: Any, r: Any, n: int, zero: Any, one: Any) -> Any:
+    if n <= 0:
+        return zero
+    total = zero
+    for i in range(n):
+        total = total + (p ** i) * (r ** (n - 1 - i))
+    return total
+
+
+def r_qfac(q: Any, n: int, zero: Any, one: Any) -> Any:
+    res = one
+    for i in range(1, n + 1):
+        res = res * r_qint(q, i, zero, one)
+    return res
+
+
+def r_qfalling(q: Any, n: int, one: Any) -> Any:
+    res = one
+    for i in range(1, n + 1):
+        res = res * (q ** i - one)
+    return res
+
+
+def r_qbinom_table(q: Any, nmax: int, zero: Any, one: Any) -> List[List[Any]]:
+    qb = [[zero] * (nmax + 1) for _ in range(nmax + 1)]
+    for n in range(nmax + 1):
+        qb[n][0] = one
+        for k in range(1, n + 1):
+            qb[n][k] = (q ** k) * qb[n - 1][k] + qb[n - 1][k - 1]
+    return qb
+
+
+def r_qstirling_table(q: Any, nmax: int, zero: Any, one: Any) -> List[List[Any]]:
+    st = [[zero] * (nmax + 1) for _ in range(nmax + 1)]
+    st[0][0] = one
+    qints = [r_qint(q, k, zero, one) for k in range(nmax + 1)]
+    for n in range(1, nmax + 1):
+        for k in range(1, n + 1):
+            st[n][k] = qints[k] * st[n - 1][k] + st[n - 1][k - 1]
+    return st
+
+
+def r_fp_rising(q: Any, a: Any, b: Any, k: int, r: int, zero: Any, one: Any) -> Any:
+    res = one
+    for i in range(r):
+        res = res * (a + b * r_qint(q, k + i + 1, zero, one))
+    return res
+
+
+def r_fp_coeff(q: Any, a: Any, b: Any, c: Any, m: int, zero: Any, one: Any) -> Any:
+    if m == 0:
+        return zero
+    k = m // 2
+    if m % 2 == 1:
+        return (q ** k) * (a + b * r_qint(q, k + 1, zero, one))
+    return r_qint(q, k, zero, one) * (c + b * (q ** k))
+
+
+def r_fp_jden(q: Any, a: Any, b: Any, c: Any, k: int, zero: Any, one: Any) -> Any:
+    return r_qint(q, k, zero, one) * (c + b * (q ** k)) + (q ** k) * (a + b * r_qint(q, k + 1, zero, one))
+
+
+def r_fp_jlambda(q: Any, a: Any, b: Any, c: Any, k: int, zero: Any, one: Any) -> Any:
+    return r_fp_coeff(q, a, b, c, 2 * k + 1, zero, one) * r_fp_coeff(q, a, b, c, 2 * (k + 1), zero, one)
+
+
+def r_orth_polys(b_fn: Callable[[int], Any], lam_fn: Callable[[int], Any], nmax: int, zero: Any, one: Any) -> List[List[Any]]:
+    ps = [[one]]
+    if nmax >= 1:
+        ps.append(ring_up_trim([-b_fn(0), one], zero))
+    for n in range(nmax - 1):
+        t1 = ring_up_mul([-b_fn(n + 1), one], ps[n + 1], zero)
+        t2 = ring_up_scale(lam_fn(n), ps[n], zero)
+        ps.append(ring_up_sub(t1, t2, zero))
+    return ps
+
+
+def r_fp_newton_basis(q: Any, c: Any, nmax: int, zero: Any, one: Any) -> List[List[Any]]:
+    ns = [[one]]
+    for k in range(nmax):
+        ns.append(ring_up_mul([-c * r_qint(q, k, zero, one), one], ns[-1], zero))
+    return ns
+
+
+def r_fishburn_newton_basis(q: Any, nmax: int, zero: Any, one: Any) -> List[List[Any]]:
+    ns = [[one]]
+    for k in range(nmax):
+        ns.append(ring_up_mul([q ** k - one, one], ns[-1], zero))
+    return ns
+
+
+def r_fp_gf_and_bases(q: Any, a: Any, b: Any, c: Any, deg: int, zero: Any, one: Any) -> tuple[List[Any], List[List[Any]]]:
+    bases: List[List[Any]] = []
+    cur = [one] + [zero] * deg
+    bases.append(cur[:])
+    gf = [zero] * (deg + 1)
+    num = one
+    for n in range(deg + 1):
+        for d in range(n, deg + 1):
+            if num != zero and cur[d] != zero:
+                gf[d] = gf[d] + num * cur[d]
+        if n < deg:
+            qi = r_qint(q, n + 1, zero, one)
+            num = num * (a + b * qi)
+            inv = ring_ps_inv_unit([one, -c * qi], deg, zero, one)
+            cur = [zero] + ring_ps_mul(cur, inv, deg, zero)[:-1]
+            bases.append(cur[:])
+    return gf, bases
+
+
+def r_moment_func(s_ps: Sequence[Any], f_poly: Sequence[Any], zero: Any) -> Any:
+    tot = zero
+    for d, coeff in enumerate(f_poly):
+        if coeff != zero:
+            tot = tot + coeff * s_ps[d]
+    return tot
+
+
+def r_gen_conv_q(alpha_fn: Callable[[int], Any], mmax: int, zero: Any, one: Any) -> List[List[Any]]:
+    qs = [[one], [one]]
+    for m in range(mmax - 1):
+        shifted = [zero] + ring_up_scale(alpha_fn(m + 1), qs[m], zero)
+        qs.append(ring_up_sub(qs[m + 1], shifted, zero))
+    return qs
+
+
+def jelinek_raw_gf(v_el: Any, w_el: Any, x_el: Any, y_el: Any, deg_t: int, zero: Any, one: Any) -> List[Any]:
+    vs = [v_el]
+    xs = [x_el]
+    for _ in range(max(0, deg_t - 1)):
+        vs.append(vs[-1] + w_el + vs[-1] * w_el)
+        xs.append(xs[-1] + y_el + xs[-1] * y_el)
+    g = [zero] * (deg_t + 1)
+    for i in range(deg_t - 1, -1, -1):
+        num = [zero] * (deg_t + 1)
+        num[1] = xs[i]
+        for d in range(1, deg_t):
+            if g[d] != zero:
+                num[d + 1] = num[d + 1] + vs[i] * g[d]
+        inv_den = ring_ps_inv_unit([one, vs[i]], deg_t, zero, one)
+        g = ring_ps_mul(num, inv_den, deg_t, zero)
+    return g
+
+
+def verify_wave2_strengthenings(deg: int) -> dict:
+    # 1. Symbolic Z[q, a, b, c] Newton expansion, moments, Favard orthogonality & reciprocity
+    z0_4, z1_4 = MPoly.const(4, 0), MPoly.const(4, 1)
+    q4, a4, b4, c4 = (MPoly.var(4, i) for i in range(4))
+    nmax_fp = 5
+    qb4 = r_qbinom_table(q4, nmax_fp + 2, z0_4, z1_4)
+    fp_orth = r_orth_polys(
+        lambda k: r_fp_jden(q4, a4, b4, c4, k, z0_4, z1_4),
+        lambda k: r_fp_jlambda(q4, a4, b4, c4, k, z0_4, z1_4),
+        nmax_fp, z0_4, z1_4,
+    )
+    fp_newton = r_fp_newton_basis(q4, c4, nmax_fp, z0_4, z1_4)
+
+    def fp_wt4(m: int, k: int) -> MPoly:
+        return z0_4 if (k < 0 or k > m) else qb4[m][k] * r_fp_rising(q4, a4, b4, k, m - k, z0_4, z1_4)
+
+    def fp_ncoeff4(n: int, k: int) -> MPoly:
+        if k < 0 or k > n:
+            return z0_4
+        sgn = -1 if (n - k) % 2 else 1
+        return sgn * (q4 ** math.comb(n - k, 2)) * fp_wt4(n, k)
+
+    for n in range(nmax_fp + 1):
+        rhs_n: List[MPoly] = []
+        for k in range(n + 1):
+            rhs_n = ring_up_add(rhs_n, ring_up_scale(fp_ncoeff4(n, k), fp_newton[k], z0_4), z0_4)
+        require(fp_orth[n] == rhs_n, f"fourParamOrthPoly_eq_newton_sum Z[q,a,b,c] at n={n}")
+    for n in range(nmax_fp - 1):
+        for k in range(n + 3):
+            prev_u = z0_4 if k == 0 else fp_ncoeff4(n + 1, k - 1)
+            rhs_u = (
+                prev_u
+                + (c4 * r_qint(q4, k, z0_4, z1_4) - r_fp_jden(q4, a4, b4, c4, n + 1, z0_4, z1_4)) * fp_ncoeff4(n + 1, k)
+                - r_fp_jlambda(q4, a4, b4, c4, n, z0_4, z1_4) * fp_ncoeff4(n, k)
+            )
+            require(fp_ncoeff4(n + 2, k) == rhs_u, f"fourParamNewtonCoeff_step at n={n}, k={k}")
+
+    s_fp, bases_fp = r_fp_gf_and_bases(q4, a4, b4, c4, 2 * nmax_fp + 1, z0_4, z1_4)
+    for r in range(nmax_fp + 1):
+        for k in range(nmax_fp + 1):
+            require(
+                r_moment_func(bases_fp[r], fp_newton[k], z0_4) == (z1_4 if r == k else z0_4),
+                f"fourParam basis/Newton Kronecker duality at r={r}, k={k}",
+            )
+    for k in range(nmax_fp + 1):
+        require(
+            r_moment_func(s_fp, fp_newton[k], z0_4) == r_fp_rising(q4, a4, b4, 0, k, z0_4, z1_4),
+            f"fourParamMoment_newtonBasis at k={k}",
+        )
+    for m in range(nmax_fp + 1):
+        for n in range(nmax_fp + 1):
+            val_mn = r_moment_func(s_fp, ring_up_mul(fp_orth[m], fp_orth[n], z0_4), z0_4)
+            if m == n:
+                lam_p = z1_4
+                for r in range(n):
+                    lam_p = lam_p * r_fp_jlambda(q4, a4, b4, c4, r, z0_4, z1_4)
+                require(val_mn == lam_p, f"fourParam Favard norm at n={n}")
+            else:
+                require(val_mn == z0_4, f"fourParam Favard orthogonality at m={m}, n={n}")
+        for r in range(m):
+            require(r_moment_func(s_fp, [z0_4] * r + fp_orth[m], z0_4) == z0_4, f"fourParam X^{r} p_{m} == 0")
+
+    qs_fp = r_gen_conv_q(lambda m: r_fp_coeff(q4, a4, b4, c4, m, z0_4, z1_4), 2 * nmax_fp, z0_4, z1_4)
+    for n in range(nmax_fp - 1):
+        rec_rhs = ring_up_sub(
+            ring_up_mul([z1_4, -r_fp_jden(q4, a4, b4, c4, n + 1, z0_4, z1_4)], qs_fp[2 * (n + 1)], z0_4),
+            [z0_4, z0_4] + ring_up_scale(r_fp_jlambda(q4, a4, b4, c4, n, z0_4, z1_4), qs_fp[2 * n], z0_4),
+            z0_4,
+        )
+        require(qs_fp[2 * (n + 2)] == rec_rhs, f"genConv_even_rec at n={n}")
+    for n in range(nmax_fp + 1):
+        for j in range(n + 3):
+            exp_c = ring_up_coeff(fp_orth[n], n - j, z0_4) if j <= n else z0_4
+            require(ring_up_coeff(qs_fp[2 * n], j, z0_4) == exp_c, f"fourParamConvQ reciprocity at n={n}, j={j}")
+
+    # Integer checks scaled by deg for fourParamOrthPoly_eq_newton_sum & qMeixnerPoly_eq_newton_sum & catWeight
+    int_nmax = deg // 2
+    for (qv, av, bv, cv) in ((2, 1, 3, -2), (3, -1, 2, 1), (4, 0, 3, -3), (0, 2, -1, 3), (-1, 1, 2, -1)):
+        qbi = r_qbinom_table(qv, int_nmax, 0, 1)
+        p_i = r_orth_polys(
+            lambda k, qv=qv, av=av, bv=bv, cv=cv: r_fp_jden(qv, av, bv, cv, k, 0, 1),
+            lambda k, qv=qv, av=av, bv=bv, cv=cv: r_fp_jlambda(qv, av, bv, cv, k, 0, 1),
+            int_nmax, 0, 1,
+        )
+        nb_i = r_fp_newton_basis(qv, cv, int_nmax, 0, 1)
+        for n in range(int_nmax + 1):
+            rhs_i: List[int] = []
+            for k in range(n + 1):
+                sgn = -1 if (n - k) % 2 else 1
+                wt = qbi[n][k] * r_fp_rising(qv, av, bv, k, n - k, 0, 1)
+                c_nk = sgn * ((qv ** math.comb(n - k, 2)) if math.comb(n - k, 2) > 0 else 1) * wt
+                rhs_i = ring_up_add(rhs_i, ring_up_scale(c_nk, nb_i[k], 0), 0)
+            require(p_i[n] == rhs_i, f"int fourParamOrthPoly_eq_newton_sum at {(qv,av,bv,cv)}, n={n}")
+
+    for qv in Q_TEST_VALUES:
+        qbi_full = r_qbinom_table(qv, deg, 0, 1)
+        for m in range(deg + 1):
+            for k in range(m + 2):
+                cat_w = 0 if k > m else (qbi_full[m][k] ** 2) * r_qfalling(qv, m - k, 1)
+                fp_w = 0 if k > m else qbi_full[m][k] * r_fp_rising(qv, 0, qv - 1, k, m - k, 0, 1)
+                require(cat_w == fp_w, f"int catWeight == fourParamWeight at q={qv}, m={m}, k={k}")
+        qm_i = r_orth_polys(
+            lambda k, qv=qv: (qv ** k - 1) ** 2 + (qv ** k) * (qv ** (k + 1) - 1),
+            lambda k, qv=qv: (qv ** k) * ((qv ** (k + 1) - 1) ** 3),
+            int_nmax, 0, 1,
+        )
+        nb_qm = r_fishburn_newton_basis(qv, int_nmax, 0, 1)
+        for n in range(int_nmax + 1):
+            rhs_qm: List[int] = []
+            for k in range(n + 1):
+                sgn = -1 if (n - k) % 2 else 1
+                qexp = math.comb(n - k, 2)
+                c_nk = sgn * ((qv ** qexp) if qexp > 0 else 1) * (qbi_full[n][k] ** 2) * r_qfalling(qv, n - k, 1)
+                rhs_qm = ring_up_add(rhs_qm, ring_up_scale(c_nk, nb_qm[k], 0), 0)
+            require(qm_i[n] == rhs_qm, f"int qMeixnerPoly_eq_newton_sum at q={qv}, n={n}")
+
+    # 2. Symbolic Z[q] catWeight, qMeixnerPoly_eq_newton_sum, shifted Fishburn Hankel & q-Laguerre + 8-base
+    z0_1, z1_1 = MPoly.const(1, 0), MPoly.const(1, 1)
+    q1 = MPoly.var(1, 0)
+    m_zq = min(deg, 16)
+    qb1 = r_qbinom_table(q1, m_zq + 1, z0_1, z1_1)
+    for n in range(m_zq):
+        for k in range(n + 2):
+            require(
+                r_qint(q1, n + 1 - k, z0_1, z1_1) * qb1[n + 1][k] == r_qint(q1, n + 1, z0_1, z1_1) * qb1[n][k],
+                f"qBinom_qInt_row_absorption Z[q] at n={n}, k={k}",
+            )
+    for m in range(m_zq + 1):
+        for k in range(m + 2):
+            cat_sym = z0_1 if k > m else (qb1[m][k] ** 2) * r_qfalling(q1, m - k, z1_1)
+            fp_sym = z0_1 if k > m else qb1[m][k] * r_fp_rising(q1, z0_1, q1 - z1_1, k, m - k, z0_1, z1_1)
+            require(cat_sym == fp_sym, f"symbolic catWeight == fourParamWeight(q,0,q-1) at m={m}, k={k}")
+
+    nmax_qm_sym = 8
+    qm_sym = r_orth_polys(
+        lambda k: (q1 ** k - z1_1) ** 2 + (q1 ** k) * (q1 ** (k + 1) - z1_1),
+        lambda k: (q1 ** k) * ((q1 ** (k + 1) - z1_1) ** 3),
+        nmax_qm_sym, z0_1, z1_1,
+    )
+    fp_fish_sym = r_orth_polys(
+        lambda k: r_fp_jden(q1, z0_1, q1 - z1_1, -(q1 - z1_1), k, z0_1, z1_1),
+        lambda k: r_fp_jlambda(q1, z0_1, q1 - z1_1, -(q1 - z1_1), k, z0_1, z1_1),
+        nmax_qm_sym, z0_1, z1_1,
+    )
+    nb_fish_sym = r_fishburn_newton_basis(q1, nmax_qm_sym, z0_1, z1_1)
+    require(qm_sym == fp_fish_sym, "fourParamOrthPoly(q,0,q-1,-(q-1)) == qMeixnerPoly in Z[q]")
+    require(nb_fish_sym == r_fp_newton_basis(q1, -(q1 - z1_1), nmax_qm_sym, z0_1, z1_1), "Newton basis match in Z[q]")
+    for n in range(nmax_qm_sym + 1):
+        rhs_qms: List[MPoly] = []
+        for k in range(n + 1):
+            sgn = -1 if (n - k) % 2 else 1
+            c_nk = sgn * (q1 ** math.comb(n - k, 2)) * (qb1[n][k] ** 2) * r_qfalling(q1, n - k, z1_1)
+            rhs_qms = ring_up_add(rhs_qms, ring_up_scale(c_nk, nb_fish_sym[k], z0_1), z0_1)
+        require(qm_sym[n] == rhs_qms, f"qMeixnerPoly_eq_newton_sum Z[q] at n={n}")
+
+    s_fish, _ = r_fp_gf_and_bases(q1, z0_1, q1 - z1_1, -(q1 - z1_1), 11, z0_1, z1_1)
+    for m in range(6):
+        d_sh = ring_det_minor([[s_fish[i + j + 1] for j in range(m)] for i in range(m)], z0_1, z1_1)
+        fa = (q1 - z1_1) ** m
+        fb = ((q1 - z1_1) ** m) * (q1 ** (m * (m - 1) * (m + 1) // 6))
+        for r in range(1, m):
+            base_r = ((q1 ** r - z1_1) ** 2) * (q1 ** (r + 1) - z1_1)
+            fa = fa * (((q1 ** r) * base_r) ** (m - r))
+            fb = fb * (base_r ** (m - r))
+        require(d_sh == fa and d_sh == fb, f"fishburn_shifted_hankel_det Z[q] at m={m}")
+
+    # Simion-Stanton q-Laguerre (0, 1, 0) & 8-base identity [n]_{q^2, q} = q^(n-1)[n]_q
+    for n in range(1, deg + 1):
+        bi_q = r_biparam_qint(q1 ** 2, q1, n, z0_1, z1_1)
+        rhs_bi = (q1 ** (n - 1)) * r_qint(q1, n, z0_1, z1_1)
+        require(bi_q == rhs_bi, f"8-base [n]_{{q^2, q}} == q^(n-1)[n]_q in Z[q] at n={n}")
+        require(((q1 ** 2) - q1) * bi_q == (q1 ** (2 * n)) - (q1 ** n), f"8-base difference check at n={n}")
+    for k in range(deg + 1):
+        bk_8 = r_biparam_qint(q1 ** 2, q1, k + 1, z0_1, z1_1) + q1 * r_biparam_qint(q1 ** 2, q1, k, z0_1, z1_1)
+        gk_8 = q1 * (r_biparam_qint(q1 ** 2, q1, k + 1, z0_1, z1_1) ** 2)
+        require(
+            bk_8 == r_fp_jden(q1, z0_1, z1_1, z0_1, k, z0_1, z1_1)
+            and bk_8 == (q1 ** k) * (r_qint(q1, k + 1, z0_1, z1_1) + r_qint(q1, k, z0_1, z1_1)),
+            f"Simion-Stanton 8-base beta_k match at k={k}",
+        )
+        require(
+            gk_8 == r_fp_jlambda(q1, z0_1, z1_1, z0_1, k, z0_1, z1_1)
+            and gk_8 == (q1 ** (2 * k + 1)) * (r_qint(q1, k + 1, z0_1, z1_1) ** 2),
+            f"Simion-Stanton 8-base gamma_{{k+1}} match at k={k}",
+        )
+    s_qlag, _ = r_fp_gf_and_bases(q1, z0_1, z1_1, z0_1, 11, z0_1, z1_1)
+    for d in range(12):
+        require(s_qlag[d] == r_qfac(q1, d, z0_1, z1_1), f"q-Laguerre [X^{d}] == [d]_q! in Z[q]")
+    qlag_orth = r_orth_polys(
+        lambda k: r_fp_jden(q1, z0_1, z1_1, z0_1, k, z0_1, z1_1),
+        lambda k: r_fp_jlambda(q1, z0_1, z1_1, z0_1, k, z0_1, z1_1),
+        5, z0_1, z1_1,
+    )
+    for m in range(6):
+        for n in range(6):
+            v_ql = r_moment_func(s_qlag, ring_up_mul(qlag_orth[m], qlag_orth[n], z0_1), z0_1)
+            exp_ql = z0_1 if m != n else (q1 ** (n * n)) * (r_qfac(q1, n, z0_1, z1_1) ** 2)
+            require(v_ql == exp_ql, f"q-Laguerre Favard at m={m}, n={n}")
+    for m in range(6):
+        d_ql = ring_det_minor([[s_qlag[i + j] for j in range(m)] for i in range(m)], z0_1, z1_1)
+        exp_dql = q1 ** (m * (m - 1) * (2 * m - 1) // 6)
+        for r in range(m - 1):
+            exp_dql = exp_dql * (r_qint(q1, r + 1, z0_1, z1_1) ** (2 * (m - 1 - r)))
+        require(d_ql == exp_dql, f"q-Laguerre Hankel det Z[q] at m={m}")
+
+    return verify_wave2_specializations(deg, nmax_fp, m_zq, nmax_qm_sym, fp_orth, fp_newton, qb4, s_fish)
+
+
+def verify_wave2_specializations(
+    deg: int,
+    nmax_fp: int,
+    m_zq: int,
+    nmax_qm_sym: int,
+    fp_orth: List[List[MPoly]],
+    fp_newton: List[List[MPoly]],
+    qb4: List[List[MPoly]],
+    s_fish: List[MPoly],
+) -> dict:
+    z0_1, z1_1 = MPoly.const(1, 0), MPoly.const(1, 1)
+    q1 = MPoly.var(1, 0)
+    z0_2, z1_2 = MPoly.const(2, 0), MPoly.const(2, 1)
+    q2, y2 = MPoly.var(2, 0), MPoly.var(2, 1)
+
+    # 3. Symbolic Z[q, y] & integer (q, y)-Fubini Favard, Newton moments, reciprocity & fubini_hankel_det
+    nmax_fub = 5
+    s_fub, _ = r_fp_gf_and_bases(q2, z0_2, y2, z1_2, 2 * nmax_fub + 1, z0_2, z1_2)
+    st2 = r_qstirling_table(q2, 2 * nmax_fub + 1, z0_2, z1_2)
+    for d in range(2 * nmax_fub + 2):
+        fub_st = z0_2
+        for k in range(d + 1):
+            fub_st = fub_st + st2[d][k] * r_qfac(q2, k, z0_2, z1_2) * (y2 ** k)
+        require(s_fub[d] == fub_st, f"fubiniGF == fourParamGF(q,0,y,1) in Z[q,y] at d={d}")
+    fub_orth = r_orth_polys(
+        lambda k: r_fp_jden(q2, z0_2, y2, z1_2, k, z0_2, z1_2),
+        lambda k: r_fp_jlambda(q2, z0_2, y2, z1_2, k, z0_2, z1_2),
+        nmax_fub, z0_2, z1_2,
+    )
+    fub_newton = r_fp_newton_basis(q2, z1_2, nmax_fub, z0_2, z1_2)
+    for k in range(nmax_fub + 1):
+        require(
+            r_moment_func(s_fub, fub_newton[k], z0_2) == r_qfac(q2, k, z0_2, z1_2) * (y2 ** k),
+            f"fubiniMoment_newtonBasis Z[q,y] at k={k}",
+        )
+    for m in range(nmax_fub + 1):
+        for n in range(nmax_fub + 1):
+            v_f = r_moment_func(s_fub, ring_up_mul(fub_orth[m], fub_orth[n], z0_2), z0_2)
+            exp_f = z0_2
+            if m == n:
+                exp_f = z1_2
+                for r in range(n):
+                    exp_f = exp_f * r_fp_jlambda(q2, z0_2, y2, z1_2, r, z0_2, z1_2)
+            require(v_f == exp_f, f"fubini Favard Z[q,y] at m={m}, n={n}")
+    qs_fub = r_gen_conv_q(lambda m: r_fp_coeff(q2, z0_2, y2, z1_2, m, z0_2, z1_2), 2 * nmax_fub, z0_2, z1_2)
+    for n in range(nmax_fub + 1):
+        for j in range(n + 3):
+            exp_cf = ring_up_coeff(fub_orth[n], n - j, z0_2) if j <= n else z0_2
+            require(ring_up_coeff(qs_fub[2 * n], j, z0_2) == exp_cf, f"fubini reciprocity Z[q,y] at n={n}, j={j}")
+    for m in range(6):
+        d_fub = ring_det_minor([[s_fub[i + j] for j in range(m)] for i in range(m)], z0_2, z1_2)
+        exp_dfub = (q2 ** math.comb(m, 3)) * (y2 ** math.comb(m, 2))
+        for r in range(m - 1):
+            fac_r = (r_qint(q2, r + 1, z0_2, z1_2) ** 2) * (z1_2 + y2 * (q2 ** (r + 1)))
+            exp_dfub = exp_dfub * (fac_r ** (m - 1 - r))
+        require(d_fub == exp_dfub, f"fubini_hankel_det Z[q,y] at m={m}")
+    for qv in (-1, 0, 1, 2, 3):
+        for yv in (-2, -1, 0, 1, 2):
+            s_fi, _ = r_fp_gf_and_bases(qv, 0, yv, 1, 12, 0, 1)
+            for m in range(7):
+                det_fi = bareiss_det([[s_fi[i + j] for j in range(m)] for i in range(m)])
+                exp_fi = (qv ** math.comb(m, 3)) * (yv ** math.comb(m, 2))
+                for r in range(m - 1):
+                    exp_fi *= ((r_qint(qv, r + 1, 0, 1) ** 2) * (1 + yv * (qv ** (r + 1)))) ** (m - 1 - r)
+                require(det_fi == exp_fi, f"int fubini_hankel_det at q={qv}, y={yv}, m={m}")
+
+    # 4. Zeng (1995) q-Charlier (y, 0, 1) & Simion-Stanton (1994/1996) q=1 Laguerre/Meixner + int q-Laguerre
+    s_zeng, _ = r_fp_gf_and_bases(q2, y2, z0_2, z1_2, 10, z0_2, z1_2)
+    bell_nums = [1, 1, 2, 5, 15, 52, 203, 877, 4140, 21147, 115975]
+    for d, bval in enumerate(bell_nums):
+        z_poly = z0_2
+        for k in range(d + 1):
+            z_poly = z_poly + st2[d][k] * (y2 ** k)
+        require(s_zeng[d] == z_poly and s_zeng[d].eval_at((1, 1)) == bval, f"Zeng q-Bell at d={d}")
+    for k in range(6):
+        require(
+            r_fp_jden(q2, y2, z0_2, z1_2, k, z0_2, z1_2) == r_qint(q2, k, z0_2, z1_2) + (q2 ** k) * y2
+            and r_fp_jlambda(q2, y2, z0_2, z1_2, k, z0_2, z1_2) == y2 * (q2 ** k) * r_qint(q2, k + 1, z0_2, z1_2),
+            f"Zeng q-Charlier Jacobi params at k={k}",
+        )
+    z_orth = r_orth_polys(
+        lambda k: r_fp_jden(q2, y2, z0_2, z1_2, k, z0_2, z1_2),
+        lambda k: r_fp_jlambda(q2, y2, z0_2, z1_2, k, z0_2, z1_2),
+        5, z0_2, z1_2,
+    )
+    for k in range(6):
+        require(r_moment_func(s_zeng, fub_newton[k], z0_2) == y2 ** k, f"Zeng Newton moment at k={k}")
+    for m in range(6):
+        for n in range(6):
+            vz = r_moment_func(s_zeng, ring_up_mul(z_orth[m], z_orth[n], z0_2), z0_2)
+            exp_vz = z0_2 if m != n else (y2 ** n) * (q2 ** math.comb(n, 2)) * r_qfac(q2, n, z0_2, z1_2)
+            require(vz == exp_vz, f"Zeng q-Charlier Favard at m={m}, n={n}")
+        dz = ring_det_minor([[s_zeng[i + j] for j in range(m)] for i in range(m)], z0_2, z1_2)
+        exp_dz = (q2 ** math.comb(m, 3)) * (y2 ** math.comb(m, 2))
+        for r in range(m - 1):
+            exp_dz = exp_dz * (r_qint(q2, r + 1, z0_2, z1_2) ** (m - 1 - r))
+        require(dz == exp_dz, f"Zeng q-Charlier Hankel det at m={m}")
+
+    s_ss1, _ = r_fp_gf_and_bases(z1_1, z0_1, q1, z1_1, 10, z0_1, z1_1)
+    a000670 = [1, 1, 3, 13, 75, 541, 4683, 47293, 545835]
+    for d, fval in enumerate(a000670):
+        require(s_ss1[d].eval_at((1,)) == fval, f"Simion-Stanton q=1 A000670 at d={d}")
+    ss1_orth = r_orth_polys(
+        lambda k: r_fp_jden(z1_1, z0_1, q1, z1_1, k, z0_1, z1_1),
+        lambda k: r_fp_jlambda(z1_1, z0_1, q1, z1_1, k, z0_1, z1_1),
+        5, z0_1, z1_1,
+    )
+    for k in range(6):
+        require(
+            r_fp_jden(z1_1, z0_1, q1, z1_1, k, z0_1, z1_1) == q1 * (k + 1) + (z1_1 + q1) * k
+            and r_fp_jlambda(z1_1, z0_1, q1, z1_1, k, z0_1, z1_1) == q1 * (z1_1 + q1) * ((k + 1) ** 2),
+            f"Simion-Stanton q=1 Jacobi params at k={k}",
+        )
+    for m in range(6):
+        for n in range(6):
+            v1 = r_moment_func(s_ss1, ring_up_mul(ss1_orth[m], ss1_orth[n], z0_1), z0_1)
+            exp_v1 = z0_1 if m != n else ((q1 * (z1_1 + q1)) ** n) * (math.factorial(n) ** 2)
+            require(v1 == exp_v1, f"Simion-Stanton q=1 Favard at m={m}, n={n}")
+        d_ss1 = ring_det_minor([[s_ss1[i + j] for j in range(m)] for i in range(m)], z0_1, z1_1)
+        exp_dss1 = (q1 * (z1_1 + q1)) ** math.comb(m, 2)
+        for r in range(m - 1):
+            exp_dss1 = exp_dss1 * (((r + 1) ** 2) ** (m - 1 - r))
+        require(d_ss1 == exp_dss1, f"Simion-Stanton q=1 Hankel det at m={m}")
+
+    for qv in Q_TEST_VALUES:
+        for n in range(1, deg + 1):
+            require(
+                r_biparam_qint(qv ** 2, qv, n, 0, 1) == (qv ** (n - 1)) * r_qint(qv, n, 0, 1),
+                f"int 8-base [n]_{{q^2,q}} at q={qv}, n={n}",
+            )
+
+    # 5. Homogenized scaling (symbolic Z[q,a,b,c,s] & integer through deg)
+    z0_5, z1_5 = MPoly.const(5, 0), MPoly.const(5, 1)
+    q5, a5, b5, c5, s5 = (MPoly.var(5, i) for i in range(5))
+    gf_u, _ = r_fp_gf_and_bases(q5, a5, b5, c5, 5, z0_5, z1_5)
+    gf_s, _ = r_fp_gf_and_bases(q5, s5 * a5, s5 * b5, s5 * c5, 5, z0_5, z1_5)
+    for d in range(6):
+        require(gf_s[d] == (s5 ** d) * gf_u[d], f"symbolic homogenized GF scaling at d={d}")
+    for k in range(5):
+        require(
+            r_fp_jden(q5, s5 * a5, s5 * b5, s5 * c5, k, z0_5, z1_5) == s5 * r_fp_jden(q5, a5, b5, c5, k, z0_5, z1_5)
+            and r_fp_jlambda(q5, s5 * a5, s5 * b5, s5 * c5, k, z0_5, z1_5)
+            == (s5 ** 2) * r_fp_jlambda(q5, a5, b5, c5, k, z0_5, z1_5),
+            f"symbolic homogenized Jacobi scaling at k={k}",
+        )
+    p_u = r_orth_polys(
+        lambda k: r_fp_jden(q5, a5, b5, c5, k, z0_5, z1_5),
+        lambda k: r_fp_jlambda(q5, a5, b5, c5, k, z0_5, z1_5),
+        4, z0_5, z1_5,
+    )
+    p_s = r_orth_polys(
+        lambda k: r_fp_jden(q5, s5 * a5, s5 * b5, s5 * c5, k, z0_5, z1_5),
+        lambda k: r_fp_jlambda(q5, s5 * a5, s5 * b5, s5 * c5, k, z0_5, z1_5),
+        4, z0_5, z1_5,
+    )
+    for n in range(5):
+        for d in range(n + 1):
+            require(
+                ring_up_coeff(p_s[n], d, z0_5) == (s5 ** (n - d)) * ring_up_coeff(p_u[n], d, z0_5),
+                f"symbolic homogenized orthPoly scaling at n={n}, d={d}",
+            )
+    s_fub_m1, _ = r_fp_gf_and_bases(q1, z0_1, -z1_1, z1_1, 11, z0_1, z1_1)
+    for d in range(12):
+        require(((-(q1 - z1_1)) ** d) * s_fub_m1[d] == s_fish[d], f"Fubini-to-Fishburn scaling in Z[q] at d={d}")
+    for sv in (-2, 0, 1, 3):
+        for (qv, av, bv, cv) in ((2, 1, 2, 1), (3, 0, 2, -1), (-1, 2, -1, 1)):
+            g1, _ = r_fp_gf_and_bases(qv, av, bv, cv, deg, 0, 1)
+            g2, _ = r_fp_gf_and_bases(qv, sv * av, sv * bv, sv * cv, deg, 0, 1)
+            for d in range(deg + 1):
+                require(g2[d] == (sv ** d) * g1[d], f"int homogenized scaling at s={sv}, d={d}")
+
+    # 6. Jelinek diagonal normalization G(t,v,w,v,w)/(t*v) == jelinekDiagGF(v,w) & negative controls
+    v2, w2 = q2, y2
+    deg_jel = 7
+    g_jel = jelinek_raw_gf(v2, w2, v2, w2, deg_jel, z0_2, z1_2)
+    h_jel, _ = r_fp_gf_and_bases(z1_2 + w2, z0_2, w2 * (z1_2 + v2), -w2, deg_jel - 1, z0_2, z1_2)
+    require(g_jel[0] == z0_2 and g_jel[1] == v2, "Jelinek G(t,v,w,v,w) = t*v + O(t^2)")
+    g_div_tv: List[MPoly] = []
+    for d in range(deg_jel):
+        raw_c = g_jel[d + 1]
+        require(all(exps[0] >= 1 for exps in raw_c.terms), f"v divides [t^{d+1}] G(t,v,w,v,w)")
+        div_v = MPoly(2, {(exps[0] - 1, exps[1]): val for exps, val in raw_c.terms.items()})
+        require(v2 * div_v == raw_c and div_v == h_jel[d], f"G(t,v,w,v,w)/(t*v) == jelinekDiagGF at d={d}")
+        g_div_tv.append(div_v)
+    vp2 = v2 + w2 + v2 * w2
+    h_jel_vp, _ = r_fp_gf_and_bases(z1_2 + w2, z0_2, w2 * (z1_2 + vp2), -w2, deg_jel - 2, z0_2, z1_2)
+    lhs_jel = ring_ps_mul([z1_2, v2], g_div_tv[: deg_jel - 1], deg_jel - 2, z0_2)
+    rhs_jel = [z1_2] + [vp2 * x for x in h_jel_vp[:-1]]
+    require(lhs_jel == rhs_jel, "G(t,v,w,v,w)/(t*v) satisfies Jelinek eq. (1.7) in Z[v,w]")
+    for (vv, wv) in ((1, 1), (2, 3), (-2, 2), (3, -1)):
+        vf, wf = Fraction(vv), Fraction(wv)
+        g_rat = jelinek_raw_gf(vf, wf, vf, wf, 8, Fraction(0), Fraction(1))
+        h_rat, _ = r_fp_gf_and_bases(1 + wf, Fraction(0), wf * (1 + vf), -wf, 7, Fraction(0), Fraction(1))
+        require([g_rat[d + 1] / vf for d in range(8)] == h_rat, f"rational G/(t*v) match at {(vv, wv)}")
+
+    # Negative controls
+    bad_newton: List[MPoly] = []
+    z0_4 = MPoly.const(4, 0)
+    q4, a4, b4 = MPoly.var(4, 0), MPoly.var(4, 1), MPoly.var(4, 2)
+    for k in range(3):
+        sgn = -1 if (2 - k) % 2 else 1
+        wt = qb4[2][k] * r_fp_rising(q4, a4, b4, k, 2 - k, z0_4, MPoly.const(4, 1))
+        bad_newton = ring_up_add(bad_newton, ring_up_scale(sgn * wt, fp_newton[k], z0_4), z0_4)
+    require(fp_orth[2] != bad_newton, "neg control: missing q^C(n-k,2) in Newton sum")
+    bad_sh2 = ((q1 - z1_1) ** 4) * ((q1 ** 2) - z1_1)
+    require(
+        ring_det_minor([[s_fish[i + j + 1] for j in range(2)] for i in range(2)], z0_1, z1_1) != bad_sh2,
+        "neg control: missing q^r in fishburn_shifted_hankel_det",
+    )
+    bad_jel = [z1_2 + g_div_tv[0]] + g_div_tv[1 : deg_jel - 1]
+    bad_jel_vp = [z1_2 + h_jel_vp[0]] + h_jel_vp[1:]
+    require(
+        bad_jel[0] == 2 * z1_2
+        and ring_ps_mul([z1_2, v2], bad_jel, deg_jel - 2, z0_2) != [z1_2] + [vp2 * x for x in bad_jel_vp[:-1]],
+        "neg control: 1 + G/(t*v) has constant term 2 and violates eq. (1.7)",
+    )
+    require(
+        r_biparam_qint(q1 ** 2, q1, 2, z0_1, z1_1) != (q1 ** 2) * r_qint(q1, 2, z0_1, z1_1),
+        "neg control: wrong q^n exponent in Simion-Stanton 8-base identity",
+    )
+    require(
+        ring_det_minor([[s_fub[i + j] for j in range(2)] for i in range(2)], z0_2, z1_2) != y2,
+        "neg control: missing (1 + y*q) in fubini_hankel_det",
+    )
+
+    return {
+        "symbolic_z_qabc_newton_favard_reciprocity_max_n": nmax_fp,
+        "symbolic_zq_catweight_eq_fourparam_max_m": m_zq,
+        "symbolic_zq_qmeixner_newton_max_n": nmax_qm_sym,
+        "int_newton_sum_max_n": deg // 2,
+        "symbolic_zqy_fubini_favard_hankel_max_m": 5,
+        "zeng_qcharlier_and_simion_stanton_q1_qlaguerre_8base_max_n": deg,
+        "homogenized_scaling_max_deg": deg,
+        "jelinek_diagonal_G_over_tv_verified": True,
+        "negative_controls_rejected": 5,
+    }
+
+
 def run_verification(deg: int = DEFAULT_DEGREE, selfcheck: bool = False) -> dict:
     if deg < MIN_DEGREE:
         raise ValueError(f"deg must be >= {MIN_DEGREE} so all stored OEIS and table fixtures fit (got {deg})")
@@ -1051,6 +1827,7 @@ def run_verification(deg: int = DEFAULT_DEGREE, selfcheck: bool = False) -> dict
     per_q = [verify_for_q(q, deg=deg) for q in Q_TEST_VALUES]
     tables = verify_table_fixtures({row["q"]: row for row in per_q})
     comp = verify_companions()
+    wave2 = verify_wave2_strengthenings(deg=deg)
     elapsed = round(time.perf_counter() - t0, 4)
     return {
         "status": "PASS",
@@ -1073,6 +1850,7 @@ def run_verification(deg: int = DEFAULT_DEGREE, selfcheck: bool = False) -> dict
         "table_fixtures": tables,
         "per_q": per_q,
         "companions": comp,
+        "wave2_strengthenings": wave2,
     }
 
 

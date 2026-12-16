@@ -116,6 +116,37 @@ theorem audit_qMeixnerPoly_q2_deg1 :
       ite_eq_left rfl, ite_eq_right (by decide)]
     decide
 
+/-- Concrete degree-2 `q`-Meixner Newton-expansion witness at `q = 2`:
+`p_2(Y) = 6 N_0(Y) - 9 N_1(Y) + N_2(Y) = Y^2 - 8 Y + 6`. -/
+theorem audit_qMeixnerPoly_q2_deg2_newton :
+    (qMeixnerPoly (2 : ℤ) 2).coeff 0 = 6 ∧
+      (qMeixnerPoly (2 : ℤ) 2).coeff 1 = -8 ∧
+      (qMeixnerPoly (2 : ℤ) 2).coeff 2 = 1 := by
+  rw [qMeixnerPoly_eq_newton_sum (2 : ℤ) 2, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_range_one]
+  simp only [newtonBasis, mul_one, add_mul, mul_add, Polynomial.coeff_add, Polynomial.coeff_C_mul,
+    Polynomial.coeff_X_mul, Polynomial.coeff_X_mul_zero, Polynomial.coeff_X, Polynomial.coeff_C]
+  decide
+
+/-- Concrete shifted Fishburn Hankel determinant evaluations (`q = 4`, `m = 0..3`). -/
+theorem audit_a289315_shifted_hankel_dets :
+    (fishburnShiftedHankel (4 : ℤ) 0).det = 1 ∧
+      (fishburnShiftedHankel (4 : ℤ) 1).det = 3 ∧
+      (fishburnShiftedHankel (4 : ℤ) 2).det = 4860 ∧
+      (fishburnShiftedHankel (4 : ℤ) 3).det = 1785641760000 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [(fishburn_shifted_hankel_det (4 : ℤ) _).1] <;> decide
+
+/-- Concrete `(q, y)`-Fubini, Zeng `q`-Charlier, and Simion–Stanton `q`-Laguerre Hankel witnesses
+at `q = 2, y = 1, m = 3`. -/
+theorem audit_fubini_zeng_qLaguerre_hankel_q2_m3 :
+    (fubiniHankel (2 : ℤ) (1 : ℤ) 3).det = 810 ∧
+      (qBellHankel (2 : ℤ) (1 : ℤ) 3).det = 6 ∧
+      (qFactorialHankel (2 : ℤ) 3).det = 288 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [(fubini_hankel_det (2 : ℤ) (1 : ℤ) 3).2]; decide
+  · rw [(zeng_qCharlier_sfrac (2 : ℤ) (1 : ℤ)).2.2.2.2 3]; decide
+  · rw [(simion_stanton_qLaguerre_sfrac (2 : ℤ)).2.2.2.2 3]; decide
+
 -- `#print axioms` reports transitive axiom dependencies for inspection;
 -- `leanprover/comparator` enforces the allowlist configured in `comparator.json`:
 #print axioms OeisA289315.fishburnGF_hasSum
@@ -127,17 +158,38 @@ theorem audit_qMeixnerPoly_q2_deg1 :
 #print axioms OeisA289315.fishburn_hankel_det
 #print axioms OeisA289315.bala_oeis_a005321_a289314_a289315
 #print axioms OeisA289315.fishburn_initial_values_and_boundary_locks
+#print axioms OeisA289315.qBinom_qInt_row_absorption
+#print axioms OeisA289315.fourParamRising_fishburn_eq_qBinom_mul_qFalling
+#print axioms OeisA289315.catWeight_eq_fourParamWeight
 #print axioms OeisA289315.fourParam_parametric
 #print axioms OeisA289315.fourParam_tendsto
 #print axioms OeisA289315.fourParam_hankel_det
 #print axioms OeisA289315.fubiniGF_eq_fourParamGF
 #print axioms OeisA289315.fubini_sfrac_parametric
 #print axioms OeisA289315.fubini_sfrac_tendsto
+#print axioms OeisA289315.fubini_hankel_det
 #print axioms OeisA289315.jelinek_lemma_2_8_feq
 #print axioms OeisA289315.fishburnGF_eq_fourParamGF
 #print axioms OeisA289315.fishburnGF_eq_one_add_cf2_fourParamGF
+#print axioms OeisA289315.fishburn_shifted_hankel_det
+#print axioms OeisA289315.zeng_qCharlier_sfrac
+#print axioms OeisA289315.simion_stanton_q1_laguerre_meixner
+#print axioms OeisA289315.simion_stanton_qLaguerre_sfrac
+#print axioms OeisA289315.coeff_fourParamGF_scale
+#print axioms OeisA289315.genConv_even_rec
+#print axioms OeisA289315.genConv_two_mul_coeff_orthPoly
 #print axioms OeisA289315.qMeixnerPoly_orthogonality
 #print axioms OeisA289315.fishburnMoment_newtonBasis
 #print axioms OeisA289315.cf1ConvQ_two_mul_coeff
+#print axioms OeisA289315.fourParamOrthPoly_orthogonality
+#print axioms OeisA289315.fourParamConvQ_two_mul_coeff
+#print axioms OeisA289315.fourParamBasisMoment_newtonBasis
+#print axioms OeisA289315.fourParamMoment_newtonBasis
+#print axioms OeisA289315.fubiniOrthPoly_orthogonality
+#print axioms OeisA289315.fubiniMoment_newtonBasis
+#print axioms OeisA289315.fubiniConvQ_two_mul_coeff
+#print axioms OeisA289315.fourParamNewtonCoeff_step
+#print axioms OeisA289315.fourParamOrthPoly_eq_newton_sum
+#print axioms OeisA289315.qMeixnerPoly_eq_newton_sum
 
 end OeisA289315

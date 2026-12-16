@@ -3,6 +3,8 @@
 \usepackage{microtype}
 \usepackage[margin=1.1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[1]
+\raggedbottom
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
@@ -11,9 +13,9 @@
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \hypersetup{
-  pdftitle={Stieltjes Continued Fractions, Orthogonal Polynomials, and Hankel Determinants for Generalized q-Fishburn Series},
+  pdftitle={Stieltjes Continued Fractions, Weighted Motzkin Paths, and q-Meixner Polynomials for Generalized q-Fishburn Series},
   pdfauthor={Lucas Flowers},
-  pdfkeywords={Fishburn matrices, interval orders, Stieltjes continued fractions, q-Stirling numbers, q-Fubini series, q-Meixner polynomials, octabasic Laguerre polynomials, Hankel determinants, OEIS A005321, OEIS A289314, OEIS A289315}
+  pdfkeywords={Fishburn matrices, interval orders, weighted Motzkin paths, Stieltjes continued fractions, q-Stirling numbers, q-Fubini series, q-Meixner polynomials, octabasic Laguerre polynomials, Hankel determinants, OEIS A005321, OEIS A289314, OEIS A289315}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -22,6 +24,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -31,34 +34,40 @@
 \newcommand{\llbracket}{\mathopen{[\mkern-1.6mu[}}
 \newcommand{\rrbracket}{\mathclose{]\mkern-1.6mu]}}
 
-\title[Continued Fractions and \texorpdfstring{$q$}{q}-Meixner Polynomials for \texorpdfstring{$q$}{q}-Fishburn Series]{Stieltjes Continued Fractions, Orthogonal Polynomials, and Hankel Determinants for Generalized \texorpdfstring{$q$}{q}-Fishburn Series}
+\title[Continued Fractions and \texorpdfstring{$q$}{q}-Meixner Polynomials for \texorpdfstring{$q$}{q}-Fishburn Series]{Stieltjes Continued Fractions, Weighted Motzkin Paths, and \texorpdfstring{$q$}{q}-Meixner Polynomials for Generalized \texorpdfstring{$q$}{q}-Fishburn Series}
 
 \author{Lucas Flowers}
 \address{Purdue University, West Lafayette, IN 47907, USA}
 \email{flower58@purdue.edu}
 \thanks{Appendix~\ref{app:lean} records the Lean~4 formalization mapping, verification instructions, and disclosure of automated assistance.}
 \subjclass[2020]{Primary 05A15; Secondary 05A30, 30B70, 33D45, 68V20}
-\keywords{Fishburn matrices, interval orders, Stieltjes continued fractions, $q$-Stirling numbers, $(q,y)$-Fubini numbers, $q$-Meixner polynomials, octabasic Laguerre polynomials, Hankel determinants}
+\keywords{Fishburn matrices, interval orders, weighted Motzkin paths, Stieltjes continued fractions, $q$-Stirling numbers, $(q,y)$-Fubini numbers, $q$-Meixner polynomials, octabasic Laguerre polynomials, Hankel determinants}
 \date{December 15, 2026}
 
 \begin{document}
 
 \begin{abstract}
-For a commutative ring $R$ and $q \in R$, let $F_q(X) = \sum_{n \ge 0} X^n \prod_{i=1}^n (q^i - 1)/(1 + (q^i - 1)X) \in R\llbracket X\rrbracket$; at integers $q \ge 2$, $[X^n]F_q(X)$ counts $n \times n$ $(q-1)$-colored primitive Fishburn matrices (OEIS A005321, A289314, and A289315 for $q = 2, 3, 4$). I prove a division-free four-parameter Stieltjes continued fraction in $R\llbracket t\rrbracket$ with factorized partial numerators $\alpha_{2k-1} = q^{k-1}(a + b[k]_q)$ and $\alpha_{2k} = [k]_q(c + b q^k)$, together with exact $t^m$-adic convergent remainders, closed Hankel determinants, and a functional-equation bridge to Lemma~2.8 of Jel\'inek (2012). Specializing $(a,b,c) = (0,y,1)$ proves the two-parameter $(q,y)$-Fubini Stieltjes continued fraction, while $(a,b,c) = (0, q-1, -(q-1))$ and odd contraction settle all six July 2017 continued-fraction conjectures of Peter Bala for $F_q(X)$ over any commutative ring $R$ and give $\det([X^{i+j}]F_q(X))_{0 \le i,j < m} = q^{\binom{m}{3}} \prod_{r=1}^{m-1} (q^r - 1)^{3(m-r)}$. I also establish division-free Favard orthogonality and reciprocal continuant duality over $R$ for the associated monic orthogonal polynomials, identify them over $\mathbb{Q}(q,y)$ with the $q$-Meixner polynomials $M_n(1 + (q-1)T; 1, y; q^{-1})$ ($y = -1$ for $F_q$), and situate them relative to Simion and Stanton's octabasic Laguerre polynomials and Zeng's $q$-Stirling continued fractions. All main algebraic theorems are mechanically verified in Lean~4, as documented in Appendix~\ref{app:lean}.
+For a commutative ring $R$ and $q \in R$, let $F_q(X) = \sum_{n \ge 0} X^n \prod_{i=1}^n (q^i - 1)/(1 + (q^i - 1)X) \in R\llbracket X\rrbracket$; for integers $q \ge 2$, $[X^n]F_q(X)$ counts $n \times n$ $(q-1)$-colored primitive Fishburn matrices (OEIS A005321, A289314, A289315 at $q = 2, 3, 4$). Using the Newton basis $B_n(t; q, c) = t^n \prod_{i=1}^n (1 - c[i]_q t)^{-1}$ and weighted Motzkin paths, I prove a division-free Stieltjes continued fraction in $R\llbracket t\rrbracket$ with numerators $\alpha_{2k-1} = q^{k-1}(a + b[k]_q)$ and $\alpha_{2k} = [k]_q(c + b q^k)$, exact $t^m$-adic remainders, closed Hankel determinants, and Jel\'inek's (2012) Lemma~2.8 shift. Direct specializations recover Zeng's $q$-Charlier, Simion--Stanton's $q$-Laguerre, and $(q,y)$-Fubini fractions, prove Bala's six 2017 conjectures for $F_q(X)$ over $R$, and give closed ordinary and shifted Hankel determinants. I also prove Favard orthogonality, continuant reciprocity, and Newton expansions over $R$, matching $q$-Meixner polynomials $M_n(1 + (q-1)T; 1, y; q^{-1})$ over $\mathbb{Q}(q,y)$ (Lean~4 verified; Appendix~\ref{app:lean}).
 \end{abstract}
 
 \maketitle
 
 \section{Introduction and main results}\label{sec:intro}
 
-\subsection{Combinatorial background and Bala's conjectures}
-An $n \times n$ upper-triangular matrix over $\{0, 1, \dots, q - 1\}$ is a \emph{$(q-1)$-colored primitive Fishburn matrix} of dimension $n$ if every row and every column contains at least one nonzero entry (with the empty $0 \times 0$ matrix included at $n = 0$). At $q = 2$, OEIS A005321 ($1, 1, 2, 10, 122, 3346, \dots$) counts primitive $(0,1)$ Fishburn matrices by dimension $n$, equivalently unlabeled interval orders without duplicated holdings~\cite{Gre76,Slo17}, whereas the weight-counted Fishburn numbers OEIS A022493 ($1, 1, 2, 5, 15, 53, \dots$) enumerate nonnegative-integer Fishburn matrices by total entry sum~\cite{Zag01,BCDK10}. At $q = 3$ and $q = 4$, OEIS A289314 and A289315 record the corresponding counts over $\{0,1,2\}$ and $\{0,1,2,3\}$~\cite{Bal17b,Bal17a,HJS23}.
+\subsection{Colored Fishburn matrices and Bala's conjectures}
+An $n \times n$ upper-triangular matrix $A = (a_{i,j})_{1 \le i,j \le n}$ with entries in $\{0, 1, \dots, q - 1\}$ ($a_{i,j} = 0$ for $i > j$) is a \emph{$(q-1)$-colored primitive Fishburn matrix} of dimension $n$ if every row and every column contains at least one nonzero entry, with the empty $0 \times 0$ matrix included at $n = 0$. At $n = 1$, the single entry $a_{1,1} \in \{1, \dots, q - 1\}$ gives $q - 1$ matrices. At $n = 2$, an upper-triangular matrix $\bigl(\begin{smallmatrix} a_{1,1} & a_{1,2} \\ 0 & a_{2,2} \end{smallmatrix}\bigr)$ has a nonzero row $2$ if and only if $a_{2,2} \neq 0$ and a nonzero column $1$ if and only if $a_{1,1} \neq 0$, leaving the upper-right entry $a_{1,2} \in \{0, 1, \dots, q - 1\}$ unconstrained. There are therefore $q(q - 1)^2$ such $2 \times 2$ matrices ($2, 12, 36$ for $q = 2, 3, 4$); at $q = 2$, the two $(0,1)$-matrices
+\[
+\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+\]
+correspond to the two unlabeled interval orders on two elements without duplicated holdings~\cite{Gre76,Slo17}.
 
-Jovovi\'c recorded the rational-product ordinary generating function for $q = 2$ in 2008~\cite{Slo17}, and Jel\'inek~\cite[Theorem~2.1 and Corollary~2.4]{Jel12} proved for every integer $q \ge 2$ that the dimension generating function of $(q-1)$-colored primitive Fishburn matrices is
+Across all dimensions $n \ge 0$, OEIS A005321 ($1, 1, 2, 10, 122, 3346, \dots$) counts $n \times n$ primitive $(0,1)$ Fishburn matrices, whereas the weight-counted Fishburn numbers OEIS A022493 ($1, 1, 2, 5, 15, 53, \dots$) enumerate nonnegative-integer Fishburn matrices by entry sum~\cite{Zag01,BCDK10}. At $q = 3$ and $q = 4$, OEIS A289314 ($1, 2, 12, 264, 19632, \dots$) and A289315 ($1$, $3$, $36$, $2052$, $505764$, $\dots$) record the dimension counts over $\{0,1,2\}$ and $\{0,1,2,3\}$~\cite{Bal17b,Bal17a,HJS23}.
+
+Jovovi\'c posted the rational-product ordinary generating function at $q = 2$ on the OEIS in 2008~\cite{Slo17}, and Jel\'inek~\cite[Theorem~2.1 and Corollary~2.4]{Jel12} proved for every integer $q \ge 2$ that the dimension generating function of $(q-1)$-colored primitive Fishburn matrices is
 \begin{equation}\label{eq:fq-def}
 F_q(X) \coloneqq \sum_{n=0}^{\infty} X^n \prod_{i=1}^n \frac{q^i - 1}{1 + (q^i - 1)X}.
 \end{equation}
-Because the $n$-th summand carries the factor $X^n$, the sum~\eqref{eq:fq-def} is locally finite in every degree and defines a formal power series $F_q(X) \in R\llbracket X\rrbracket$ over any commutative ring $R$ and any parameter $q \in R$, where each factor $1 + (q^i - 1)X$ has constant term $1$ and is therefore a multiplicative unit in $R\llbracket X\rrbracket$.
+Because the $n$-th summand carries the factor $X^n$, only $n \le d$ contributes to $[X^d]F_q(X)$; for instance, the $n = 1$ and $n = 2$ summands contribute $-(q - 1)^2 + (q - 1)(q^2 - 1) = q(q - 1)^2$ to $[X^2]F_q(X)$, recovering the $2 \times 2$ matrix count above. Over any commutative ring $R$ and any $q \in R$, each denominator $1 + (q^i - 1)X$ has constant term $1$ and is a multiplicative unit in $R\llbracket X\rrbracket$, so~\eqref{eq:fq-def} defines an honest formal power series $F_q(X) \in R\llbracket X\rrbracket$.
 
 In July 2017, Peter Bala conjectured on OEIS A289315, A289314, and A005321~\cite{Bal17a,Bal17b,Slo17} that for $q \in \{2, 3, 4\}$ the series $F_q(X)$ admits both the pure Stieltjes continued fraction ($\CFone$) and the headed Stieltjes continued fraction ($\CFtwo$):
 \begin{align}
@@ -71,25 +80,39 @@ c_{2k-1}(q) &= q^{k-1}(q^k - 1), & c_{2k}(q) &= (q^k - 1)^2, \label{eq:cm}\\
 d_0(q) &= q - 1, \quad d_{2k-1}(q) = q^k(q^k - 1), & d_{2k}(q) &= (q^{k+1} - 1)(q^k - 1). \label{eq:dm}
 \end{align}
 
-\subsection{Main results}
-Throughout, let $R$ be an arbitrary commutative ring with $1$. For $q \in R$ and $n \in \mathbb{N}$, define the division-free $q$-integer, $q$-factorial, rising $(q-1)$-product, and Gaussian $q$-binomial coefficient in $R$ by
+\subsection{Proof idea}\label{subsec:proof-idea}
+A tempting initial move on~\eqref{eq:fq-def} is to clear the shifted denominators $1 + (q^i - 1)X$ via the M\"obius substitution $X = z/(1 + z)$, turning $F_q(X)$ into $\widetilde{F}_q(z) \coloneqq F_q(z/(1 + z)) = \sum_{n \ge 0} z^n \prod_{i=1}^n (q^i - 1)/(1 + q^i z)$, the classical Rogers--Fine series at $-z$. That substitution hits an algebraic pole at $q = 2$: over $\mathbb{Q}(q)$, the Stieltjes partial numerators of $\widetilde{F}_q(-w)$ begin $s_1(q) = -(q - 1)$, $s_2(q) = -q(q - 2)$, and $s_3(q) = -(q - 1)^3(q + 1)/(q - 2) \notin \mathbb{Q}[q]$. At $q = 2$, $s_2(2) = 0$ kills the $z^2$ term of $1 - \widetilde{F}_2(z)^{-1} = z + O(z^3)$, so $\widetilde{F}_2(z) = 1 + z + z^2 + 7z^3 + \cdots$ has no regular Stieltjes continued fraction in $z$ (Remark~\ref{rem:mobius}).
+
+Keeping the rational Newton basis $B_n(t; q, c) \coloneqq t^n \prod_{i=1}^n (1 - c[i]_q t)^{-1}$ intact avoids every division by $q$, $q - 1$, or $q - 2$. Under the coefficient pairing $\mathcal{L}_S(Y^d) = [t^d]S(t)$, the one-step shift $(1 - c[n+1]_q t)B_{n+1}(t; q, c) = t B_n(t; q, c)$ makes $(B_n(t; q, c))_{n \ge 0}$ Kronecker-dual to the monic Newton basis $N_k(Y; q, c) = \prod_{i=0}^{k-1}(Y - c[i]_q)$. Forming catalytic column series $C_k(t) = \sum_{m \ge k} w_{m,k}(q,a,b) B_m(t; q, c)$ inside a four-parameter series $\mathcal{F}(t; q, a, b, c) \in R\llbracket t\rrbracket$ lets the polynomial absorption identity $[k+1]_q\qbin{m}{k+1} = [m-k]_q\qbin{m}{k}$ realize $C_k(t)$ as the Flajolet--Viennot generating series of weighted Motzkin paths ending at height $k$, unfolding into a factorized Stieltjes continued fraction over any commutative ring $R$.
+
+\subsection{Main results}\label{subsec:main-results}
+Throughout, let $R$ be a commutative ring with $1$. For $q \in R$ and $n \in \mathbb{N}$, define the division-free $q$-integer, $q$-factorial, rising $(q-1)$-product, and Gaussian $q$-binomial coefficient in $R$ by
 \[
 [n]_q \coloneqq \sum_{j=0}^{n-1} q^j, \qquad [n]_q! \coloneqq \prod_{i=1}^n [i]_q, \qquad \phi_n(q) \coloneqq \prod_{i=1}^n (q^i - 1),
 \]
-and $\qbin{n}{0} = 1$, $\qbin{0}{k+1} = 0$, $\qbin{n+1}{k+1} = q^{k+1}\qbin{n}{k+1} + \qbin{n}{k}$. Every formal series $u(t) \in R\llbracket t\rrbracket$ with $u(0) = 1$ is invertible in $R\llbracket t\rrbracket$. For any sequence $\gamma = (\gamma_1, \gamma_2, \dots)$ in $R$, define the polynomial continuants $(P_m(\gamma; t), Q_m(\gamma; t)) \in R[t]^2$ by $(P_0, Q_0) = (0, 1)$, $(P_1, Q_1) = (1, 1)$, and
+and $\qbin{n}{0} = 1$, $\qbin{0}{k+1} = 0$, $\qbin{n+1}{k+1} = q^{k+1}\qbin{n}{k+1} + \qbin{n}{k}$.
+
+Every formal series $u(t) \in R\llbracket t\rrbracket$ with $u(0) = 1$ is invertible in $R\llbracket t\rrbracket$. For any sequence $\gamma = (\gamma_1, \gamma_2, \dots)$ in $R$, define the polynomial continuants $(P_m(\gamma; t), Q_m(\gamma; t)) \in R[t]^2$ by $(P_0, Q_0) = (0, 1)$, $(P_1, Q_1) = (1, 1)$, and
 \[
 P_{m+2}(\gamma; t) = P_{m+1}(\gamma; t) - \gamma_{m+1} t P_m(\gamma; t), \qquad Q_{m+2}(\gamma; t) = Q_{m+1}(\gamma; t) - \gamma_{m+1} t Q_m(\gamma; t),
 \]
-so $Q_m(\gamma; 0) = 1$, and define the depth-$n$ nested Stieltjes tail $S_n(\gamma; k, t) \in R\llbracket t\rrbracket$ by $S_0(\gamma; k, t) = 1$ and $S_{n+1}(\gamma; k, t) = (1 - \gamma_k t S_n(\gamma; k+1, t))^{-1}$.
+and define the depth-$n$ nested Stieltjes convergent $S_n(\gamma; k, t) \in R\llbracket t\rrbracket$ by $S_0(\gamma; k, t) = 1$ and $S_{n+1}(\gamma; k, t) = (1 - \gamma_k t S_n(\gamma; k+1, t))^{-1}$. Thus $Q_m(\gamma; 0) = 1$ for all $m \ge 0$, the initial four continuant pairs are
+\begin{equation}\label{eq:continuants-small}
+(P_0, Q_0) = (0, 1), \enspace (P_1, Q_1) = (1, 1), \enspace (P_2, Q_2) = (1, 1 - \gamma_1 t), \enspace (P_3, Q_3) = \bigl(1 - \gamma_2 t,\; 1 - (\gamma_1 + \gamma_2)t\bigr),
+\end{equation}
+and $S_n(\gamma; 1, t) = P_{n+1}(\gamma; t) Q_{n+1}(\gamma; t)^{-1}$ is the $n$-th convergent of depth $n$ (so $S_0 = 1 = P_1 Q_1^{-1}$, $S_1 = (1 - \gamma_1 t)^{-1} = P_2 Q_2^{-1}$, and $S_2 = (1 - \gamma_2 t)(1 - (\gamma_1 + \gamma_2)t)^{-1} = P_3 Q_3^{-1}$).
 
 \begin{theorem}[Four-parameter Stieltjes continued fraction and Jel\'inek shift]\label{thm:four-param}
 Let $R$ be a commutative ring and $q, a, b, c \in R$. Define the rational-basis series
 \begin{equation}\label{eq:four-param-gf}
 \mathcal{F}(t; q, a, b, c) \coloneqq \sum_{n=0}^{\infty} \Biggl(\prod_{i=1}^n (a + b[i]_q)\Biggr) t^n \prod_{i=1}^n (1 - c[i]_q t)^{-1} \in R\llbracket t\rrbracket,
 \end{equation}
-and define $\alpha = (\alpha_m)_{m \ge 1}$ in $R$ for $k \ge 1$ by
+and define $\alpha = (\alpha_m)_{m \ge 1}$ and $1$-indexed products $\lambda_k(q,a,b,c) \coloneqq \alpha_{2k-1}\alpha_{2k}$ in $R$ for $k \ge 1$ by
 \begin{equation}\label{eq:four-param-alpha}
-\alpha_{2k-1}(q, a, b, c) = q^{k-1}(a + b[k]_q), \qquad \alpha_{2k}(q, a, b, c) = [k]_q(c + b q^k).
+\begin{aligned}
+\alpha_{2k-1}(q, a, b, c) &= q^{k-1}(a + b[k]_q), \qquad \alpha_{2k}(q, a, b, c) = [k]_q(c + b q^k), \\
+\lambda_k(q, a, b, c) &= q^{k-1}[k]_q(a + b[k]_q)(c + b q^k).
+\end{aligned}
 \end{equation}
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
 \item \textbf{Unit-tail unfolding and convergent remainders:} There exist unit power series $G_m(t) \in R\llbracket t\rrbracket$ ($m \ge 1$) with $G_1(t) = \mathcal{F}(t; q, a, b, c)$, $G_m(0) = 1$, and $G_m(t) = (1 - \alpha_m t G_{m+1}(t))^{-1}$. For every $m \ge 0$,
@@ -99,7 +122,7 @@ and define $\alpha = (\alpha_m)_{m \ge 1}$ in $R$ for $k \ge 1$ by
 and for all $0 \le d \le n$, $[t^d] S_n(\alpha; 1, t) = [t^d]\mathcal{F}(t; q, a, b, c)$.
 \item \textbf{Closed Hankel determinants:} For every $m \ge 0$, the $m \times m$ Hankel matrix $H_m(q,a,b,c) = ([t^{i+j}]\mathcal{F}(t; q,a,b,c))_{0 \le i,j < m}$ satisfies
 \begin{equation}\label{eq:four-param-hankel}
-\det H_m(q, a, b, c) = q^{\binom{m}{3}} \prod_{r=1}^{m-1} \bigl([r]_q (a + b[r]_q)(c + b q^r)\bigr)^{m-r}.
+\det H_m(q, a, b, c) = \prod_{k=0}^{m-1} \prod_{r=1}^k \lambda_r(q,a,b,c) = q^{\binom{m}{3}} \prod_{r=1}^{m-1} \bigl([r]_q (a + b[r]_q)(c + b q^r)\bigr)^{m-r}.
 \end{equation}
 \item \textbf{Jel\'inek Lemma~2.8 functional equation:} For any $v, w \in R$, the diagonal interval-order specialization $\mathcal{H}(t; v, w) \coloneqq \mathcal{F}(t; 1+w, 0, w(1+v), -w)$ satisfies
 \begin{equation}\label{eq:jelinek-feq}
@@ -108,20 +131,24 @@ and for all $0 \le d \le n$, $[t^d] S_n(\alpha; 1, t) = [t^d]\mathcal{F}(t; q, a
 \end{enumerate}
 \end{theorem}
 
-Define the unweighted $q$-Stirling numbers of the second kind $S_q(n,k) \in R$ by $S_q(0,0) = 1$, $S_q(n,0) = S_q(0,k) = 0$ for $n, k \ge 1$, and $S_q(n,k) = [k]_q S_q(n-1,k) + S_q(n-1,k-1)$ for $1 \le k \le n$. Specializing Theorem~\ref{thm:four-param} at $(a,b,c) = (0,y,1)$ resolves the two-parameter $(q,y)$-Fubini Stieltjes continued fraction for all degrees.
+Define the unweighted $q$-Stirling numbers of the second kind $S_q(n,k) \in R$ by $S_q(0,0) = 1$, $S_q(n,0) = S_q(0,k) = 0$ for $n, k \ge 1$, and $S_q(n,k) = [k]_q S_q(n-1,k) + S_q(n-1,k-1)$ for $1 \le k \le n$. Specializing Theorem~\ref{thm:four-param} at $(a,b,c) = (0,y,1)$ resolves the two-parameter $(q,y)$-Fubini Stieltjes continued fraction in every degree.
 
 \begin{corollary}[The $(q,y)$-Fubini Stieltjes continued fraction]\label{cor:fubini}
 Over any commutative ring $R$ and any $q, y \in R$, the $(q,y)$-Fubini ordinary generating series
 \begin{equation}\label{eq:fubini-gf}
 \Phi_{q,y}(t) \coloneqq \sum_{n=0}^{\infty} \Biggl(\sum_{k=0}^n S_q(n,k)[k]_q!\, y^k\Biggr) t^n \in R\llbracket t\rrbracket
 \end{equation}
-equals $\mathcal{F}(t; q, 0, y, 1)$ and therefore admits the Stieltjes continued fraction with partial numerators $\alpha_{2k-1}(q,y) = y q^{k-1}[k]_q$ and $\alpha_{2k}(q,y) = [k]_q(1 + y q^k)$ ($k \ge 1$), coefficient stabilization $[t^d]S_n(\alpha(q,y); 1, t) = [t^d]\Phi_{q,y}(t)$ for $d \le n$, and Hankel determinants
+equals $\mathcal{F}(t; q, 0, y, 1)$, admitting the Stieltjes continued fraction with numerators $\alpha_{2k-1}(q,y) = y q^{k-1}[k]_q$ and $\alpha_{2k}(q,y) = [k]_q(1 + y q^k)$ ($k \ge 1$), stabilization $[t^d]S_n(\alpha(q,y); 1, t) = \allowbreak [t^d]\Phi_{q,y}(t)$ ($0 \le d \le n$), and Hankel determinants
 \[
 \det\bigl([t^{i+j}]\Phi_{q,y}(t)\bigr)_{0 \le i,j < m} = q^{\binom{m}{3}} y^{\binom{m}{2}} \prod_{r=1}^{m-1} \bigl([r]_q^2(1 + y q^r)\bigr)^{m-r}.
 \]
 \end{corollary}
 
-For Bala's headed expansion $\CFtwo$, define the polynomial continuants $(P_m^{(2)}(X), Q_m^{(2)}(X))$ by $(P_0^{(2)}, Q_0^{(2)}) = (0,1)$, $(P_1^{(2)}, Q_1^{(2)}) = (1,1)$, $(P_2^{(2)}, Q_2^{(2)}) = (1 + d_0(q)X, 1)$, and $(P_{m+3}^{(2)}, Q_{m+3}^{(2)}) = (P_{m+2}^{(2)}, Q_{m+2}^{(2)}) - d_{m+1}(q)X(P_{m+1}^{(2)}, Q_{m+1}^{(2)})$, and write $F_q^{(1,n)}(X) = S_n(c(q); 1, X)$, $F_q^{(2,0)}(X) = 1$, and $F_q^{(2,n+1)}(X) = 1 + d_0(q)X S_n(d(q); 1, X)$.
+For Bala's headed expansion $\CFtwo$, define the polynomial continuants $(P_m^{(2)}(X), Q_m^{(2)}(X)) \in R[X]^2$ by $(P_0^{(2)}, Q_0^{(2)}) = (0,1)$, $(P_1^{(2)}, Q_1^{(2)}) = (1,1)$, $(P_2^{(2)}, Q_2^{(2)}) = (1 + d_0(q)X, 1)$, and
+\[
+(P_{m+3}^{(2)}, Q_{m+3}^{(2)}) = (P_{m+2}^{(2)}, Q_{m+2}^{(2)}) - d_{m+1}(q)X(P_{m+1}^{(2)}, Q_{m+1}^{(2)}).
+\]
+Write the depth-$n$ convergents as $F_q^{(1,n)}(X) = S_n(c(q); 1, X)$, $F_q^{(2,0)}(X) = 1$, and $F_q^{(2,n+1)}(X) = 1 + d_0(q)X S_n(d(q); 1, X)$.
 
 \begin{theorem}[Parametric resolution of Bala's $\CFone$ and $\CFtwo$]\label{thm:bala}
 Over any commutative ring $R$ and any $q \in R$:
@@ -140,36 +167,128 @@ F_q Q_m^{(1)} - P_m^{(1)} = \Biggl(\prod_{j=1}^m c_j(q)\Biggr) X^m + O(X^{m+1}),
 For every integer $q \ge 2$, and in particular for $q = 2$ \textup{(}OEIS A005321\textup{)}, $q = 3$ \textup{(}OEIS A289314\textup{)}, and $q = 4$ \textup{(}OEIS A289315\textup{)}, both continued fractions $\CFone$ and $\CFtwo$ in~\eqref{eq:cf1}--\eqref{eq:cf2} converge coefficientwise in $\mathbb{Z}\llbracket X\rrbracket$ to $F_q(X)$.
 \end{corollary}
 
-To state the orthogonal-polynomial and Hankel results, define the contracted Jacobi parameters
+Throughout the paper we standardize on $1$-indexed Jacobi products $\lambda_k$ ($k \ge 1$, with $\lambda_0 \coloneqq 0$). For $F_q(X)$, define
 \begin{equation}\label{eq:bk-lk}
-b_0(q) = q - 1, \quad b_k(q) = (q^k - 1)^2 + q^k(q^{k+1} - 1) \; (k \ge 1), \qquad \lambda_k(q) = q^{k-1}(q^k - 1)^3 \; (k \ge 1),
+\begin{aligned}
+b_0(q) &= q - 1, \qquad b_k(q) = (q^k - 1)^2 + q^k(q^{k+1} - 1) \quad (k \ge 1), \\
+\lambda_k(q) &= c_{2k-1}(q)c_{2k}(q) = q^{k-1}(q^k - 1)^3 \quad (k \ge 1),
+\end{aligned}
 \end{equation}
 the monic polynomials $p_n(Y) \in R[Y]$ by $p_0(Y) = 1$, $p_1(Y) = Y - b_0(q)$, and $p_{n+1}(Y) = (Y - b_n(q))p_n(Y) - \lambda_n(q)p_{n-1}(Y)$ ($n \ge 1$), the monic Newton basis $N_k(Y) = \prod_{i=0}^{k-1} (Y + q^i - 1) \in R[Y]$, and the $R$-linear moment functional $\mathcal{L} \colon R[Y] \to R$ determined by $\mathcal{L}(Y^m) = [X^m]F_q(X)$.
 
-\begin{theorem}[$q$-Meixner orthogonality, continuant reciprocity, and Hankel determinants]\label{thm:orth-hankel}
+For the basic hypergeometric comparison, pass to the reciprocal base $Q = q^{-1}$ (which maps integers $q \ge 2$ into the convergent regime $0 < Q < 1$ of Gasper and Rahman~\cite[(1.2.22)]{GR04} and Koekoek and Swarttouw~\cite[(0.4.2)]{KS98}), and define the $Q$-shifted factorial and ${}_2\phi_1$ series by
+\begin{equation}\label{eq:qpoch-2phi1}
+(a; Q)_k \coloneqq \prod_{j=0}^{k-1} (1 - a Q^j) \quad (k \ge 0), \qquad {}_2\phi_1(\alpha_1, \alpha_2; \beta_1; Q, z) \coloneqq \sum_{k=0}^{\infty} \frac{(\alpha_1; Q)_k (\alpha_2; Q)_k}{(\beta_1; Q)_k (Q; Q)_k}\, z^k,
+\end{equation}
+where $1 + s - r = 0$ carries no quadratic $Q^{\binom{k}{2}}$ weight and the sum terminates at $k = n$ when $\alpha_1 = Q^{-n}$. Thus the $q$-Meixner polynomial of~\cite[\S 3.13]{KS98} is $M_n(\xi; b_0, c_0; Q) \coloneqq {}_2\phi_1(Q^{-n}, \xi; b_0 Q; Q, -Q^{n+1}/c_0)$.
+
+\begin{theorem}[$q$-Meixner orthogonality, explicit Newton expansion, and Hankel determinants]\label{thm:orth-hankel}
 Let $R$ be any commutative ring and $q \in R$.
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
-\item \textbf{Newton moments, Favard orthogonality, and reciprocal continuants over $R$:} For all $k, m, n \in \mathbb{N}$ and $0 \le j \le n$,
+\item \textbf{Explicit Newton expansion, Newton moments, Favard orthogonality, and reciprocal continuants:} For all $k, m, n \in \mathbb{N}$ and $0 \le j \le n$,
+\begin{equation}\label{eq:newton-exp-fishburn}
+p_n(Y) = \sum_{k=0}^n (-1)^{n-k} q^{\binom{n-k}{2}} \qbin{n}{k}^2 \phi_{n-k}(q)\, N_k(Y) \in R[Y],
+\end{equation}
+together with
 \[
 \mathcal{L}(N_k(Y)) = \phi_k(q), \qquad \mathcal{L}\bigl(p_m(Y)p_n(Y)\bigr) = \delta_{m,n} \prod_{r=1}^n \lambda_r(q), \qquad [X^j]Q_{2n}^{(1)}(X) = [Y^{n-j}]p_n(Y),
 \]
 and $\mathcal{L}(Y^r p_n(Y)) = 0$ for $0 \le r < n$.
 \item \textbf{Hypergeometric $q$-Meixner identification:} Over $\mathbb{Q}(q, y)$ with $Q = q^{-1}$, the monic orthogonal polynomials $p_n^{\mathrm{Fub}}(T)$ of $\Phi_{q,y}(t)$ satisfy
-\[
-M_n\bigl(1 + (q - 1)T;\, 1, y;\, Q\bigr) = \frac{Q^{n^2}}{y^n (Q; Q)_n}\, (1 - q)^n p_n^{\mathrm{Fub}}(T),
-\]
-where $M_n(v; b, c; Q) = {}_2\phi_1(Q^{-n}, v; b Q; Q, -Q^{n+1} / c)$ is the $q$-Meixner polynomial~\cite[\S 3.13]{KS98}. Specializing $y = -1$ and $Y = -(q - 1)T$ gives $M_n(1 - Y; 1, -1; Q) = \kappa_n p_n(Y)$ over $\mathbb{Q}(q)$ with $\kappa_n = (-1)^n Q^{n^2}/(Q; Q)_n$.
-\item \textbf{Closed Hankel determinants:} For every $m \ge 0$, the $m \times m$ Hankel matrix $H_m(q)$ with entries $(H_m(q))_{i,j} = [X^{i+j}]F_q(X)$ ($0 \le i, j < m$) satisfies
+\begin{equation}\label{eq:qmeixner-id}
+M_n\bigl(1 + (q - 1)T;\, 1, y;\, Q\bigr) = \frac{Q^{n^2}}{y^n (Q; Q)_n}\, (1 - q)^n p_n^{\mathrm{Fub}}(T).
+\end{equation}
+Specializing $y = -1$ and $Y = -(q - 1)T$ \textup{(}so $\xi = 1 + (q-1)T = 1 - Y$\textup{)} gives $M_n(1 - Y; 1, -1; Q) = \kappa_n p_n(Y)$ over $\mathbb{Q}(q)$ with $\kappa_n = (-1)^n Q^{n^2}/(Q; Q)_n$.
+\item \textbf{Closed Hankel determinants:} For every $m \ge 0$, the $m \times m$ Hankel matrix $H_m(q) = ([X^{i+j}]F_q(X))_{0 \le i,j < m}$ satisfies
 \begin{equation}\label{eq:fishburn-hankel}
-\det H_m(q) = \prod_{k=0}^{m-1} \prod_{r=1}^k \bigl(c_{2r-1}(q)c_{2r}(q)\bigr) = q^{\binom{m}{3}} \prod_{r=1}^{m-1} (q^r - 1)^{3(m-r)}.
+\det H_m(q) = \prod_{k=0}^{m-1} \prod_{r=1}^k \lambda_r(q) = q^{\binom{m}{3}} \prod_{r=1}^{m-1} (q^r - 1)^{3(m-r)}.
 \end{equation}
 \end{enumerate}
 \end{theorem}
 
-\subsection{Relation to prior work and organization}
-Greenough~\cite{Gre76}, Jovovi\'c~\cite{Slo17}, and Jel\'inek~\cite{Jel12} established the generating-function foundation for primitive Fishburn matrices, while Hwang, Jin, and Schlosser~\cite{HJS23} derived fixed-dimension partial-fraction asymptotics and analyzed the binary Andresen--Kjeldsen recurrences~\cite{AK76} on OEIS A005321, A289314, and A289315 (distinct from row-Fishburn $q$-series~\cite{AJ14} and weight-counted Fishburn numbers~\cite{Zag01,BCDK10}). On the orthogonal-polynomial side, Zeng~\cite{Zen95}, Kim and Zeng~\cite{KZ00}, Kasraoui, Stanton, and Zeng~\cite{KSZ11}, and Sokal and Zeng~\cite{SZ22} developed continued fractions for $q$-Stirling numbers, $q$-Charlier and $q$-Laguerre polynomials, and multivariate partition/permutation polynomials, building on the octabasic Laguerre polynomials of Simion and Stanton~\cite{SS94,SS96}. Inserting the ordered-block factor $[k]_q!\,y^k$ lifts Zeng's unweighted $q$-Stirling moments from the $q$-Charlier level to the $q$-Meixner level~\cite{KS98,AND15}, and working directly in the rational Newton basis with Gaussian $q$-binomial weights proves the resulting continued fractions over every commutative ring $R$ without dividing by $q$ or $q - 1$.
+\begin{corollary}[Shifted Fishburn Hankel determinants and Stieltjes positivity]\label{cor:shifted-hankel}
+Over any commutative ring $R$, any $q \in R$, and every $m \ge 0$, the shifted $m \times m$ Hankel matrix $H_m^{(1)}(q) \coloneqq ([X^{i+j+1}]F_q(X))_{0 \le i,j < m}$ satisfies
+\begin{equation}\label{eq:shifted-hankel}
+\begin{aligned}
+\det H_m^{(1)}(q) &= (q - 1)^m \prod_{r=1}^{m-1} \bigl(q^r(q^r - 1)^2(q^{r+1} - 1)\bigr)^{m-r} \\
+&= (q - 1)^m q^{\binom{m+1}{3}} \prod_{r=1}^{m-1} \bigl((q^r - 1)^2(q^{r+1} - 1)\bigr)^{m-r}.
+\end{aligned}
+\end{equation}
+In particular, at every integer $q \ge 2$, both $\det H_m(q) > 0$ and $\det H_m^{(1)}(q) > 0$ for all $m \ge 0$, so $([X^n]F_q(X))_{n \ge 0}$ is a Stieltjes moment sequence supported on $[0, \infty)$.
+\end{corollary}
 
-Section~\ref{sec:newton} establishes the division-free $q$-binomial absorption law, the four-parameter catalytic recurrence, Jel\'inek's Lemma~2.8 functional equation (Theorem~\ref{thm:four-param}), and the $(q,y)$-Fubini continued fraction (Corollary~\ref{cor:fubini}). Section~\ref{sec:bala} specializes the four-parameter engine to $F_q(X)$, proves odd contraction and exact convergent remainders for $\CFone$ and $\CFtwo$ (Theorem~\ref{thm:bala} and Corollary~\ref{cor:oeis}), and records boundary evaluations. Section~\ref{sec:orthpoly} proves Theorem~\ref{thm:orth-hankel} and situates $(q,y)$-Fubini and $q$-Fishburn polynomials relative to Simion--Stanton octabasic Laguerre polynomials, and Section~\ref{sec:conclusion} collects open problems. Every main algebraic theorem in this paper is mechanically verified in Lean~4; Appendix~\ref{app:lean} records the exact correspondence between manuscript statements and formal declarations, axiom checks, and reproduction commands.
+\begin{table}[t]
+\centering
+\caption{Summary of core symbols and $(a,b,c)$ specializations of $\mathcal{F}(t; q, a, b, c)$.}\label{tab:notation}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.32in}>{\raggedright\arraybackslash}p{2.34in}>{\raggedright\arraybackslash}p{2.22in}@{}}
+\toprule
+Object / specialization & Definition & Role in proof \\
+\midrule
+$B_n(t; q, c)$, $N_k(Y; q, c)$ & $t^n\prod_{i=1}^n (1 - c[i]_q t)^{-1}$, $\prod_{i=0}^{k-1}(Y - c[i]_q)$ & Kronecker-dual rational and Newton bases \\
+$w_{m,k}(q, a, b)$ & $\qbin{m}{k}\prod_{i=k+1}^m (a + b[i]_q)$ & Catalytic weights (eq.~\eqref{eq:four-weight}) \\
+$C_k(t)$, $R_{d,k}$ & $\sum_{m \ge k} w_{m,k} B_m(t;q,c)$, $[t^d]C_k(t)$ & Weighted Motzkin paths ending at height $k$ \\
+$b_k$, $\lambda_k$ ($k \ge 1$) & $\alpha_{2k} + \alpha_{2k+1}$ ($b_0 = \alpha_1$), $\alpha_{2k-1}\alpha_{2k}$ & Motzkin level ($k \ge 0$) and down ($k \ge 1$) weights \\
+$L_m$, $\Delta_m$ & $(R_{i,k})_{0 \le i,k < m}$, $\operatorname{diag}(\Lambda_0, \dots, \Lambda_{m-1})$ & $H_m = L_m \Delta_m L_m^{\mathsf{T}}$ with $\Lambda_k = \prod_{r=1}^k \lambda_r$ \\
+$G_m(X)$, $D_m(X)$ & Unit S-fraction tails of $\CFone$ and $\CFtwo$ & Convergent remainders (Thm.~\ref{thm:bala}) \\
+$(a,b,c) = (y, 0, 1)$ & $\sum_{n \ge 0}(\sum_{k=0}^n S_q(n,k)y^k)t^n$ & Zeng's $q$-Bell / $q$-Charlier S-fraction \\
+$(a,b,c) = (0, 1, 0)$ & $\sum_{n \ge 0} [n]_q!\,t^n$ & Simion--Stanton $q$-Laguerre S-fraction \\
+$(a,b,c) = (0, y, 1)$ & $\Phi_{q,y}(t)$ (Cor.~\ref{cor:fubini}) & $(q,y)$-Fubini / $q$-Meixner ($b_0=1, c_0=y$) \\
+$(0, q-1, -(q-1))$ & $F_q(X)$ (Thm.~\ref{thm:bala}) & Bala's $\CFone$; $(0, q(q-1), -(q-1))$ gives $\CFtwo$ tail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Worked examples for \texorpdfstring{$0 \le n \le 3$}{0 <= n <= 3}}\label{subsec:examples}
+Before entering the general proofs, Table~\ref{tab:notation} and the example below write out the initial coefficients, orthogonal polynomials, Newton expansions, $q$-Meixner rescaling, and Motzkin-path Hankel factorization explicitly for $0 \le n \le 3$.
+
+\begin{example}[Concrete algebraic evaluations for $0 \le n \le 3$]\label{ex:small-n}
+Work over $R = \mathbb{Z}[q, y]$, specializing to $\mathbb{Z}[q]$ at $y = -1$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item \textbf{$(q,y)$-Fubini coefficients, $F_q(X)$, and the depth-$3$ convergent:} From $S_q(n,k) = [k]_q S_q(n-1,k) + S_q(n-1,k-1)$, the nonzero rows through $n = 3$ are $S_q(0,0) = 1$, $S_q(1,1) = 1$, $(S_q(2,1), S_q(2,2)) = (1, 1)$, and $(S_q(3,1), S_q(3,2), S_q(3,3)) = (1, 2 + q, 1)$. Multiplying by $[k]_q!\,y^k$ gives
+\begin{align*}
+[t^0]\Phi_{q,y}(t) &= 1, & [t^1]\Phi_{q,y}(t) &= y, \\
+[t^2]\Phi_{q,y}(t) &= y + (1 + q)y^2, & [t^3]\Phi_{q,y}(t) &= y + (1 + q)(2 + q)y^2 + (1 + q)(1 + q + q^2)y^3.
+\end{align*}
+Substituting $y = -1$ and $t = -(q - 1)X$ via $F_q(X) = \Phi_{q,-1}(-(q - 1)X)$ cancels lower terms (for example, $-1 + (1 + q)(2 + q) - (1 + q)(1 + q + q^2) = -q(q^2 + q - 1)$ at $n = 3$) and yields
+\[
+F_q(X) = 1 + (q - 1)X + q(q - 1)^2 X^2 + q(q - 1)^3(q^2 + q - 1)X^3 + O(X^4),
+\]
+giving $(2, 10)$ at $q = 2$, $(12, 264)$ at $q = 3$, and $(36, 2052)$ at $q = 4$. Expanding the depth-$3$ convergent $S_3(c(q); 1, X) = P_4^{(1)}(X)/Q_4^{(1)}(X) = \bigl(1 - (c_2 + c_3)X\bigr)/\bigl(1 - (c_1 + c_2 + c_3)X + c_1 c_3 X^2\bigr)$ with $c_1 = q - 1$, $c_2 = (q - 1)^2$, and $c_3 = q(q^2 - 1)$ reproduces all four coefficients through $X^3$.
+\item \textbf{Orthogonal polynomials $p_n(Y)$, Newton expansions, and continuants $Q_{2n}^{(1)}(X)$:} With $N_0(Y) = 1$, $N_1(Y) = Y$, $N_2(Y) = Y(Y + q - 1)$, and $N_3(Y) = Y(Y + q - 1)(Y + q^2 - 1)$, equation~\eqref{eq:newton-exp-fishburn} and $Q_{2n}^{(1)}(X)$ give
+\begin{align*}
+p_0(Y) &= N_0(Y) = 1, \qquad Q_0^{(1)}(X) = 1, \\
+p_1(Y) &= N_1(Y) - (q - 1)N_0(Y) = Y - (q - 1), \qquad Q_2^{(1)}(X) = 1 - (q - 1)X, \\
+p_2(Y) &= N_2(Y) - (q + 1)^2(q - 1)N_1(Y) + q(q - 1)(q^2 - 1)N_0(Y) \\
+       &= Y^2 - (q^3 + q^2 - 2q)Y + q(q - 1)(q^2 - 1), \\
+Q_4^{(1)}(X) &= 1 - (q^3 + q^2 - 2q)X + q(q - 1)(q^2 - 1)X^2, \\
+p_3(Y) &= N_3(Y) - [3]_q^2\phi_1(q)N_2(Y) + q[3]_q^2\phi_2(q)N_1(Y) - q^3\phi_3(q)N_0(Y).
+\end{align*}
+At $q = 2$ ($a_2 = (1, 1, 2, 10, 122, \dots)$, $(b_0, b_1, b_2) = (1, 7, 37)$, $(\lambda_1, \lambda_2) = (1, 54)$), these specialize to $p_0 = 1$, $p_1 = Y - 1$, $p_2 = Y^2 - 8Y + 6$, and
+\[
+p_3(Y)\big|_{q=2} = N_3(Y) - 49 N_2(Y) + 294 N_1(Y) - 168 N_0(Y) = Y^3 - 45Y^2 + 248Y - 168,
+\]
+with $Q_6^{(1)}(X)\big|_{q=2} = 1 - 45X + 248X^2 - 168X^3$. Against $a_2$, $\mathcal{L}(p_2) = 2 - 8 + 6 = 0$, $\mathcal{L}(Y p_2) = 10 - 16 + 6 = 0$, $\mathcal{L}(p_2^2) = \mathcal{L}(Y^2 p_2) = 122 - 80 + 12 = 54 = \lambda_1(2)\lambda_2(2)$, and $\mathcal{L}(p_3) = 10 - 90 + 248 - 168 = 0$.
+\item \textbf{$q$-Meixner scaling at $n = 1$:} With $Q = q^{-1}$, expanding~\eqref{eq:qpoch-2phi1} at $n = 1$ gives $M_1(1 + (q-1)T; 1, y; Q) = 1 - T/y = \frac{Q(1 - q)}{y(1 - Q)}(T - y)$, and at $y = -1$, $Y = -(q - 1)T$,
+\[
+M_1(1 - Y;\, 1, -1;\, Q) = 1 + \frac{(1 - Q^{-1})Y}{(1 - Q)^2}\, Q^2 = 1 - \frac{Q}{1 - Q}\,Y = -\frac{Q}{1 - Q}\bigl(Y - (q - 1)\bigr) = \kappa_1 p_1(Y),
+\]
+since $Q/(1 - Q) = 1/(q - 1)$ and $\kappa_1 = -Q/(1 - Q)$.
+\item \textbf{Motzkin-path factorization $H_3(2) = L_3 \Delta_3 L_3^{\mathsf{T}}$:} At $q = 2$, $(b_0(2), b_1(2)) = (1, 7)$ and $(\Lambda_0, \Lambda_1, \Lambda_2) = (1, 1, 54)$. In the Rogers--Stieltjes triangle, $R_{2,1}(2) = R_{1,0}(2) + b_1(2)R_{1,1}(2) = 1 + 7 = 8$ sums the two Motzkin paths of length $2$ from height $0$ to height $1$ (level-then-up of weight $1 \cdot 1$ plus up-then-level of weight $1 \cdot 7$), giving
+\[
+H_3(2) = \begin{pmatrix} 1 & 1 & 2 \\ 1 & 2 & 10 \\ 2 & 10 & 122 \end{pmatrix} = \begin{pmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 2 & 8 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 54 \end{pmatrix} \begin{pmatrix} 1 & 1 & 2 \\ 0 & 1 & 8 \\ 0 & 0 & 1 \end{pmatrix} = L_3 \Delta_3 L_3^{\mathsf{T}},
+\]
+with $\det H_3(2) = 54$ and midpoint decomposition $a_2(4) = 122 = 2^2 \cdot 1 + 8^2 \cdot 1 + 1^2 \cdot 54$.
+\end{enumerate}
+\end{example}
+
+\subsection{Relation to prior work and organization}
+Greenough~\cite{Gre76}, Jovovi\'c~\cite{Slo17}, and Jel\'inek~\cite{Jel12} developed the generating functions of primitive Fishburn matrices. Hwang, Jin, and Schlosser~\cite{HJS23} derived fixed-dimension partial-fraction asymptotics and analyzed Andresen--Kjeldsen recurrences~\cite{AK76} on OEIS A005321, A289314, and A289315, keeping these dimension counts distinct from row-Fishburn $q$-series~\cite{AJ14} and weight-counted Fishburn numbers~\cite{Zag01,BCDK10}.
+
+On the orthogonal-polynomial side, Simion and Stanton~\cite{SS94,SS96} introduced the octabasic Laguerre polynomials for eight-statistic permutation enumeration. Zeng~\cite{Zen95} proved Stieltjes continued fractions for the $q$-Bell polynomials $\sum_{k=0}^n S_q(n,k)y^k$ via $q$-Charlier polynomials, while Kim and Zeng~\cite{KZ00}, Kasraoui, Stanton, and Zeng~\cite{KSZ11}, and Sokal and Zeng~\cite{SZ22} developed Wall, Al-Salam--Chihara $q$-Laguerre, and multivariate master continued fractions for permutations, set partitions, and matchings. Multiplying $S_q(n,k)$ by $[k]_q!\,y^k$ lifts Zeng's $q$-Bell moments from $q$-Charlier to $q$-Meixner~\cite{KS98,AND15}, and Theorem~\ref{thm:four-param} captures all four families inside one division-free framework over $R$.
+
+Section~\ref{sec:newton} develops the rational Newton basis, motivates $C_k(t)$ via Flajolet--Viennot weighted Motzkin paths, and proves Theorem~\ref{thm:four-param}(i),(iii) and Corollary~\ref{cor:fubini}. Section~\ref{sec:bala} proves odd contraction, Theorem~\ref{thm:bala}, Corollary~\ref{cor:oeis}, and the boundary evaluations. Section~\ref{sec:orthpoly} proves Theorem~\ref{thm:orth-hankel} and Corollary~\ref{cor:shifted-hankel} and compares the Simion--Stanton and Zeng specializations; Section~\ref{sec:conclusion} states three open problems, and Appendix~\ref{app:lean} documents the Lean~4 formalization.
 
 \begin{figure}[t]
 \centering
@@ -177,17 +296,17 @@ Section~\ref{sec:newton} establishes the division-free $q$-binomial absorption l
   box/.style={draw=black!70, rounded corners=3pt, fill=gray!6, inner xsep=5pt, inner ysep=5.5pt, align=center, font=\scriptsize},
   arr/.style={-{Stealth[length=5pt,width=3.8pt]}, thick, draw=black!75}
 ]
-\node[box, text width=1.54in] (n11) {\textbf{Newton basis \& absorption}\\$B_n(t;q,c)$, $[k+1]_q\qbin{m}{k+1}$\\(Lem.~\ref{lem:qint-abs}, \ref{lem:four-step})};
-\node[box, text width=1.64in, right=0.62cm of n11] (n12) {\textbf{Four-parameter engine}\\$\mathcal{F}(t;q,a,b,c)$ \& Jel\'inek shift\\(Thm.~\ref{thm:four-param})};
-\node[box, text width=1.84in, right=0.62cm of n12] (n13) {\textbf{$(q,y)$-Fubini $S$-fraction}\\$\Phi_{q,y}(t)$, $\alpha_{2k-1}, \alpha_{2k}$\\(Cor.~\ref{cor:fubini})};
+\node[box, text width=1.52in] (n11) {\textbf{Rational Newton basis}\\$B_n(t;q,c)$ \& $q$-absorption\\(Lem.~\ref{lem:qint-abs})};
+\node[box, text width=1.64in, right=0.58cm of n11] (n12) {\textbf{Motzkin catalytic engine}\\$C_k(t)$, $\mathcal{F}(t;q,a,b,c)$, Jel\'inek\\(Lem.~\ref{lem:four-step}, Thm.~\ref{thm:four-param})};
+\node[box, text width=1.84in, right=0.58cm of n12] (n13) {\textbf{$(q,y)$-Fubini \& Askey slices}\\$\Phi_{q,y}(t)$, Zeng, Simion--Stanton\\(Cor.~\ref{cor:fubini}, Sec.~\ref{sec:orthpoly})};
 
-\node[box, text width=1.54in, below=0.52cm of n11] (n21) {\textbf{Newton moments \& Favard}\\$\mathcal{L}(N_k)=\phi_k(q)$, $p_n(Y)$\\(Sec.~\ref{sec:orthpoly})};
-\node[box, text width=1.64in, right=0.62cm of n21] (n22) {\textbf{Catalytic array over $R$}\\$C_k(X)$, $\widetilde{C}_k(X)$, $L_m\mathcal{D}_m L_m^{\mathsf{T}}$\\(Sec.~\ref{sec:bala}--\ref{sec:orthpoly})};
-\node[box, text width=1.84in, right=0.62cm of n22] (n23) {\textbf{$q$-Meixner \& Hankel $\det$}\\$M_n(1-Y;1,-1;q^{-1})$, $\det H_m(q)$\\(Thm.~\ref{thm:orth-hankel})};
+\node[box, text width=1.52in, below=0.52cm of n11] (n21) {\textbf{Newton duality \& sum}\\$\mathcal{L}(N_k)=\phi_k(q)$, $p_n(Y)$ sum\\(Prop.~\ref{prop:four-newton}, Thm.~\ref{thm:orth-hankel}(i))};
+\node[box, text width=1.64in, right=0.58cm of n21] (n22) {\textbf{Rogers--Stieltjes \& $L\Delta L^{\mathsf{T}}$}\\$R_{d,k}$, Favard, $H_m=L_m\Delta_m L_m^{\mathsf{T}}$\\(Sec.~\ref{sec:orthpoly})};
+\node[box, text width=1.84in, right=0.58cm of n22] (n23) {\textbf{$q$-Meixner \& Hankel $\det$}\\$M_n(1-Y;1,-1;Q)$, $\det H_m, H_m^{(1)}$\\(Thm.~\ref{thm:orth-hankel}, Cor.~\ref{cor:shifted-hankel})};
 
-\node[box, text width=1.54in, below=0.52cm of n21] (n31) {\textbf{Polynomial continuants}\\$(P_m^{(1)},Q_m^{(1)})$, $(P_m^{(2)},Q_m^{(2)})$\\(Sec.~\ref{sec:bala})};
-\node[box, text width=1.64in, right=0.62cm of n31] (n32) {\textbf{Odd contraction \& bridge}\\Unit tails $G_m, D_m$, $O(X^{m+1})$\\(Prop.~\ref{prop:contraction})};
-\node[box, text width=1.84in, right=0.62cm of n32] (n33) {\textbf{Bala's $\CFone$, $\CFtwo$ \& OEIS}\\A005321, A289314, A289315\\(Thm.~\ref{thm:bala}, Cor.~\ref{cor:oeis})};
+\node[box, text width=1.52in, below=0.52cm of n21] (n31) {\textbf{Reciprocal continuants}\\$(P_m^{(1)},Q_m^{(1)})$, $(P_m^{(2)},Q_m^{(2)})$\\(Thm.~\ref{thm:orth-hankel}(i), Sec.~\ref{sec:bala})};
+\node[box, text width=1.64in, right=0.58cm of n31] (n32) {\textbf{Odd contraction \& tails}\\Unit tails $G_m, D_m$, $F_q^{(1,2k)}=F_q^{(2,2k)}$\\(Prop.~\ref{prop:contraction})};
+\node[box, text width=1.84in, right=0.58cm of n32] (n33) {\textbf{Bala's $\CFone$, $\CFtwo$ \& OEIS}\\A005321, A289314, A289315\\(Thm.~\ref{thm:bala}, Cor.~\ref{cor:oeis})};
 
 \draw[arr] (n11.east) -- (n12.west);
 \draw[arr] (n12.east) -- (n13.west);
@@ -195,98 +314,168 @@ Section~\ref{sec:newton} establishes the division-free $q$-binomial absorption l
 \draw[arr] (n22.east) -- (n23.west);
 \draw[arr] (n31.east) -- (n32.west);
 \draw[arr] (n32.east) -- (n33.west);
+\draw[arr] (n11.south) -- (n21.north);
+\draw[arr] (n21.south) -- (n31.north);
 \draw[arr] (n12.south) -- (n22.north);
 \draw[arr] (n22.south) -- (n32.north);
+\draw[arr] (n13.south) -- (n23.north);
+\draw[arr] (n23.south) -- (n33.north);
 \end{tikzpicture}
-\caption{Mathematical proof architecture. The division-free Newton rational basis and $q$-binomial absorption drive the four-parameter Stieltjes continued fraction (Theorem~\ref{thm:four-param}), which specializes horizontally to the $(q,y)$-Fubini series (Corollary~\ref{cor:fubini}) and vertically to the $q$-Fishburn catalytic array, $q$-Meixner orthogonality and Hankel determinants (Theorem~\ref{thm:orth-hankel}), and Bala's $\CFone$/$\CFtwo$ conjectures (Theorem~\ref{thm:bala}).}\label{fig:pipeline}
+\caption{Causal dependency graph of the proofs. Starting from the top-left rational Newton basis $B_n(t;q,c)$ and $q$-binomial absorption (Lemma~\ref{lem:qint-abs}), vertical arrows track specialization and duality down each column while horizontal arrows propagate the Motzkin catalytic recurrences to $(q,y)$-Fubini fractions, $q$-Meixner polynomials, Hankel determinants $H_m = L_m \Delta_m L_m^{\mathsf{T}}$, and Bala's $\CFone$/$\CFtwo$ expansions.}\label{fig:pipeline}
 \end{figure}
 
-\section{Newton-basis derivation and the four-parameter \texorpdfstring{$S$}{S}-fraction}\label{sec:newton}
+\section{Weighted Motzkin paths and the four-parameter \texorpdfstring{$S$}{S}-fraction}\label{sec:newton}
 
-\subsection{Rational-product basis and division-free \texorpdfstring{$q$}{q}-binomial absorption}
+\subsection{Rational Newton basis and division-free \texorpdfstring{$q$}{q}-binomial absorption}
 Fix a commutative ring $R$ and elements $q, a, b, c \in R$. Define the rational Newton basis series in $R\llbracket t\rrbracket$ by
 \begin{equation}\label{eq:bn-four}
 B_n(t; q, c) \coloneqq t^n \prod_{i=1}^n (1 - c[i]_q t)^{-1} \qquad (n \ge 0).
 \end{equation}
-Because $(1 - c[i]_q t)(0) = 1$, the coefficients satisfy $[t^d]B_n(t; q, c) = 0$ for $d < n$, $[t^n]B_n(t; q, c) = 1$, and $(1 - c[n+1]_q t)B_{n+1}(t; q, c) = t B_n(t; q, c)$, which rearranges to the one-step shift identity
+Because $(1 - c[i]_q t)(0) = 1$, the coefficients satisfy $[t^d]B_n(t; q, c) = 0$ for $d < n$, $[t^n]B_n(t; q, c) = 1$, and $(1 - c[n+1]_q t)B_{n+1}(t; q, c) = t B_n(t; q, c)$, which rearranges to the one-step shift
 \begin{equation}\label{eq:bn-shift}
 B_{n+1}(t; q, c) = t\bigl(B_n(t; q, c) + c[n+1]_q B_{n+1}(t; q, c)\bigr).
 \end{equation}
+The name ``rational Newton basis'' comes from coefficient pairing: if $\mathcal{L}_S \colon R[Y] \to R$ sends $Y^d$ to $[t^d]S(t)$, reading $[t^{d+1}]$ in $(1 - c[r+1]_q t)B_{r+1} = t B_r$ gives $\mathcal{L}_{B_{r+1}}((Y - c[r+1]_q)f(Y)) = \mathcal{L}_{B_r}(f(Y))$. Iterating from $B_0 = 1$ makes $(B_r(t; q, c))_{r \ge 0}$ Kronecker-dual to the monic Newton falling-factorial basis $N_k(Y; q, c) \coloneqq \prod_{i=0}^{k-1}(Y - c[i]_q)$ (Proposition~\ref{prop:four-newton}).
 
 \begin{lemma}[Division-free $q$-integer split and $q$-binomial absorption]\label{lem:qint-abs}
-For all $m, k \in \mathbb{N}$ with $k \le m$, the following identities hold in $R$:
+For all $m, k \in \mathbb{N}$, the following identities hold in $R$:
 \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
-\item $(q - 1)[m]_q = q^m - 1$ and $[m]_q = [k]_q + q^k [m - k]_q$.
-\item $[k + 1]_q \qbin{m}{k+1} = [m - k]_q \qbin{m}{k}$.
+\item $(q - 1)[m]_q = q^m - 1$, and $[m]_q = [k]_q + q^k [m - k]_q$ whenever $k \le m$.
+\item $[k + 1]_q \qbin{m}{k+1} = [m - k]_q \qbin{m}{k}$ whenever $k \le m$.
+\item $[m + 1 - k]_q \qbin{m+1}{k} = [m + 1]_q \qbin{m}{k}$ whenever $k \le m + 1$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Part~(a) follows by induction on $m$ (and on $m - k$) from $[n+1]_q = [n]_q + q^n = 1 + q[n]_q$. For part~(b), induct on $m$. At $m = 0$, $k = 0$ gives $0 = 0$. Suppose part~(b) holds at $m$. For $k = 0$, Pascal's recurrence gives $\qbin{m+1}{1} = q\qbin{m}{1} + 1 = q[m]_q + 1 = [m+1]_q$. For $k = j + 1 \le m$, if $j = m$ both sides vanish; if $j + 1 \le m$, expanding $\qbin{m+1}{j+2}$ and $\qbin{m+1}{j+1}$ and applying the induction hypothesis at $j + 1$ and $j$ yields
+Over $\mathbb{Q}(q)$, parts~(b) and~(c) are immediate from $\qbin{m}{k} = [m]_q!/([k]_q![m-k]_q!)$, hence hold universally in $\mathbb{Z}[q]$ and every commutative ring $R$; inducting directly on $m$ keeps the derivation strictly division-free inside $R$. Part~(a) follows by induction on $m$ and on $m - k$ from $[n+1]_q = [n]_q + q^n = 1 + q[n]_q$.
+
+For part~(b), $m = 0$ gives $0 = 0$. Suppose~(b) holds at $m$. At $k = 0$, Pascal's recurrence gives $\qbin{m+1}{1} = q\qbin{m}{1} + 1 = q[m]_q + 1 = [m+1]_q$. For $k = j + 1 \le m$, both sides vanish if $j = m$; if $j + 1 \le m$, expanding $\qbin{m+1}{j+2}$ and applying the induction hypothesis at $j + 1$ and $j$ yields
 \begin{align*}
 [j+2]_q \qbin{m+1}{j+2}
 &= q^{j+2}[j+2]_q \qbin{m}{j+2} + [j+2]_q \qbin{m}{j+1} \\
 &= \bigl(q^{j+2}[m - j - 1]_q + [j+2]_q\bigr) \qbin{m}{j+1}.
 \end{align*}
 By part~(a), $q^{j+2}[m - j - 1]_q + [j+2]_q = [m+1]_q = q^{j+1}[m - j]_q + [j+1]_q$, so the right-hand side equals $q^{j+1}[m - j]_q \qbin{m}{j+1} + [m - j]_q \qbin{m}{j} = [m - j]_q \qbin{m+1}{j+1}$.
+
+For part~(c), $k = 0$ is $[m+1]_q \cdot 1 = [m+1]_q \cdot 1$. For $k = j + 1 \le m + 1$, $m + 1 - k = m - j$; expanding $\qbin{m+1}{j+1} = q^{j+1}\qbin{m}{j+1} + \qbin{m}{j}$ and substituting $[m - j]_q \qbin{m}{j} = [j+1]_q \qbin{m}{j+1}$ from part~(b) gives
+\[
+[m - j]_q \qbin{m+1}{j+1} = \bigl(q^{j+1}[m - j]_q + [j + 1]_q\bigr)\qbin{m}{j+1} = [m + 1]_q \qbin{m}{j+1}.\qedhere
+\]
 \end{proof}
 
-\subsection{Catalytic weights, \texorpdfstring{Theorem~\ref{thm:four-param}(i)}{Theorem 1.1(i)}, and \texorpdfstring{Jel\'inek's}{Jelinek's} Lemma~2.8}
-Set $b_k(q,a,b,c) = [k]_q(c + b q^k) + q^k(a + b[k+1]_q)$ and $\lambda_k(q,a,b,c) = \alpha_{2k+1}\alpha_{2k+2} = q^k(a + b[k+1]_q)[k+1]_q(c + b q^{k+1})$ for $k \ge 0$, so $b_0 = \alpha_1 = a + b$ and $b_k = \alpha_{2k} + \alpha_{2k+1}$ for $k \ge 1$. Define the catalytic weights
+\subsection{Flajolet--Viennot weighted Motzkin paths, catalytic weights, and \texorpdfstring{Jel\'inek's}{Jelinek's} Lemma~2.8}
+In the combinatorial theory of continued fractions developed by Flajolet~\cite{Fla80} and Viennot, a \emph{Motzkin path} of length $d$ from height $0$ to height $k$ is a lattice path in $\mathbb{N}^2$ taking up-steps $(1, +1)$ of weight $1$, level-steps $(1, 0)$ at height $j \ge 0$ of weight $b_j$, and down-steps $(1, -1)$ from height $j \ge 1$ to $j - 1$ of weight $\lambda_j$. Partitioning paths of length $d + 1$ ending at height $k$ by their final step gives the Rogers--Stieltjes recurrence
+\begin{equation}\label{eq:motzkin-rec}
+R_{d+1, k} = R_{d, k-1} + b_k R_{d, k} + \lambda_{k+1} R_{d, k+1} \qquad (d, k \ge 0,\; R_{0,k} = \delta_{k,0},\; R_{d,-1} = 0),
+\end{equation}
+so the column generating series $C_k(t) = \sum_{d \ge k} R_{d,k} t^d$ of paths ending at height $k$ satisfies $(1 - b_k t)C_k(t) - \lambda_{k+1} t C_{k+1}(t) = \delta_{k,0} + t C_{k-1}(t)$.
+
+To realize this Motzkin column array for $\mathcal{F}(t; q, a, b, c)$, recall $\lambda_k(q,a,b,c) = \alpha_{2k-1}\alpha_{2k}$ ($k \ge 1$, $\lambda_0 \coloneqq 0$) from~\eqref{eq:four-param-alpha} and define the $0$-indexed level weights
+\begin{equation}\label{eq:four-bk-lk}
+b_k(q,a,b,c) \coloneqq [k]_q(c + b q^k) + q^k(a + b[k+1]_q) \qquad (k \ge 0),
+\end{equation}
+so $b_0 = \alpha_1 = a + b$ and $b_k = \alpha_{2k} + \alpha_{2k+1}$ for $k \ge 1$. Define the catalytic weights
 \begin{equation}\label{eq:four-weight}
 w_{m,k}(q, a, b) \coloneqq \begin{cases} \qbin{m}{k} \prod_{i=k+1}^m (a + b[i]_q), & 0 \le k \le m, \\ 0, & k > m, \end{cases}
 \end{equation}
-with $w_{m,-1} = 0$. Notice $w_{m,0} = \prod_{i=1}^m (a + b[i]_q)$ and $w_{k,k} = 1$.
+with $w_{m,-1} = 0$, $w_{m,0} = \prod_{i=1}^m (a + b[i]_q)$, and $w_{k,k} = 1$. Forming the Newton-basis column series $C_k(t) \coloneqq \allowbreak \sum_{m \ge k} w_{m,k}(q,a,b)\, B_m(t; q, c)$ reduces~\eqref{eq:motzkin-rec} via~\eqref{eq:bn-shift} to the scalar recurrence below.
 
 \begin{lemma}[Three-term catalytic weight recurrence]\label{lem:four-step}
 For all $m, k \in \mathbb{N}$,
 \[
-w_{m+1,k} + c[m]_q w_{m,k} = w_{m,k-1} + b_k(q,a,b,c) w_{m,k} + \lambda_k(q,a,b,c) w_{m,k+1}.
+w_{m+1,k} + c[m]_q w_{m,k} = w_{m,k-1} + b_k(q,a,b,c) w_{m,k} + \lambda_{k+1}(q,a,b,c) w_{m,k+1}.
 \]
 \end{lemma}
 
 \begin{proof}
-If $k > m + 1$, every term is $0$; if $k = m + 1$, both sides equal $1$. Assume $k \le m$. By Lemma~\ref{lem:qint-abs}(b), $[k+1]_q \qbin{m}{k+1} = [m-k]_q \qbin{m}{k}$, and absorbing $(a + b[k+1]_q)$ into $\prod_{i=k+2}^m (a + b[i]_q)$ gives $\lambda_k w_{m,k+1} = q^k(c + b q^{k+1})[m-k]_q w_{m,k}$ (valid at $k = m$ since $[0]_q = 0$). For $k = 0$, $w_{m+1,0} = (a + b[m+1]_q)w_{m,0}$; for $1 \le k \le m$, expanding $\qbin{m+1}{k} = q^k \qbin{m}{k} + \qbin{m}{k-1}$, writing $a + b[m+1]_q = (a + b[k]_q) + b q^k[m + 1 - k]_q$ on the second summand, and applying $[m + 1 - k]_q \qbin{m}{k-1} = [k]_q \qbin{m}{k}$ gives
-\[
+If $k > m + 1$, every term is $0$; if $k = m + 1$, both sides equal $1$. Assume $0 \le k \le m$. Applying $[k+1]_q \qbin{m}{k+1} = [m-k]_q \qbin{m}{k}$ from Lemma~\ref{lem:qint-abs}(b) and absorbing $(a + b[k+1]_q)$ into $\prod_{i=k+2}^m (a + b[i]_q)$ yields
+\begin{equation}\label{eq:lem-step-up}
+\lambda_{k+1}(q,a,b,c)\, w_{m,k+1} = q^k(c + b q^{k+1})[m - k]_q\, w_{m,k},
+\end{equation}
+which also holds at $k = m$ since $w_{m,m+1} = 0 = [0]_q$.
+
+Next, at $k = 0$ one has $w_{m+1,0} - w_{m,-1} = (a + b[m+1]_q)w_{m,0}$. For $1 \le k \le m$, expand $\qbin{m+1}{k} = q^k \qbin{m}{k} + \qbin{m}{k-1}$, split $a + b[m+1]_q = (a + b[k]_q) + b q^k[m + 1 - k]_q$ on the second summand, and apply $[m + 1 - k]_q \qbin{m}{k-1} = [k]_q \qbin{m}{k}$ (Lemma~\ref{lem:qint-abs}(b) at $k - 1$) to obtain
+\begin{equation}\label{eq:lem-step-down}
 w_{m+1,k} - w_{m,k-1} = \bigl(q^k(a + b[m+1]_q) + b q^k[k]_q\bigr) w_{m,k}
-\]
-for all $0 \le k \le m$. Subtracting the two sides leaves the scalar multiple of $w_{m,k}$ equal to $c([m]_q - [k]_q - q^k[m-k]_q) + b q^k([m+1]_q - [k+1]_q - q^{k+1}[m-k]_q) = 0$ by Lemma~\ref{lem:qint-abs}(a).
+\end{equation}
+for every $0 \le k \le m$. Subtracting the right-hand side of the lemma from the left using~\eqref{eq:lem-step-up}--\eqref{eq:lem-step-down} leaves $w_{m,k}$ multiplied by
+\begin{align*}
+&\bigl(q^k(a + b[m+1]_q) + b q^k[k]_q + c[m]_q\bigr) - \bigl(b_k(q,a,b,c) + q^k(c + b q^{k+1})[m - k]_q\bigr) \\
+&\qquad = c\bigl([m]_q - [k]_q - q^k[m - k]_q\bigr) + b q^k\bigl([m+1]_q - [k+1]_q - q^{k+1}[m - k]_q\bigr) = 0
+\end{align*}
+by two applications of Lemma~\ref{lem:qint-abs}(a).
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:four-param}\textup{(i)} and~\textup{(iii)}]
-Define the catalytic column series $C_k(t) =\allowbreak \sum_{n \ge k} w_{n,k}(q,a,b)\allowbreak B_n(t; q, c)$, with $C_0(t) =\allowbreak \mathcal{F}(t; q,a,b,c)$, and define unit series $\widetilde{C}_k(t)$ by $C_k(t) = t^k \widetilde{C}_k(t)$ with $\widetilde{C}_k(0) = 1$. Applying~\eqref{eq:bn-shift} to $[t^{d+1}]C_k(t)$, shifting the summation index, and substituting Lemma~\ref{lem:four-step} gives
-\[
-(1 - b_k t)C_k(t) - \lambda_k t C_{k+1}(t) = \delta_{k,0} + t C_{k-1}(t),
-\]
-hence
-\begin{equation}\label{eq:four-unit-rec}
-(1 - b_k t)\widetilde{C}_k(t) - \lambda_k t^2 \widetilde{C}_{k+1}(t) = \begin{cases} 1, & k = 0, \\ \widetilde{C}_{k-1}(t), & k \ge 1. \end{cases}
-\end{equation}
-Setting $J_0 = \widetilde{C}_0$, $J_{k+1} = \widetilde{C}_{k+1}\widetilde{C}_k^{-1}$, $G_1 = J_0$, $G_{2k} = 1 + \alpha_{2k} t J_k$, and $G_{2k+1} = J_k G_{2k}^{-1}$ ($k \ge 1$) gives $G_m(0) = 1$ and $G_m(1 - \alpha_m t G_{m+1}) = 1$ for every $m \ge 1$ directly from~\eqref{eq:four-unit-rec}. Induction on $k$ using~\eqref{eq:four-unit-rec} and the continuant recurrence gives
+Set $C_k(t) = \sum_{m \ge k} w_{m,k}(q,a,b) B_m(t; q, c)$ ($C_{-1} \coloneqq 0$), so $C_0(t) = \mathcal{F}(t; q,a,b,c)$ and $C_k(t) = t^k \widetilde{C}_k(t)$ with $\widetilde{C}_k(0) = w_{k,k} = 1$. Since $[t^{d+1}]B_0 = 0$ and $[t^{d+1}]B_{m+1} = [t^d]B_m + c[m+1]_q[t^d]B_{m+1}$ by~\eqref{eq:bn-shift}, reindexing $n = m + 1$ and applying Lemma~\ref{lem:four-step} gives, for every $d \ge 0$,
 \begin{align*}
-\mathcal{F} Q_{2k}(\alpha; t) - P_{2k}(\alpha; t) &= \Biggl(\prod_{j=1}^{2k} \alpha_j\Biggr) t^{2k}\widetilde{C}_k(t), \\
-\mathcal{F} Q_{2k+1}(\alpha; t) - P_{2k+1}(\alpha; t) &= \Biggl(\prod_{j=1}^{2k+1} \alpha_j\Biggr) t^{2k+1}\bigl(\widetilde{C}_k + \alpha_{2k+2} t \widetilde{C}_{k+1}\bigr),
+[t^{d+1}]C_k(t) &= \sum_{m=0}^d \bigl(w_{m+1,k} + c[m]_q w_{m,k}\bigr)[t^d]B_m(t; q, c) \\
+&= [t^d]C_{k-1}(t) + b_k [t^d]C_k(t) + \lambda_{k+1} [t^d]C_{k+1}(t).
 \end{align*}
-whose leading $t^m$ coefficient is $\prod_{j=1}^m \alpha_j$ since $\widetilde{C}_k(0) = 1$. Since $S_n(\alpha; 1, t) = P_{n+1}(\alpha; t)\allowbreak Q_{n+1}(\alpha; t)^{-1}$ by induction on $n$, multiplying by $Q_{n+1}(\alpha; t)^{-1}$ gives $\mathcal{F} - S_n(\alpha; 1, t) = O(t^{n+1})$, proving~(i) (part~(ii) is proved in Section~\ref{sec:orthpoly}).
+Combined with $[t^0]C_k(t) = \delta_{k,0}$, this yields
+\begin{equation}\label{eq:col-rec}
+(1 - b_k t)C_k(t) - \lambda_{k+1} t C_{k+1}(t) = \delta_{k,0} + t C_{k-1}(t),
+\end{equation}
+and canceling $t^k$ gives the unit-series recurrence
+\begin{equation}\label{eq:four-unit-rec}
+(1 - b_k t)\widetilde{C}_k(t) - \lambda_{k+1} t^2 \widetilde{C}_{k+1}(t) = \begin{cases} 1, & k = 0, \\ \widetilde{C}_{k-1}(t), & k \ge 1. \end{cases}
+\end{equation}
 
-For part~(iii), Jel\'inek~\cite[Lemma~2.8]{Jel12} showed that his four-parameter interval-order series $G(t,v,w,x,y)$ satisfies $G(t,v,w,x,y) = (t x + t v\,G(t, v+w+vw, w, x+y+xy, y))/(1 + t v)$, so on the diagonal $x = v, y = w$ the normalized series $1 + G/(t v)$ obeys~\eqref{eq:jelinek-feq}. Algebraically over $R$, set $q = 1 + w$ and $u = 1 + v$. By Lemma~\ref{lem:qint-abs}(a), $-(q-1)[i]_q = -(q^i - 1)$ and $\prod_{i=1}^n (q-1)u[i]_q = u^n \phi_n(q)$, so $K(t; u) \coloneqq \mathcal{H}(t; u-1, q-1) = \sum_{n \ge 0} u^n \phi_n(q) B_n(t; q, -(q-1))$. Expanding $[t^{d+1}]\bigl((1 + (u-1)t)K(t; u) - (u q - 1)t K(t; u q)\bigr)$ via~\eqref{eq:bn-shift} telescopes the coefficient of $\phi_m(q)[t^d]B_m$ to $u^{m+1}(q^{m+1}-1) - u^m(q^m - 1) + (u-1)u^m - (u q - 1)(u q)^m = 0$ for all $m \ge 0$, leaving constant term $1$ and proving~\eqref{eq:jelinek-feq}.
+To unfold~\eqref{eq:four-unit-rec} into Stieltjes unit tails (inverting Wall's even contraction~\cite[Chapter~I]{Wal48}), define the contracted Jacobi tails $J_0 = \widetilde{C}_0$ and $J_{k+1} = \widetilde{C}_{k+1}\widetilde{C}_k^{-1}$. Multiplying~\eqref{eq:four-unit-rec} by $\widetilde{C}_0^{-1}$ at $k = 0$ and by $\widetilde{C}_{k-1}^{-1}$ for $k \ge 1$ gives $J_k(1 - b_k t - \lambda_{k+1} t^2 J_{k+1}) = 1$ for all $k \ge 0$. Set $G_1 = J_0$, $G_{2k} = 1 + \alpha_{2k} t J_k$, and $G_{2k+1} = J_k G_{2k}^{-1}$ ($k \ge 1$). Then $G_m(0) = 1$, $G_1(1 - \alpha_1 t G_2) = J_0(1 - b_0 t - \alpha_1\alpha_2 t^2 J_1) = 1$, and for $k \ge 1$,
+\begin{align*}
+G_{2k}(1 - \alpha_{2k} t G_{2k+1}) &= G_{2k} - \alpha_{2k} t J_k = 1, \\
+G_{2k+1}(1 - \alpha_{2k+1} t G_{2k+2}) &= J_k G_{2k}^{-1}\bigl(1 - \alpha_{2k+1} t - \lambda_{k+1} t^2 J_{k+1}\bigr) = G_{2k}^{-1}(1 + \alpha_{2k} t J_k) = 1.
+\end{align*}
+
+Write $\Pi_m = \prod_{j=1}^m \alpha_j$. We prove by induction on $k \ge 0$ the exact remainder identities
+\begin{equation}\label{eq:rem-parity}
+\begin{aligned}
+\mathcal{F} Q_{2k}(\alpha; t) - P_{2k}(\alpha; t) &= \Pi_{2k} t^{2k}\widetilde{C}_k(t), \\
+\mathcal{F} Q_{2k+1}(\alpha; t) - P_{2k+1}(\alpha; t) &= \Pi_{2k+1} t^{2k+1}\bigl(\widetilde{C}_k(t) + \alpha_{2k+2} t \widetilde{C}_{k+1}(t)\bigr).
+\end{aligned}
+\end{equation}
+At $k = 0$, $\mathcal{F} Q_0 - P_0 = \widetilde{C}_0$, and~\eqref{eq:four-unit-rec} at $k = 0$ gives $\mathcal{F} Q_1 - P_1 = \widetilde{C}_0 - 1 = \alpha_1 t(\widetilde{C}_0 + \alpha_2 t \widetilde{C}_1)$. Assuming~\eqref{eq:rem-parity} at $k$, the continuant recurrence gives
+\[
+\mathcal{F} Q_{2k+2} - P_{2k+2} = \Pi_{2k+1} t^{2k+1}(\widetilde{C}_k + \alpha_{2k+2} t \widetilde{C}_{k+1}) - \alpha_{2k+1} t \cdot \Pi_{2k} t^{2k}\widetilde{C}_k = \Pi_{2k+2} t^{2k+2}\widetilde{C}_{k+1},
+\]
+and substituting $\widetilde{C}_{k+1} - \widetilde{C}_k = (\alpha_{2k+2} + \alpha_{2k+3})t\widetilde{C}_{k+1} + \alpha_{2k+3}\alpha_{2k+4}t^2\widetilde{C}_{k+2}$ from~\eqref{eq:four-unit-rec} gives
+\[
+\mathcal{F} Q_{2k+3} - P_{2k+3} = \Pi_{2k+2} t^{2k+2}\bigl(\widetilde{C}_{k+1} - \widetilde{C}_k - \alpha_{2k+2} t \widetilde{C}_{k+1}\bigr) = \Pi_{2k+3} t^{2k+3}(\widetilde{C}_{k+1} + \alpha_{2k+4} t \widetilde{C}_{k+2}).
+\]
+Because $\widetilde{C}_k(0) = 1$, both lines of~\eqref{eq:rem-parity} have leading term $\Pi_m t^m + O(t^{m+1})$. Since $S_n(\alpha; 1, t) = P_{n+1}(\alpha; t) Q_{n+1}(\alpha; t)^{-1}$ by induction on $n$, multiplying by $Q_{n+1}(\alpha; t)^{-1}$ yields $\mathcal{F} - S_n(\alpha; 1, t) = O(t^{n+1})$, proving~(i) (part~(ii) is proved in Section~\ref{sec:orthpoly}).
+
+For part~(iii), Jel\'inek~\cite[Lemma~2.8]{Jel12} showed that his four-parameter nonempty interval-order series $G(t,v,w,x,y) = t x + O(t^2)$ satisfies $(1 + t v)G(t,v,w,x,y) = t x + t v\,G(t, v+w+vw, w, x+y+xy, y)$. On the diagonal $x = v, y = w$ with $v' = v + w + v w$, dividing by $t v$ gives
+\[
+(1 + v t)\,\frac{G(t,v,w,v,w)}{t v} = 1 + v' t\,\frac{G(t,v',w,v',w)}{t v'},
+\]
+so the normalized series $G(t,v,w,v,w)/(t v) = 1 + O(t)$ obeys~\eqref{eq:jelinek-feq}. Directly over any commutative ring $R$, set $q = 1 + w$, $u = 1 + v$, and $K(t; u) \coloneqq \mathcal{H}(t; u-1, q-1) = \sum_{n \ge 0} u^n \phi_n(q) B_n(t; q, -(q-1))$ via Lemma~\ref{lem:qint-abs}(a). Applying~\eqref{eq:bn-shift} to $[t^{d+1}]\bigl((1 + (u-1)t)K(t; u) - (u q - 1)t K(t; u q)\bigr)$ telescopes the coefficient of $\phi_m(q)[t^d]B_m$ to
+\[
+u^{m+1}(q^{m+1} - 1) - u^m(q^m - 1) + (u - 1)u^m - (u q - 1)(u q)^m = 0
+\]
+for every $m \ge 0$, leaving constant term $1$ and proving~\eqref{eq:jelinek-feq}.
 \end{proof}
 
-\subsection{Proof of the \texorpdfstring{$(q,y)$}{(q, y)}-Fubini continued fraction}
+\subsection{Proof of the \texorpdfstring{$(q,y)$}{(q, y)}-Fubini continued fraction and homogenized scaling}
 \begin{proof}[Proof of Corollary~\ref{cor:fubini}]
-For each $k \ge 0$, let $A_k(t) = \sum_{n \ge 0} S_q(n,k) t^n \in R\llbracket t\rrbracket$. From $S_q(0,k) = \delta_{k,0}$ and $S_q(n+1, k+1) = [k+1]_q S_q(n, k+1) + S_q(n, k)$, it follows that $A_0(t) = 1$ and $(1 - [k+1]_q t)A_{k+1}(t) = t A_k(t)$, so $A_k(t) = B_k(t; q, 1)$ by induction on $k$. Since $w_{k,0}(q, 0, y) = \prod_{i=1}^k (y[i]_q) = [k]_q!\,y^k$, summing $[k]_q!\,y^k A_k(t)$ over $k \ge 0$ gives $\Phi_{q,y}(t) = \mathcal{F}(t; q, 0, y, 1)$, and Theorem~\ref{thm:four-param}(i)--(ii) at $(a,b,c) = (0,y,1)$ yields Corollary~\ref{cor:fubini}.
+For each $k \ge 0$, let $A_k(t) = \sum_{n \ge 0} S_q(n,k) t^n \in R\llbracket t\rrbracket$. From $S_q(0,k) = \delta_{k,0}$ and $S_q(n+1, k+1) = [k+1]_q S_q(n, k+1) + S_q(n, k)$, one gets $A_0(t) = 1$ and $(1 - [k+1]_q t)A_{k+1}(t) = t A_k(t)$, whence $A_k(t) = B_k(t; q, 1)$ by induction on $k$. Since $w_{k,0}(q, 0, y) = \prod_{i=1}^k (y[i]_q) = [k]_q!\,y^k$, summing $[k]_q!\,y^k A_k(t)$ over $k \ge 0$ gives $\Phi_{q,y}(t) = \mathcal{F}(t; q, 0, y, 1)$, and Theorem~\ref{thm:four-param}(i)--(ii) at $(a,b,c) = (0,y,1)$ yields Corollary~\ref{cor:fubini} (illustrated for $n \le 3$ in Example~\ref{ex:small-n}(a)).
 \end{proof}
+
+Notice also that for any scalar $s \in R$, rescaling $t \mapsto s t$ in~\eqref{eq:four-param-gf} satisfies $[t^d]\mathcal{F}(s t; q, a, b, c) = s^d [t^d]\mathcal{F}(t; q, a, b, c) = [t^d]\mathcal{F}(t; q, s a, s b, s c)$, since $s^n B_n(s t; q, c)$ expands with $s c$ and $\prod_{i=1}^n (s a + s b[i]_q) = s^n \prod_{i=1}^n (a + b[i]_q)$. At $(a, b, c) = (0, -1, 1)$ and $s = -(q - 1)$, this homogenized scaling identity immediately equates $\Phi_{q,-1}(-(q - 1)X)$ with $\mathcal{F}(X; q, 0, q - 1, -(q - 1)) = F_q(X)$.
 
 \section{Division-free specialization to Bala's continued fractions}\label{sec:bala}
 
-\subsection{Specialization to \texorpdfstring{$F_q(X)$}{F\_q(X)} and odd contraction}
-Write $B_n(X) \coloneqq B_n(X; q, -(q-1)) = X^n \prod_{i=1}^n (1 + (q^i - 1)X)^{-1}$. By Lemma~\ref{lem:qint-abs}(a), $(q - 1)[i]_q = q^i - 1$, so setting $(a, b, c) = (0, q - 1, -(q - 1))$ in~\eqref{eq:four-param-gf}--\eqref{eq:four-param-alpha} sends $\prod_{i=1}^n (a + b[i]_q)$ to $\phi_n(q)$, sends $\mathcal{F}(X; q, 0, q - 1, -(q - 1))$ to $F_q(X)$, and sends $\alpha_m(q, 0, q - 1, -(q - 1))$ to $c_m(q)$ in~\eqref{eq:cm} for every $m \ge 1$ ($c_{2k-1}(q) = q^{k-1}(q^k - 1)$ and $c_{2k}(q) = (q^k - 1)^2$). Likewise, setting $(v, w) = (0, q - 1)$ in Jel\'inek's shift~\eqref{eq:jelinek-feq} gives
+\subsection{Specialization to \texorpdfstring{$F_q(X)$}{F\_q(X)}, symmetric weights, and odd contraction}
+Write $B_n(X) \coloneqq B_n(X; q, -(q-1)) = X^n \prod_{i=1}^n (1 + (q^i - 1)X)^{-1}$. By Lemma~\ref{lem:qint-abs}(a), $(q - 1)[i]_q = q^i - 1$, so setting $(a, b, c) = (0, q - 1, -(q - 1))$ in~\eqref{eq:four-param-gf}--\eqref{eq:four-param-alpha} sends $\prod_{i=1}^n (a + b[i]_q)$ to $\phi_n(q)$, sends $\mathcal{F}(X; q, 0, q - 1, -(q - 1))$ to $F_q(X)$, and sends $\alpha_m(q, 0, q - 1, -(q - 1))$ to $c_m(q)$ in~\eqref{eq:cm} for every $m \ge 1$. Likewise, setting $(v, w) = (0, q - 1)$ in Jel\'inek's shift~\eqref{eq:jelinek-feq} gives
 \begin{equation}\label{eq:fq-cf2-head}
 F_q(X) = \mathcal{H}(X; 0, q - 1) = 1 + (q - 1)X\,\mathcal{H}(X; q - 1, q - 1) = 1 + d_0(q)X\,\mathcal{F}\bigl(X;\, q, 0, q(q - 1), -(q - 1)\bigr),
 \end{equation}
-and $\alpha_m(q, 0, q(q - 1), -(q - 1)) = d_m(q)$ in~\eqref{eq:dm} for every $m \ge 1$. Over any commutative ring $R$, $F_q(X)$ also satisfies the direct substitution identity $F_q(X) = \Phi_{q,-1}(-(q - 1)X)$ from Corollary~\ref{cor:fubini}.
+with $\alpha_m(q, 0, q(q - 1), -(q - 1)) = d_m(q)$ in~\eqref{eq:dm} for every $m \ge 1$.
 
-In the catalytic expansion of $F_q(X)$ itself, one may equivalently use the symmetric squared $q$-binomial weights $w_{m,k}^{\mathrm{sym}}(q) = \qbin{m}{k}^2 \phi_{m-k}(q)$ ($0 \le k \le m$), which satisfy $(q^{k+1} - 1)\qbin{m}{k+1} = (q^{m-k} - 1)\qbin{m}{k}$ and the three-term recurrence $w_{m+1,k}^{\mathrm{sym}} - (q^m - 1)w_{m,k}^{\mathrm{sym}} = w_{m,k-1}^{\mathrm{sym}} + b_k(q)w_{m,k}^{\mathrm{sym}} + \lambda_{k+1}(q)w_{m,k+1}^{\mathrm{sym}}$ with $b_k(q), \lambda_k(q)$ as in~\eqref{eq:bk-lk}. Both weight choices generate the exact same column series $C_k(X)$ and unit series $\widetilde{C}_k(X)$ because column $k = 0$ equals $F_q(X)$ and the recurrence determines $C_{k+1}$ when $\lambda_{k+1}$ is a non-zero-divisor, while both formulas satisfy~\eqref{eq:four-unit-rec} identically over every commutative ring $R$.
+At the $\CFone$ specialization $(a, b) = (0, q - 1)$, the single-$q$-binomial catalytic weight $w_{m,k}(q, 0, q - 1)$ coincides identically in every commutative ring $R$ with the symmetric squared-$q$-binomial weight $w_{m,k}^{\mathrm{sym}}(q) \coloneqq \qbin{m}{k}^2 \phi_{m-k}(q)$ ($0 \le k \le m$). Indeed, multiplying Lemma~\ref{lem:qint-abs}(c) at $(k + r, k)$ by $q - 1$ gives $(q^{r+1} - 1)\qbin{k+r+1}{k} = (q^{k+r+1} - 1)\qbin{k+r}{k}$ for all $k, r \ge 0$; induction on $r = m - k$ yields $\prod_{i=k+1}^m (q^i - 1) = \qbin{m}{k}\phi_{m-k}(q)$, and multiplying by $\qbin{m}{k}$ proves
+\begin{equation}\label{eq:wsym-eq}
+w_{m,k}^{\mathrm{sym}}(q) = \qbin{m}{k}^2 \phi_{m-k}(q) = \qbin{m}{k} \prod_{i=k+1}^m (q^i - 1) = w_{m,k}(q, 0, q - 1) \qquad (0 \le k \le m).
+\end{equation}
+Thus $w_{m,k}^{\mathrm{sym}}(q)$ satisfies Lemma~\ref{lem:four-step} directly over $R$ with $b_k(q)$ and $\lambda_{k+1}(q)$ from~\eqref{eq:bk-lk}, and reappears as the unsigned coefficient in the Newton expansion~\eqref{eq:newton-exp-fishburn} of $p_n(Y)$.
 
 \begin{proposition}[Coupled continuant invariant and odd contraction]\label{prop:contraction}
 Over any commutative ring $R$ and any $q \in R$, the polynomial continuants $(P_m^{(1)}, Q_m^{(1)})$ and $(P_m^{(2)}, Q_m^{(2)})$ satisfy $Q_m^{(1)}(0) = Q_m^{(2)}(0) = 1$, $F_q^{(i,n)} = P_{n+1}^{(i)}(Q_{n+1}^{(i)})^{-1}$ for $i \in \{1,2\}$ and $n \ge 0$, and for every $k \ge 0$:
@@ -298,28 +487,29 @@ In particular, $F_q^{(1,2k)}(X) = F_q^{(2,2k)}(X)$ for every $k \ge 0$.
 \end{proposition}
 
 \begin{proof}
-Evaluating $S_n(\gamma; k, X) = P_{n+1}(\gamma^{(k)}; X) Q_{n+1}(\gamma^{(k)}; X)^{-1}$ by induction on $n$ (where $\gamma^{(k)}_j = \gamma_{k+j-1}$) gives $F_q^{(1,n)} = P_{n+1}^{(1)}(Q_{n+1}^{(1)})^{-1}$, and combining $F_q^{(2,n+1)} = 1 + d_0(q)X S_n(d(q); 1, X)$ with linearity of the continuant recurrence gives $F_q^{(2,n)} = P_{n+1}^{(2)}(Q_{n+1}^{(2)})^{-1}$ and $Q_m^{(1)}(0) = Q_m^{(2)}(0) = 1$.
+Evaluating $S_n(\gamma; r, X) = P_{n+1}(\gamma^{(r)}; X) Q_{n+1}(\gamma^{(r)}; X)^{-1}$ by induction on $n$ (where $\gamma^{(r)}_j = \gamma_{r+j-1}$) gives $F_q^{(1,n)} = P_{n+1}^{(1)}(Q_{n+1}^{(1)})^{-1}$, and combining $F_q^{(2,n+1)} = 1 + d_0(q)X S_n(d(q); 1, X)$ with linearity of the continuant recurrence gives $F_q^{(2,n)} = P_{n+1}^{(2)}(Q_{n+1}^{(2)})^{-1}$ and $Q_m^{(1)}(0) = Q_m^{(2)}(0) = 1$.
 
-For~\eqref{eq:conv-odd}--\eqref{eq:conv-even}, induct on $k$ simultaneously for $P$ and $Q$. At $k = 0$, $(P_1^{(2)}, Q_1^{(2)}) = (1, 1) = (P_1^{(1)}, Q_1^{(1)})$, while $P_2^{(1)} + (q - 1)X P_1^{(1)} = 1 + d_0(q)X = P_2^{(2)}$ and $Q_2^{(1)} + (q - 1)X Q_1^{(1)} = (1 - c_1(q)X) + (q - 1)X = 1 = Q_2^{(2)}$. Assuming~\eqref{eq:conv-odd}--\eqref{eq:conv-even} at $k$, the polynomial identity $d_{2k+1}(q) - (q^{k+1} - 1) = q^{k+1}(q^{k+1} - 1) - (q^{k+1} - 1) = (q^{k+1} - 1)^2 = c_{2k+2}(q)$ gives
+For~\eqref{eq:conv-odd}--\eqref{eq:conv-even}, induct on $k$ simultaneously for $U \in \{P, Q\}$. At $k = 0$, $(P_1^{(2)}, Q_1^{(2)}) = (1, 1) = (P_1^{(1)}, Q_1^{(1)})$, while $P_2^{(1)} + (q - 1)X P_1^{(1)} = 1 + d_0(q)X = P_2^{(2)}$ and $Q_2^{(1)} + (q - 1)X Q_1^{(1)} = (1 - c_1(q)X) + (q - 1)X = 1 = Q_2^{(2)}$. Assuming~\eqref{eq:conv-odd}--\eqref{eq:conv-even} at $k$, the identity $d_{2k+1}(q) - (q^{k+1} - 1) = (q^{k+1} - 1)^2 = c_{2k+2}(q)$ gives, for $U \in \{P, Q\}$,
 \[
-X_{2k+3}^{(2)} = X_{2k+2}^{(2)} - d_{2k+1}X X_{2k+1}^{(2)} = X_{2k+2}^{(1)} - (d_{2k+1} - (q^{k+1} - 1))X X_{2k+1}^{(1)} = X_{2k+3}^{(1)}
+U_{2k+3}^{(2)} = U_{2k+2}^{(2)} - d_{2k+1}X U_{2k+1}^{(2)} = U_{2k+2}^{(1)} - \bigl(d_{2k+1} - (q^{k+1} - 1)\bigr)X U_{2k+1}^{(1)} = U_{2k+3}^{(1)}.
 \]
-for both $X = P$ and $X = Q$. Next, using $c_{2k+3}(q) - d_{2k+2}(q) = q^{k+1}(q^{k+2} - 1) - (q^{k+2} - 1)(q^{k+1} - 1) = q^{k+2} - 1$ and $d_{2k+2}(q)(q^{k+1} - 1) = (q^{k+2} - 1)c_{2k+2}(q)$,
+Next, using $c_{2k+3}(q) - d_{2k+2}(q) = q^{k+2} - 1$ and $d_{2k+2}(q)(q^{k+1} - 1) = (q^{k+2} - 1)c_{2k+2}(q)$, we obtain for $U \in \{P, Q\}$,
 \begin{align*}
-X_{2k+4}^{(2)} &= X_{2k+3}^{(1)} - d_{2k+2}X\bigl(X_{2k+2}^{(1)} + (q^{k+1} - 1)X X_{2k+1}^{(1)}\bigr) \\
-&= \bigl(X_{2k+3}^{(1)} - c_{2k+3}X X_{2k+2}^{(1)}\bigr) + (q^{k+2} - 1)X\bigl(X_{2k+2}^{(1)} - c_{2k+2}X X_{2k+1}^{(1)}\bigr) \\
-&= X_{2k+4}^{(1)} + (q^{k+2} - 1)X X_{2k+3}^{(1)}.
+U_{2k+4}^{(2)} &= U_{2k+3}^{(1)} - d_{2k+2}X\bigl(U_{2k+2}^{(1)} + (q^{k+1} - 1)X U_{2k+1}^{(1)}\bigr) \\
+&= \bigl(U_{2k+3}^{(1)} - c_{2k+3}X U_{2k+2}^{(1)}\bigr) + (q^{k+2} - 1)X\bigl(U_{2k+2}^{(1)} - c_{2k+2}X U_{2k+1}^{(1)}\bigr) \\
+&= U_{2k+4}^{(1)} + (q^{k+2} - 1)X U_{2k+3}^{(1)}.
 \end{align*}
-Dividing $P_{2k+1}^{(1)} = P_{2k+1}^{(2)}$ by $Q_{2k+1}^{(1)} = Q_{2k+1}^{(2)}$ gives $F_q^{(1,2k)} = F_q^{(2,2k)}$.
+Multiplying $P_{2k+1}^{(1)} = P_{2k+1}^{(2)}$ by $(Q_{2k+1}^{(1)})^{-1} = (Q_{2k+1}^{(2)})^{-1}$ gives $F_q^{(1,2k)} = F_q^{(2,2k)}$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:bala} and Corollary~\ref{cor:oeis}]
-Equation~\eqref{eq:fq-cf2-head} proves~(i). Applying Theorem~\ref{thm:four-param}(i) at $(0,\allowbreak q - 1,\allowbreak -(q - 1))$ gives the $\CFone$ unit tails $G_m$ and exact remainder $F_q Q_m^{(1)} -\allowbreak P_m^{(1)} =\allowbreak (\prod_{j=1}^m c_j(q))X^m +\allowbreak O(X^{m+1})$, while applying Theorem~\ref{thm:four-param}(i) at $(0,\allowbreak q(q - 1),\allowbreak -(q - 1))$ together with~\eqref{eq:fq-cf2-head} gives the $\CFtwo$ unit tails $D_m$ ($m \ge 1$).
+Equation~\eqref{eq:fq-cf2-head} proves~(i). Applying Theorem~\ref{thm:four-param}(i) at $(0, q - 1, -(q - 1))$ gives the $\CFone$ unit tails $G_m$ and exact remainder $F_q Q_m^{(1)} - P_m^{(1)} = (\prod_{j=1}^m c_j(q))X^m + O(X^{m+1})$. Applying Theorem~\ref{thm:four-param}(i) at $(0, q(q - 1), -(q - 1))$ together with~\eqref{eq:fq-cf2-head} gives the $\CFtwo$ unit tails $D_m$ ($m \ge 1$).
 
-For the $\CFtwo$ remainders, $m = 0$ gives $F_q \cdot 1 - 0 = 1 + O(X)$. Odd $m = 2k + 1$ follows from~\eqref{eq:conv-odd} since $c_1(q) = d_0(q)$ and $c_{2r}(q)c_{2r+1}(q) =\allowbreak d_{2r-1}(q)d_{2r}(q)$ imply $\prod_{j=0}^{2k} d_j(q) =\allowbreak \prod_{j=1}^{2k+1} c_j(q)$. Even $m = 2k + 2$ follows from~\eqref{eq:conv-even}: adding $F_q Q_{2k+2}^{(1)} - P_{2k+2}^{(1)}$ and $(q^{k+1} - 1)X\allowbreak(F_q Q_{2k+1}^{(1)} - P_{2k+1}^{(1)})$ produces leading $X^{2k+2}$ coefficient
+For the $\CFtwo$ remainders, $m = 0$ gives $F_q \cdot 1 - 0 = 1 + O(X)$. Odd $m = 2k + 1$ follows from~\eqref{eq:conv-odd} since $c_1(q) = d_0(q)$ and $c_{2r}(q)c_{2r+1}(q) = d_{2r-1}(q)d_{2r}(q)$ imply $\prod_{j=0}^{2k} d_j(q) = \prod_{j=1}^{2k+1} c_j(q)$. Even $m = 2k + 2$ follows from~\eqref{eq:conv-even}: adding $F_q Q_{2k+2}^{(1)} - P_{2k+2}^{(1)}$ and $(q^{k+1} - 1)X(F_q Q_{2k+1}^{(1)} - P_{2k+1}^{(1)})$ yields leading $X^{2k+2}$ coefficient
 \[
 \Biggl(\prod_{j=1}^{2k+1} c_j(q)\Biggr)\bigl(c_{2k+2}(q) + q^{k+1} - 1\bigr) = \Biggl(\prod_{j=0}^{2k} d_j(q)\Biggr)d_{2k+1}(q) = \prod_{j=0}^{2k+1} d_j(q).
-\] Multiplying $F_q Q_{n+1}^{(i)} -\allowbreak P_{n+1}^{(i)} =\allowbreak O(X^{n+1})$ by $(Q_{n+1}^{(i)})^{-1}$ gives $[X^d]F_q^{(i,n)} =\allowbreak [X^d]F_q$ for all $d \le n$, proving Theorem~\ref{thm:bala}(iv) and Corollary~\ref{cor:oeis}.
+\]
+Multiplying $F_q Q_{n+1}^{(i)} - P_{n+1}^{(i)} = O(X^{n+1})$ by $(Q_{n+1}^{(i)})^{-1}$ gives $[X^d]F_q^{(i,n)} = [X^d]F_q$ for all $0 \le d \le n$, proving Theorem~\ref{thm:bala}(iv) and Corollary~\ref{cor:oeis}.
 \end{proof}
 
 \subsection{Initial values, degenerate boundaries, and \texorpdfstring{M\"obius}{Mobius} obstructions}
@@ -337,7 +527,7 @@ Write $a_q(n) = [X^n]F_q(X)$ for $q \in \mathbb{Z}$.
 \end{proposition}
 
 \begin{proof}
-Part~(i) follows by expanding the finite sum~\eqref{eq:fq-def} through degree $5$. For~(ii), at $q = 1$ every factor $q^i - 1$ vanishes, leaving $F_1(X) = 1$. At $q = 0$, $d_0(0) = -1$ and $d_1(0) = 0$ give $D_1 = 1$ and $F_0(X) = 1 - X$. At $q = -1$, $c_1(-1) = -2$, $c_2(-1) = 4$, and $c_3(-1) = (-1)^1((-1)^2 - 1) = 0$ give $G_3 = 1$, $G_2 = (1 - 4X)^{-1}$, and $F_{-1}(X) = (1 + 2X(1 - 4X)^{-1})^{-1} = (1 - 4X)(1 - 2X)^{-1}$, whence $(1 - 2X)F_{-1}(X) = 1 - 4X$.
+Part~(i) follows by expanding the finite sum~\eqref{eq:fq-def} through degree $5$ (and through degree $3$ from Example~\ref{ex:small-n}(a)). For~(ii), at $q = 1$ every factor $q^i - 1$ vanishes, leaving $F_1(X) = 1$. At $q = 0$, $d_0(0) = -1$ and $d_1(0) = 0$ give $D_1 = 1$ and $F_0(X) = 1 - X$. At $q = -1$, $c_1(-1) = -2$, $c_2(-1) = 4$, and $c_3(-1) = (-1)^1((-1)^2 - 1) = 0$ give $G_3 = 1$, $G_2 = (1 - 4X)^{-1}$, and $F_{-1}(X) = (1 + 2X(1 - 4X)^{-1})^{-1} = (1 - 4X)(1 - 2X)^{-1}$, so $(1 - 2X)F_{-1}(X) = 1 - 4X$.
 \end{proof}
 
 \begin{table}[t]
@@ -360,53 +550,130 @@ $4$ & A289315 & $1$, $3$, $36$, $2{,}052$, $505{,}764$, $511{,}718{,}148$, $2{,}
 \end{table}
 
 \begin{remark}[Remainder signs and M\"obius substitution obstructions]\label{rem:mobius}
-In Wall's additive Stieltjes fraction $1/(1 + a_1 X/(1 + a_2 X/\cdots))$, the degree-$m$ remainder coefficient is $(-1)^m \prod_{j=1}^m a_j$~\cite[Chapter~I]{Wal48}; for subtractive $\CFone$, $a_j = -c_j$ gives $(-1)^m \prod_{j=1}^m (-c_j) = +\prod_{j=1}^m c_j$ (for example, $F_4 Q_1^{(1)} - P_1^{(1)} = +3X + O(X^2)$), and the headed fraction $\CFtwo$ likewise carries $+\prod_{j=0}^{m-1} d_j$. Over general rings (such as $q \in \{-1, 0, 1\}$ in Table~\ref{tab:prefixes}), the product of partial numerators may vanish so the $X$-adic valuation strictly exceeds $m$.
+In Wall's additive Stieltjes fraction $1/(1 + a_1 X/(1 + a_2 X/\cdots))$, the degree-$m$ remainder coefficient is $(-1)^m \prod_{j=1}^m a_j$~\cite[Chapter~I]{Wal48}. For subtractive $\CFone$, setting $a_j = -c_j$ gives $(-1)^m \prod_{j=1}^m (-c_j) = +\prod_{j=1}^m c_j$ (for instance, $F_4 Q_1^{(1)} - P_1^{(1)} = +3X + O(X^2)$), and the headed fraction $\CFtwo$ likewise carries $+\prod_{j=0}^{m-1} d_j$. Over rings where a partial numerator vanishes (such as $q \in \{-1, 0, 1\}$ in Table~\ref{tab:prefixes}), the $X$-adic order of the remainder strictly exceeds $m$.
 
-Working directly in the rational basis $B_n(X)$ avoids a structural obstruction under M\"obius transformations. Substituting $X = z/(1 + z)$ turns~\eqref{eq:fq-def} into $G_q(z) = \sum_{n \ge 0} z^n \prod_{i=1}^n (q^i - 1)/(1 + q^i z)$, where $1 - G_q(z)^{-1} = (q - 1)z + q(q - 1)(q - 2)z^2 + O(z^3)$ vanishes at $z^2$ when $q = 2$, so $G_2(z) = 1 + z + z^2 + 7z^3 + \cdots$ admits no regular Stieltjes continued fraction in $z$. Passing to the Rogers--Fine series $H_q(w) = \sum_{n \ge 0} ((q;q)_n/(qw;q)_n)w^n = G_q(-w)$ over $\mathbb{Q}(q)$ gives S-fraction numerators $s_1(q) = -(q - 1)$, $s_2(q) = -q(q - 2)$, and $s_3(q) = -(q - 1)^3(q + 1)/(q - 2) \notin \mathbb{Q}[q]$; for integers $q \ge 3$, $s_3(q) \in \mathbb{Z}$ holds only at $q \in \{3, 5\}$, where $s_5(3) = -14976/55 \notin \mathbb{Z}$ and $s_5(5) = -198400/63 \notin \mathbb{Z}$.
+As outlined in Section~\ref{subsec:proof-idea}, substituting $X = z/(1 + z)$ sends~\eqref{eq:fq-def} to $\widetilde{F}_q(z) = \sum_{n \ge 0} z^n \prod_{i=1}^n (q^i - 1)/(1 + q^i z)$, where $1 - \widetilde{F}_q(z)^{-1} = (q - 1)z + q(q - 1)(q - 2)z^2 + O(z^3)$ loses its $z^2$ term at $q = 2$ and prevents any regular Stieltjes continued fraction for $\widetilde{F}_2(z) = 1 + z + z^2 + 7z^3 + \cdots$. Passing to the Rogers--Fine series $\mathcal{R}_q(w) \coloneqq \sum_{n \ge 0} ((q;q)_n/(qw;q)_n)w^n = \widetilde{F}_q(-w)$ over $\mathbb{Q}(q)$ yields partial numerators $s_1(q) = -(q - 1)$, $s_2(q) = -q(q - 2)$, and $s_3(q) = -(q - 1)^3(q + 1)/(q - 2) \notin \mathbb{Q}[q]$. Among integers $q \ge 3$, $s_3(q) \in \mathbb{Z}$ holds only at $q \in \{3, 5\}$, where $s_5(3) = -14976/55 \notin \mathbb{Z}$ and $s_5(5) = -198400/63 \notin \mathbb{Z}$.
 \end{remark}
 
 \section{\texorpdfstring{$q$}{q}-Meixner orthogonal polynomials, octabasic Laguerre context, and Hankel determinants}\label{sec:orthpoly}
 
-\subsection{Newton duality, Favard orthogonality, and the \texorpdfstring{$q$}{q}-Meixner identification}
-For any formal series $S(X) \in R\llbracket X\rrbracket$, define the $R$-linear functional $\mathcal{L}_S \colon R[Y] \to R$ by $\mathcal{L}_S(f) = \sum_{d \ge 0} ([Y^d]f)([X^d]S)$, and write $\mathcal{L} = \mathcal{L}_{F_q}$ and $\mathcal{L}_r = \mathcal{L}_{B_r}$ ($r \ge 0$). Also define the Rogers--Stieltjes array $R_{m,k}(q) = [X^m]C_k(X)$ for $F_q(X)$, satisfying $R_{0,k}(q) = \delta_{k,0}$ and
+\subsection{Newton duality, explicit Newton expansion, Favard orthogonality, and \texorpdfstring{$q$}{q}-Meixner polynomials}
+For any formal series $S(t) \in R\llbracket t\rrbracket$, define the $R$-linear functional $\mathcal{L}_S \colon R[Y] \to R$ by $\mathcal{L}_S(f) = \sum_{d \ge 0} ([Y^d]f)([t^d]S)$. In the four-parameter setting $(q, a, b, c) \in R^4$, define the monic Newton basis $N_k(Y; q, c) \coloneqq \prod_{i=0}^{k-1}(Y - c[i]_q) \in R[Y]$ and the monic orthogonal polynomials $p_n(Y; q, a, b, c) \in R[Y]$ by $p_0 = 1$, $p_1 = Y - b_0(q,a,b,c)$, and $p_{n+1} = (Y - b_n(q,a,b,c))p_n - \lambda_n(q,a,b,c)p_{n-1}$ ($n \ge 1$), with $b_n, \lambda_n$ from~\eqref{eq:four-param-alpha} and~\eqref{eq:four-bk-lk}.
+
+\begin{proposition}[Four-parameter Newton duality and explicit Newton expansion]\label{prop:four-newton}
+Over any commutative ring $R$ and any $q, a, b, c \in R$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item Writing $\mathcal{L}_{r; q,c} = \mathcal{L}_{B_r(t; q, c)}$ and $\mathcal{L}_{q,a,b,c} = \mathcal{L}_{\mathcal{F}(t; q,a,b,c)}$, one has $\mathcal{L}_{r; q,c}\bigl(N_k(Y; q, c)\bigr) = \delta_{r,k}$ and $\mathcal{L}_{q,a,b,c}\bigl(N_k(Y; q, c)\bigr) = w_{k,0}(q, a, b) = \prod_{i=1}^k (a + b[i]_q)$ for all $r, k \ge 0$.
+\item For every $n \ge 0$,
+\begin{equation}\label{eq:four-newton-exp}
+p_n(Y; q, a, b, c) = \sum_{k=0}^n (-1)^{n-k} q^{\binom{n-k}{2}} w_{n,k}(q, a, b)\, N_k(Y; q, c) \in R[Y].
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), reading $[t^{d+1}]$ in $(1 - c[r+1]_q t)B_{r+1}(t; q, c) = t B_r(t; q, c)$ gives $\mathcal{L}_{r+1; q,c}((Y - c[r+1]_q)f(Y)) = \mathcal{L}_{r; q,c}(f(Y))$ for every $f \in R[Y]$. Iterating down to $\mathcal{L}_{0; q,c}(g) = g(0)$ yields $\mathcal{L}_{r; q,c}\bigl(g(Y)\prod_{i=1}^r (Y - c[i]_q)\bigr) = g(0)$. Because $N_k(Y; q, c)$ carries the $i = 0$ factor $Y$ when $k \ge 1$, this gives $\mathcal{L}_{r; q,c}(N_k) = 0$ for $r < k$, while $[t^d]B_r = 0$ ($d < r$) and $[t^r]B_r = 1$ give $\mathcal{L}_{r; q,c}(N_k) = 0$ for $r > k$ and $\mathcal{L}_{k; q,c}(N_k) = 1$. Summing $\mathcal{F}(t; q,a,b,c) = \sum_{r \ge 0} w_{r,0}(q,a,b) B_r(t; q, c)$ gives $\mathcal{L}_{q,a,b,c}(N_k) = w_{k,0}(q,a,b)$.
+
+For~(ii), set $u_{n,k} = (-1)^{n-k} q^{\binom{n-k}{2}} w_{n,k}(q, a, b)$ for $0 \le k \le n$, and $u_{n,k} = 0$ otherwise. At $n = 0$ and $n = 1$, $u_{0,0}N_0 = 1 = p_0$ and $u_{1,1}N_1 + u_{1,0}N_0 = Y - (a + b) = p_1$. For $n \ge 1$, we check the scalar three-term recurrence
+\begin{equation}\label{eq:unk-step}
+u_{n+1,k} = u_{n,k-1} + \bigl(c[k]_q - b_n(q,a,b,c)\bigr)u_{n,k} - \lambda_n(q,a,b,c)u_{n-1,k} \qquad (k \ge 0).
+\end{equation}
+Both sides vanish when $k > n + 1$ and equal $1$ when $k = n + 1$. Assume $0 \le k \le n$ and set $r = n - k$. When $r = 0$, $u_{n-1,n} = 0$ and $[r]_q = 0$; when $r \ge 1$, applying $[n]_q \qbin{n-1}{k} = [n-k]_q \qbin{n}{k}$ from Lemma~\ref{lem:qint-abs}(c) with $n - 1 + \binom{r-1}{2} = k + \binom{r}{2}$ gives $-\lambda_n(q,a,b,c)u_{n-1,k} = q^k[n - k]_q(c + b q^n)u_{n,k}$. Using $[k]_q + q^k[n - k]_q = [n]_q$ cancels $c$:
+\[
+\bigl(c[k]_q - b_n(q,a,b,c)\bigr)u_{n,k} - \lambda_n(q,a,b,c)u_{n-1,k} = -q^n\bigl(a + b[n+1]_q + b[k]_q\bigr)u_{n,k}.
+\]
+Meanwhile, multiplying~\eqref{eq:lem-step-down} at $m = n$ by $(-1)^{r+1} q^{\binom{r+1}{2}}$ and using $\binom{r+1}{2} + k = \binom{r}{2} + n$ gives $u_{n+1,k} - u_{n,k-1} = -q^n(a + b[n+1]_q + b[k]_q)u_{n,k}$, proving~\eqref{eq:unk-step}. Inducting on $n$ via $Y N_k(Y;q,c) = N_{k+1}(Y;q,c) + c[k]_q N_k(Y;q,c)$ proves~\eqref{eq:four-newton-exp}.
+\end{proof}
+
+For $F_q(X)$, write $\mathcal{L} = \mathcal{L}_{F_q}$ and let $R_{m,k}(q) = [X^m]C_k(X)$ be the Fishburn Rogers--Stieltjes array, satisfying $R_{0,k}(q) = \delta_{k,0}$ and
 \begin{equation}\label{eq:rs-rec}
 R_{m+1,k}(q) = R_{m,k-1}(q) + b_k(q)R_{m,k}(q) + \lambda_{k+1}(q)R_{m,k+1}(q) \qquad (m, k \ge 0,\; R_{m,-1} = 0),
 \end{equation}
-together with the column functionals $\mathcal{L}^{(k)}(f) = \sum_{d \ge 0} ([Y^d]f) R_{d,k}(q)$ ($\mathcal{L}^{(0)} = \mathcal{L}$).
+with column functionals $\mathcal{L}^{(k)}(f) = \sum_{d \ge 0} ([Y^d]f) R_{d,k}(q)$ ($\mathcal{L}^{(0)} = \mathcal{L}$).
 
 \begin{proof}[Proof of Theorem~\ref{thm:orth-hankel}\textup{(i)} and~\textup{(ii)}]
-From $(1 + (q^{r+1} - 1)X)B_{r+1}(X) = X B_r(X)$, extracting $[X^{d+1}]$ gives $[X^{d+1}]B_{r+1} + (q^{r+1} - 1)[X^d]B_{r+1} = [X^d]B_r$, so $\mathcal{L}_{r+1}((Y + q^{r+1} - 1)f(Y)) = \mathcal{L}_r(f(Y))$ for every $f \in R[Y]$. Iterating from $\mathcal{L}_0(g) = g(0)$ gives $\mathcal{L}_r(g(Y)\prod_{i=1}^r (Y + q^i - 1)) = g(0)$. Since $N_k(Y) = \prod_{i=0}^{k-1} (Y + q^i - 1)$ has $i = 0$ factor $Y$ when $k \ge 1$, this yields $\mathcal{L}_r(N_k) = 0$ for $r < k$, while $[X^d]B_r = 0$ ($d < r$) and $[X^r]B_r = 1$ give $\mathcal{L}_r(N_k) = 0$ for $r > k$ and $\mathcal{L}_k(N_k) = 1$. Summing $\mathcal{L} = \sum_{r \ge 0} \phi_r(q)\mathcal{L}_r$ proves $\mathcal{L}(N_k) = \phi_k(q)$.
+Specializing Proposition~\ref{prop:four-newton} at $(a, b, c) = (0, q - 1, -(q - 1))$ sends $N_k(Y; q, -(q - 1))$ to $N_k(Y)$, gives $\mathcal{L}(N_k(Y)) = w_{k,0}(q, 0, q - 1) = \phi_k(q)$, and via~\eqref{eq:wsym-eq} ($w_{n,k}(q, 0, q - 1) = \qbin{n}{k}^2\phi_{n-k}(q)$) proves the Newton expansion~\eqref{eq:newton-exp-fishburn}.
 
-Next, linearity and~\eqref{eq:rs-rec} give $\mathcal{L}^{(k)}(Y f) = \mathcal{L}^{(k-1)}(f) + b_k(q)\mathcal{L}^{(k)}(f) + \lambda_{k+1}(q)\mathcal{L}^{(k+1)}(f)$. Two-step induction on $n$ along $p_{n+1}(Y) = (Y - b_n(q))p_n(Y) - \lambda_n(q)p_{n-1}(Y)$ proves the Kronecker duality $\mathcal{L}^{(k)}(p_n) = \delta_{n,k}$ for all $n, k \ge 0$, and at $k = 0$ this gives $\mathcal{L}(p_0) = 1$ and $\mathcal{L}(p_{n+1}) = 0$. Using $Y p_n = p_{n+1} + b_n p_n + \lambda_n p_{n-1}$ (with $\lambda_0 = 0$), two-step induction on $m$ shows $\mathcal{L}(p_m p_n) = \delta_{m,n} \prod_{r=1}^n \lambda_r(q)$ for all $m, n \ge 0$, and induction on $r < n$ gives $\mathcal{L}(Y^r p_n) = 0$. Eliminating odd continuants from $Q_{m+2}^{(1)} = Q_{m+1}^{(1)} - c_{m+1}(q)X Q_m^{(1)}$ yields $Q_{2(n+2)}^{(1)}(X) = (1 - b_{n+1}(q)X)Q_{2(n+1)}^{(1)}(X) - \lambda_{n+1}(q)X^2 Q_{2n}^{(1)}(X)$, which matches the reversed-coefficient recurrence of $p_n(Y)$ and proves $[X^j]Q_{2n}^{(1)}(X) = [Y^{n-j}]p_n(Y)$ for $0 \le j \le n$. (Equivalently, $p_n(Y)$ admits the explicit division-free Newton expansion $p_n(Y) = \sum_{k=0}^n (-1)^{n-k} q^{\binom{n-k}{2}} \qbin{n}{k}^2 \phi_{n-k}(q) N_k(Y)$ in $R[Y]$.)
-
-For part~(ii), work over $\mathbb{Q}(q, y)$, set $Q = q^{-1}$, and let $\mathcal{L}^{\mathrm{Fub}}(T^m) = [t^m]\Phi_{q,y}(t)$. The rational basis $B_n(t; q, 1) = \prod_{i=1}^n t(1 - [i]_q t)^{-1}$ is dual to the Newton basis $N_k^{\mathrm{Fub}}(T) = \prod_{i=0}^{k-1} (T - [i]_q)$, giving $\mathcal{L}^{\mathrm{Fub}}(N_k^{\mathrm{Fub}}(T)) = [k]_q!\,y^k$. Under $v = 1 + (q - 1)T$, $1 - v Q^i = 1 - Q^i - (q - 1)Q^i T = -(q - 1)Q^i(T - [i]_q)$, so $(v; Q)_k = (-1)^k (q - 1)^k Q^{\binom{k}{2}} N_k^{\mathrm{Fub}}(T)$ and $(Q; Q)_k = (-1)^k (q - 1)^k Q^{\binom{k+1}{2}} [k]_q!$, whence $\mathcal{L}^{\mathrm{Fub}}((v; Q)_k) = (-y)^k Q^{-k}(Q; Q)_k$. Applying $\mathcal{L}^{\mathrm{Fub}}$ termwise to Koekoek and Swarttouw's expansion~\cite[(3.13.1)]{KS98},
+Next, linearity and~\eqref{eq:rs-rec} give $\mathcal{L}^{(k)}(Y f) = \mathcal{L}^{(k-1)}(f) + b_k(q)\mathcal{L}^{(k)}(f) + \lambda_{k+1}(q)\mathcal{L}^{(k+1)}(f)$. Two-step induction on $n$ along $p_{n+1}(Y) = (Y - b_n(q))p_n(Y) - \lambda_n(q)p_{n-1}(Y)$ proves $\mathcal{L}^{(k)}(p_n) = \delta_{n,k}$ for all $n, k \ge 0$, so $\mathcal{L}(p_n) = \delta_{n,0}$. Rewriting $Y p_n = p_{n+1} + b_n p_n + \lambda_n p_{n-1}$ ($\lambda_0 \coloneqq 0$) and inducting on $m$ yields $\mathcal{L}(p_m p_n) = \delta_{m,n} \prod_{r=1}^n \lambda_r(q)$ and $\mathcal{L}(Y^r p_n) = 0$ for $0 \le r < n$. Eliminating odd continuants from $Q_{m+2}^{(1)} = Q_{m+1}^{(1)} - c_{m+1}(q)X Q_m^{(1)}$ produces
 \[
-M_n(v; 1, y; Q) = \sum_{k=0}^n \frac{(Q^{-n}; Q)_k}{(Q; Q)_k^2}\,\Bigl(-\frac{Q^{n+1}}{y}\Bigr)^k (v; Q)_k,
+Q_{2n+4}^{(1)}(X) = \bigl(1 - b_{n+1}(q)X\bigr)Q_{2n+2}^{(1)}(X) - \lambda_{n+1}(q)X^2 Q_{2n}^{(1)}(X) \qquad (n \ge 0),
 \]
-yields $\sum_{k=0}^n \frac{(Q^{-n}; Q)_k}{(Q; Q)_k} Q^{n k} = (1; Q)_n = \delta_{n,0}$ by the terminating $q$-binomial theorem, and Koekoek and Swarttouw's three-term recurrence~\cite[(3.13.4)]{KS98} at $(b, c) = (1, y)$ rescales to the monic recurrence of $p_n^{\mathrm{Fub}}(T)$ with leading coefficient $Q^{n^2}(1 - q)^n/(y^n (Q; Q)_n)$. Specializing $y = -1$ and $Y = -(q - 1)T$ ($v = 1 - Y$) gives $M_n(1 - Y; 1, -1; Q) = \kappa_n p_n(Y)$.
+matching the reversed-polynomial recurrence of $X^n p_n(X^{-1})$ from $Q_0^{(1)} = 1$, $Q_2^{(1)} = 1 - b_0(q)X$ and proving $[X^j]Q_{2n}^{(1)}(X) = [Y^{n-j}]p_n(Y)$ for $0 \le j \le n$ (and the exact same Favard and continuant-reciprocity arguments hold for $p_n(Y; q,a,b,c)$ and $Q_{2n}(\alpha; t)$).
+
+For part~(ii), work over $\mathbb{Q}(q, y)$ with $Q = q^{-1}$ and $\xi = 1 + (q - 1)T$. By~\eqref{eq:qpoch-2phi1}, the leading coefficient of $\xi^n$ in $M_n(\xi; 1, y; Q) = {}_2\phi_1(Q^{-n}, \xi; Q; Q, -Q^{n+1}/y)$ is $(-1)^n Q^{n^2}/(y^n (Q; Q)_n)$. In~\cite[(3.13.3)--(3.13.4)]{KS98} at $(b_0, c_0) = (1, y)$, $M_n(\xi)$ satisfies $(1 - \xi)M_n(\xi) = A_n M_{n+1}(\xi) - (A_n + C_n)M_n(\xi) + C_n M_{n-1}(\xi)$, so the monic polynomials $\widehat{M}_n(\xi) \coloneqq (-1)^n y^n Q^{-n^2}(Q; Q)_n M_n(\xi; 1, y; Q)$ obey
+\begin{equation}\label{eq:ks-meixner-rec}
+\widehat{M}_{n+1}(\xi) = \bigl(\xi - 1 - (A_n + C_n)\bigr)\widehat{M}_n(\xi) - A_{n-1}C_n \widehat{M}_{n-1}(\xi) \qquad (n \ge 0,\; \widehat{M}_{-1} \coloneqq 0),
+\end{equation}
+with $A_n = y Q^{-2n-1}(1 - Q^{n+1}) = (q - 1)\,y q^n[n+1]_q$ and $C_n = Q^{-2n}(1 - Q^n)(Q^n + y) = (q - 1)\,[n]_q(1 + y q^n)$ ($C_0 = 0$). Setting $\xi = 1 + (q - 1)T$ and dividing~\eqref{eq:ks-meixner-rec} by $(q - 1)^{n+1}$ shows that $P_n(T) \coloneqq (q - 1)^{-n}\widehat{M}_n(1 + (q - 1)T)$ satisfies
+\[
+P_{n+1}(T) = \bigl(T - b_n^{\mathrm{Fub}}(q,y)\bigr)P_n(T) - \lambda_n^{\mathrm{Fub}}(q,y)P_{n-1}(T),
+\]
+with $b_n^{\mathrm{Fub}}(q,y) = y q^n[n+1]_q + [n]_q(1 + y q^n)$ and $\lambda_n^{\mathrm{Fub}}(q,y) = y q^{n-1}[n]_q^2(1 + y q^n)$ matching Corollary~\ref{cor:fubini}. Since $P_0(T) = 1 = p_0^{\mathrm{Fub}}(T)$ and $P_1(T) = T - y = p_1^{\mathrm{Fub}}(T)$ (Example~\ref{ex:small-n}(c)), $P_n(T) = p_n^{\mathrm{Fub}}(T)$ for all $n \ge 0$, proving~\eqref{eq:qmeixner-id}. (Directly on moments, $(1 + (q-1)T; Q)_k = (-1)^k(q-1)^k Q^{\binom{k}{2}}N_k(T; q, 1)$ gives $\mathcal{L}^{\mathrm{Fub}}((1 + (q-1)T; Q)_k) = (-y)^k Q^{-k}(Q; Q)_k$ and $\mathcal{L}^{\mathrm{Fub}}(M_n(1+(q-1)T; 1, y; Q)) = (1; Q)_n = \delta_{n,0}$.) Setting $y = -1$ and $Y = -(q - 1)T$ completes~(ii).
 \end{proof}
 
-\subsection{Simion--Stanton octabasic Laguerre polynomials and Zeng's \texorpdfstring{$q$}{q}-Stirling fractions}
-Simion and Stanton~\cite{SS94,SS96} introduced the monic octabasic Laguerre polynomials via the three-term recurrence $P_{n+1}(x) = (x - \beta_n)P_n(x) - \gamma_n P_{n-1}(x)$ with
+\subsection{Four-family specialization table, octabasic Laguerre polynomials, and Zeng's \texorpdfstring{$q$}{q}-Stirling fractions}
+Theorem~\ref{thm:four-param} specializes directly, with no limiting transition required, to the classical $q$-series and orthogonal-polynomial families in Table~\ref{tab:four-families} (while $(a,b,c) = (0, q(q-1), -(q-1))$ gives the $\CFtwo$ tail $D_1(X)$, and general $a \neq 0$ shifts the $q$-Meixner parameter $b_0$ away from $1$).
+
+\begin{table}[t]
+\centering
+\caption{Direct specializations of $\mathcal{F}(t; q, a, b, c)$ in Theorem~\ref{thm:four-param} across the $q$-Askey scheme ($k \ge 1$).}\label{tab:four-families}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llll>{\raggedright\arraybackslash}p{1.05in}@{}}
+\toprule
+$(a, b, c)$ & Series $\mathcal{F}(t; q, a, b, c)$ & $\alpha_{2k-1},\; \alpha_{2k}$ & $\lambda_k$ & Orthogonal family \\
+\midrule
+$(y, 0, 1)$ & $\sum_{n \ge 0}\bigl(\sum_{k=0}^n S_q(n,k)y^k\bigr)t^n$ & $y q^{k-1},\; [k]_q$ & $y q^{k-1}[k]_q$ & Zeng $q$-Charlier~\cite{Zen95} \\[3pt]
+$(0, 1, 0)$ & $\sum_{n \ge 0} [n]_q!\, t^n$ & $q^{k-1}[k]_q,\; q^k[k]_q$ & $q^{2k-1}[k]_q^2$ & $q$-Laguerre~\cite{SS94} \\[3pt]
+$(0, y, 1)$ ($q=1$) & $\Phi_{1,y}(t)$ ($q = 1$ Fubini) & $y k,\; k(1 + y)$ & $y(1 + y)k^2$ & Laguerre / Meixner~\cite{SS96} \\[3pt]
+$(0, y, 1)$ & $\Phi_{q,y}(t)$ (Cor.~\ref{cor:fubini}) & $y q^{k-1}[k]_q,\; [k]_q(1 + y q^k)$ & $y q^{k-1}[k]_q^2(1 + y q^k)$ & Fubini $q$-Meixner~\cite{KS98} \\[3pt]
+$(0, q-1, -(q-1))$ & $F_q(X)$ (at $t = X$; $\CFone$) & $q^{k-1}(q^k - 1),\; (q^k - 1)^2$ & $q^{k-1}(q^k - 1)^3$ & Fishburn $q$-Meixner \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Simion and Stanton~\cite{SS94,SS96} defined the monic octabasic Laguerre polynomials via $P_{n+1}(x) = (x - \beta_n)P_n(x) - \gamma_n P_{n-1}(x)$ with scalar parameters $\tilde{a}, \tilde{b}$ and eight bases $p_1, q_1, p_2, q_2, p_3, q_3, p_4, q_4$ (renamed here to avoid colliding with our base $q$):
 \[
-\beta_n = a[n+1]_{r,s} + b[n]_{t,u}, \qquad \gamma_n = a b[n]_{p,q}[n]_{v,w}, \qquad [n]_{p,q} \coloneqq \frac{p^n - q^n}{p - q},
+\beta_n = \tilde{a}[n+1]_{p_1,q_1} + \tilde{b}[n]_{p_2,q_2}, \qquad \gamma_n = \tilde{a}\tilde{b}[n]_{p_3,q_3}[n]_{p_4,q_4}, \qquad [n]_{u,w} \coloneqq \frac{u^n - w^n}{u - w}.
 \]
-whose moments enumerate permutations by eight statistics through Flajolet--Viennot Motzkin paths~\cite{Fla80}. Comparing $(\beta_n, \gamma_n)$ with the contracted Jacobi parameters of the $(q,y)$-Fubini fraction in Corollary~\ref{cor:fubini},
-\[
-b_n^{\mathrm{Fub}}(q,y) = y q^n[n+1]_q + [n]_q(1 + y q^n), \qquad \lambda_n^{\mathrm{Fub}}(q,y) = y q^{n-1}[n]_q^2(1 + y q^n),
-\]
-clarifies three distinct regimes:
+Their moments enumerate permutations by eight statistics via Flajolet--Viennot Motzkin paths~\cite{Fla80}. Comparing $(\beta_n, \gamma_n)$ against Table~\ref{tab:four-families} separates three regimes:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
-\item At $q = 1$, $[n]_1 = n$ gives $b_n^{\mathrm{Fub}}(1,y) = y(n+1) + (1+y)n$ and $\lambda_n^{\mathrm{Fub}}(1,y) = y(1+y)n^2$, which is the classical Laguerre/Meixner specialization of Simion--Stanton with all bases equal to $1$.
-\item Rescaling $t \mapsto t/y$ and letting $y \to \infty$ sends $\Phi_{q,y}(t/y)$ to $\sum_{n \ge 0} [n]_q!\,t^n$ with $b_n \to q^n[n+1]_q + q^n[n]_q$ and $\lambda_n \to q^{2n-1}[n]_q^2$, which lands directly inside Simion--Stanton's $q$-Laguerre specialization~\cite[\S 3]{SS94}.
-\item For general $(q,y)$ with $q \neq 1$, the factor $1 + y q^n$ makes $\lambda_n^{\mathrm{Fub}}(q,y)$ cubic in $q$-integers (exceeding the quadratic degree of $\gamma_n$), lifting the family one step above octabasic Laguerre polynomials to the $q$-Meixner level of the $q$-Askey scheme~\cite[\S 3.13]{KS98}.
+\item At $q = 1$, $[n]_1 = n$ gives $b_n^{\mathrm{Fub}}(1,y) = y(n+1) + (1+y)n$ and $\lambda_n^{\mathrm{Fub}}(1,y) = y(1+y)n^2$, matching Simion and Stanton's classical Laguerre/Meixner specialization with all eight bases equal to $1$ and $(\tilde{a}, \tilde{b}) = (y, 1 + y)$.
+\item At $(a, b, c) = (0, 1, 0)$, $B_n(t; q, 0) = t^n$ and $w_{n,0}(q, 0, 1) = [n]_q!$ yield $\sum_{n \ge 0} [n]_q!\,t^n$ directly with $b_n = q^n[n+1]_q + q^n[n]_q$ and $\lambda_n = q^{2n-1}[n]_q^2$. Using $[n]_{q^2, q} = (q^{2n} - q^n)/(q^2 - q) = q^{n-1}[n]_q$, this matches Simion and Stanton's $q$-Laguerre specialization~\cite[\S 3]{SS94} identically at $(\tilde{a}, \tilde{b}) = (1, q)$ and $(p_i, q_i) = (q^2, q)$ for $i = 1, 2, 3, 4$.
+\item For general $(q, y)$ with $q \neq 1$, the factor $1 + y q^n$ is affine in $q^n$ (nonvanishing at $n = 0$ whenever $y \neq -1$), making $\lambda_n^{\mathrm{Fub}}(q,y)$ degree $3$ in $q^n$ (above the degree-$2$ ceiling of $\gamma_n$) and cubic in $[n]_q$ at the $q$-Fishburn specialization $y = -1$, where $1 - q^n = -(q - 1)[n]_q$. That third $q^n$-factor lifts the orthogonal family above octabasic Laguerre polynomials to $q$-Meixner polynomials~\cite[\S 3.13]{KS98}.
 \end{enumerate}
 
-In parallel, Zeng~\cite{Zen95} proved continued fractions for the ordinary generating functions of unweighted $q$-Stirling numbers $S_q(n,k)$, whose associated orthogonal polynomials are $q$-Charlier ($\lambda_n = y q^{n-1}[n]_q$, linear in $[n]_q$), with related Wall, Al-Salam--Chihara $q$-Laguerre, and multivariate master continued fractions developed by Kim and Zeng~\cite{KZ00}, Kasraoui, Stanton, and Zeng~\cite{KSZ11}, and Sokal and Zeng~\cite{SZ22}. Inserting the ordered-block factor $[k]_q!\,y^k$ promotes Zeng's $q$-Charlier moments to $\Phi_{q,y}(t)$ and $M_n(1 + (q-1)T; 1, y; q^{-1})$. For $y > 0$ and integer $q \ge 2$, the parameters $Q = q^{-1} \in (0,1)$, $b = 1 < Q^{-1}$, and $c = y > 0$ lie inside the standard positive discrete $q$-Meixner measure regime on $Q^{-\mathbb{N}}$~\cite[\S 4]{AND15}. At the $q$-Fishburn specialization $y = -1$ ($c = -1 < 0$), $1 + y q^k = -(q^k - 1)$ exits that discrete weight range and raises the exponent of $q^k - 1$ in $\lambda_k(q) = q^{k-1}(q^k - 1)^3$ from $2$ to $3$; under the sign-reversing scaling $t = -(q - 1)X$, every partial numerator $c_m(q)$ and $d_m(q)$ becomes positive for integers $q \ge 2$.
+At $(a, b, c) = (y, 0, 1)$, summing $y^k B_k(t; q, 1)$ over $k \ge 0$ yields the ordinary generating function of the $q$-Bell polynomials $\sum_{k=0}^n S_q(n,k)y^k$ (whereas for fixed $k$, $\sum_{n \ge k} S_q(n,k)t^n = B_k(t; q, 1)$ is rational), recovering Zeng's $q$-Charlier Stieltjes continued fraction~\cite{Zen95}. Kim and Zeng~\cite{KZ00} extended this framework to Wall's continued fraction, Kasraoui, Stanton, and Zeng~\cite{KSZ11} established permutation and unordered set-partition models for Al-Salam--Chihara $q$-Laguerre polynomials, and Sokal and Zeng~\cite{SZ22} constructed multivariate master S- and J-fractions for permutations, set partitions, and perfect matchings. Multiplying $S_q(n,k)$ by $[k]_q!$ passes from unordered set partitions to ordered set partitions in $\Phi_{q,y}(t)$. For real $y > 0$ and integer $q \ge 2$, $(Q, b_0, c_0) = (q^{-1}, 1, y)$ lies inside the positive discrete $q$-Meixner measure regime on $Q^{-\mathbb{N}}$~\cite[\S 4]{AND15}; at $y = -1$, $t = -(q - 1)X$ reverses signs so every $c_m(q)$ and $d_m(q)$ is positive for integers $q \ge 2$.
 
 \subsection{Rogers--Stieltjes arrays and closed Hankel determinants}
 \begin{proof}[Proof of Theorem~\ref{thm:four-param}\textup{(ii)} and Theorem~\ref{thm:orth-hankel}\textup{(iii)}]
-In the general four-parameter setting of Section~\ref{sec:newton}, set $R_{d,k} = [t^d]C_k(t)$ and $\Lambda_k = \prod_{r=0}^{k-1} \lambda_r(q,a,b,c)$. Because $C_k(t) = t^k \widetilde{C}_k(t)$ with $\widetilde{C}_k(0) = 1$, the array satisfies $R_{d,k} = 0$ for $d < k$, $R_{k,k} = 1$, $R_{d,0} = [t^d]\mathcal{F}(t; q,a,b,c)$, and $R_{d+1,k} = R_{d,k-1} + b_k R_{d,k} + \lambda_k R_{d,k+1}$ from $(1 - b_k t)C_k - \lambda_k t C_{k+1} = \delta_{k,0} + t C_{k-1}$. Using $\Lambda_r \lambda_r = \Lambda_{r+1}$, expanding $R_{i+1,k}$ shows $\sum_{k \ge 0} R_{i+1,k}\Lambda_k R_{j,k} = \sum_{k \ge 0} R_{i,k}\Lambda_k R_{j+1,k}$, so induction on $i$ from $R_{0,k} = \delta_{k,0}$ yields $[t^{i+j}]\mathcal{F} = R_{i+j,0} = \sum_{k=0}^{\min(i,j)} R_{i,k}\Lambda_k R_{j,k}$~\cite{Sti94,Rog07}. Forming the unit lower-triangular $m \times m$ matrix $L_m = (R_{i,k})_{0 \le i,k < m}$ and $\mathcal{D}_m = \operatorname{diag}(\Lambda_0, \dots, \Lambda_{m-1})$ gives $H_m(q,a,b,c) = L_m \mathcal{D}_m L_m^{\mathsf{T}}$ and $\det H_m(q,a,b,c) = \prod_{k=0}^{m-1} \Lambda_k$. Collecting the $m - r$ occurrences of $\lambda_{r-1} = q^{r-1}[r]_q(a + b[r]_q)(c + b q^r)$ for $1 \le r \le m - 1$ and summing $\sum_{r=1}^{m-1} (r - 1)(m - r) = \binom{m}{3}$ proves~\eqref{eq:four-param-hankel}. Specializing $(a,b,c) = (0, q - 1, -(q - 1))$ sends $[r]_q(a + b[r]_q)(c + b q^r)$ to $(q^r - 1)^3$ and proves~\eqref{eq:fishburn-hankel}.
+In the general four-parameter setting of Section~\ref{sec:newton}, define the Rogers--Stieltjes array $R_{d,k} = [t^d]C_k(t)$ and the $1$-indexed products $\Lambda_k = \prod_{r=1}^k \lambda_r(q,a,b,c)$ ($k \ge 0$, $\Lambda_0 = 1$). Because $C_k(t) = t^k \widetilde{C}_k(t)$ with $\widetilde{C}_k(0) = 1$, one has $R_{d,k} = 0$ for $d < k$, $R_{k,k} = 1$, $R_{d,0} = [t^d]\mathcal{F}(t; q,a,b,c)$, and
+\[
+R_{d+1,k} = R_{d,k-1} + b_k(q,a,b,c)R_{d,k} + \lambda_{k+1}(q,a,b,c)R_{d,k+1} \qquad (d, k \ge 0,\; R_{d,-1} = 0)
+\]
+from~\eqref{eq:col-rec}. Using $\Lambda_k \lambda_{k+1} = \Lambda_{k+1}$ and reindexing the two off-diagonal sums gives
+\begin{align*}
+\sum_{k \ge 0} R_{i+1,k}\Lambda_k R_{j,k}
+&= \sum_{k \ge 0} \bigl(R_{i,k-1} + b_k R_{i,k} + \lambda_{k+1}R_{i,k+1}\bigr)\Lambda_k R_{j,k} \\
+&= \sum_{k \ge 0} R_{i,k}\Lambda_k \bigl(\lambda_{k+1}R_{j,k+1} + b_k R_{j,k} + R_{j,k-1}\bigr) = \sum_{k \ge 0} R_{i,k}\Lambda_k R_{j+1,k}.
+\end{align*}
+Inducting on $i$ from $R_{0,k} = \delta_{k,0}$ yields Stieltjes and Rogers's decomposition~\cite{Sti94,Rog07}:
+\begin{equation}\label{eq:hankel-ldl}
+[t^{i+j}]\mathcal{F}(t; q,a,b,c) = R_{i+j,0} = \sum_{k=0}^{\min(i,j)} R_{i,k}\Lambda_k R_{j,k}, \qquad H_m(q,a,b,c) = L_m \Delta_m L_m^{\mathsf{T}},
+\end{equation}
+where $L_m = (R_{i,k})_{0 \le i,k < m}$ is unit lower-triangular and $\Delta_m = \operatorname{diag}(\Lambda_0, \dots, \Lambda_{m-1})$ (illustrated at $m = 3, q = 2$ in Example~\ref{ex:small-n}(d)). Taking determinants gives $\det H_m(q,a,b,c) = \prod_{k=0}^{m-1} \Lambda_k = \prod_{r=1}^{m-1} \lambda_r(q,a,b,c)^{m-r}$. Since $\lambda_r(q,a,b,c) = q^{r-1}[r]_q(a + b[r]_q)(c + b q^r)$ and $\sum_{r=1}^{m-1} (r - 1)(m - r) = \binom{m}{3}$, we obtain~\eqref{eq:four-param-hankel}. Specializing $(a,b,c) = (0, q - 1, -(q - 1))$ sends $[r]_q(a + b[r]_q)(c + b q^r)$ to $(q^r - 1)^3$ and proves~\eqref{eq:fishburn-hankel}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:shifted-hankel}]
+By~\eqref{eq:fq-cf2-head}, $F_q(X) = 1 + (q - 1)X\,\mathcal{F}(X; q, 0, q(q - 1), -(q - 1))$, so every entry of the shifted Hankel matrix satisfies
+\[
+\bigl(H_m^{(1)}(q)\bigr)_{i,j} = [X^{i+j+1}]F_q(X) = (q - 1)\,[X^{i+j}]\mathcal{F}\bigl(X;\, q, 0, q(q - 1), -(q - 1)\bigr) \qquad (0 \le i, j < m).
+\]
+Factoring $(q - 1)$ out of all $m$ rows gives $\det H_m^{(1)}(q) = (q - 1)^m \det H_m(q, 0, q(q - 1), -(q - 1))$. Evaluating~\eqref{eq:four-param-alpha} at $(a, b, c) = (0, q(q - 1), -(q - 1))$ with $(q - 1)[r]_q = q^r - 1$ gives
+\[
+\lambda_r\bigl(q, 0, q(q - 1), -(q - 1)\bigr) = d_{2r-1}(q)d_{2r}(q) = q^r(q^r - 1)^2(q^{r+1} - 1) \qquad (r \ge 1).
+\]
+Substituting this product into~\eqref{eq:four-param-hankel} and applying $\sum_{r=1}^{m-1} r(m - r) = \binom{m+1}{3}$ yields both expressions in~\eqref{eq:shifted-hankel}. For every integer $q \ge 2$, all factors $q - 1$, $q^r$, $q^r - 1$, and $q^{r+1} - 1$ ($r \ge 1$) are positive, whence $\det H_m(q) > 0$ and $\det H_m^{(1)}(q) > 0$ for all $m \ge 0$. By Stieltjes's moment theorem~\cite{Sti94,Wal48,Bal15,Sok23}, $(a_q(n))_{n \ge 0}$ admits at least one positive representing measure supported on $[0, \infty)$.
 \end{proof}
 
 \begin{table}[t]
@@ -433,24 +700,21 @@ The exact integers abbreviated in the last two rows of Table~\ref{tab:hankel} ar
 \det H_5(3) &= 5{,}134{,}432{,}241{,}436{,}001{,}873{,}894{,}047{,}744{,}000, \\
 \det H_4(4) &= 14{,}351{,}604{,}594{,}516{,}000{,}000, \\
 \det H_5(4) &= 22{,}209{,}569{,}447{,}475{,}793{,}771{,}165{,}946{,}112{,}000{,}000{,}000.
-\end{align*} At $q \in \{1, 0, -1\}$, $\det H_m(q)$ vanishes for $m \ge 2, 3, 3$, matching the rational ranks $1, 2, 2$ of $F_1(X) = 1$, $F_0(X) = 1 - X$, and $F_{-1}(X) = (1 - 4X)/(1 - 2X)$ in Proposition~\ref{prop:locks}(ii); at $q = 2$, $b_k(2) = 3 \cdot 2^k(2^k - 1) + 1$ agrees with the closed formula of OEIS A169726. Applying Theorem~\ref{thm:four-param}(ii) to the $\CFtwo$ tail $\mathcal{F}(X; q, 0, q(q-1), -(q-1))$ in~\eqref{eq:fq-cf2-head} also gives the shifted Hankel determinant~\cite{Bal15,Wal48,Sok23}
-\[
-\det\bigl([X^{i+j+1}]F_q(X)\bigr)_{0 \le i,j < m} = (q - 1)^m \prod_{r=1}^{m-1} \bigl(q^r(q^r - 1)^2(q^{r+1} - 1)\bigr)^{m-r},
-\]
-confirming that $(a_q(n))_{n \ge 0}$ is a Stieltjes moment sequence on $[0, \infty)$ for every integer $q \ge 2$.
+\end{align*}
+At $q \in \{1, 0, -1\}$, $\det H_m(q)$ vanishes for $m \ge 2, 3, 3$, matching the rational ranks $1, 2, 2$ of $F_1(X) = 1$, $F_0(X) = 1 - X$, and $F_{-1}(X) = (1 - 4X)/(1 - 2X)$ in Proposition~\ref{prop:locks}(ii); at $q = 2$, $b_k(2) = 3 \cdot 2^k(2^k - 1) + 1$ matches OEIS A169726.
 
 \section{Conclusion and open problems}\label{sec:conclusion}
 
-Working directly in the rational Newton basis $B_n(t; q, c)$ with Gaussian $q$-binomial weights proves the four-parameter Stieltjes continued fraction, the $(q,y)$-Fubini continued fraction, Bala's 2017 $\CFone$ and $\CFtwo$ conjectures on OEIS A005321, A289314, and A289315, division-free $q$-Meixner orthogonality, and closed Hankel determinants over any commutative ring $R$. Three concrete open problems remain:
+Expanding $\mathcal{F}(t; q, a, b, c)$ in the rational Newton basis $B_n(t; q, c)$ and organizing its catalytic columns $C_k(t)$ as Flajolet--Viennot generating series of weighted Motzkin paths resolves the four-parameter Stieltjes continued fraction, its direct specializations to $q$-Bell, $q$-factorial, and $(q,y)$-Fubini series, Bala's 2017 $\CFone$ and $\CFtwo$ conjectures on OEIS A005321, A289314, and A289315, division-free $q$-Meixner orthogonality with explicit Newton expansions, and closed ordinary and shifted Hankel determinants over any commutative ring $R$. Three concrete open problems remain:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
-\item Construct an explicit height-weighted Motzkin-path bijection~\cite{Fla80} directly on $(q-1)$-colored primitive Fishburn matrices of dimension $m$~\cite{HJS23,He26} explaining the contracted Jacobi weights $b_k(q)$ and $\lambda_k(q)$ in~\eqref{eq:bk-lk}, and formalize Jel\'inek's combinatorial matrix enumeration theorem~\cite[Theorem~2.1]{Jel12} in Lean~4.
+\item Construct an explicit height-weighted Motzkin-path bijection~\cite{Fla80} directly on $(q-1)$-colored primitive Fishburn matrices of dimension $m$~\cite{HJS23,He26} explaining the contracted Jacobi weights $b_k(q)$ and $\lambda_k(q)$ in~\eqref{eq:bk-lk} and the entries $R_{m,k}(q)$ in Example~\ref{ex:small-n}(d), and formalize Jel\'inek's combinatorial matrix enumeration theorem~\cite[Theorem~2.1]{Jel12} in Lean~4.
 \item Classify all off-diagonal parameter slices of Jel\'inek's four-variable interval-order series $G(t,v,w,x,y)$ and of the self-dual interval-order generating series in~\cite[\S 3, Theorem~3.1]{Jel12} that admit Stieltjes, Jacobi, or Thron continued fractions with polynomial partial numerators.
-\item Find an explicit positive representing measure on $[0, \infty)$ for the $c = -1$ $q$-Meixner moment functional $\mathcal{L}(Y^m) = a_q(m)$ at integers $q \ge 2$~\cite{KS98,AND15}.
+\item Determine whether the Stieltjes moment problem for $(a_q(n))_{n \ge 0}$ at integers $q \ge 2$ is determinate or indeterminate, and construct an explicit positive representing measure on $[0, \infty)$ for the $c_0 = -1$ $q$-Meixner functional $\mathcal{L}(Y^m) = a_q(m)$~\cite{KS98,AND15}.
 \end{enumerate}
 
 \section*{Acknowledgements}
 
-I thank Michael J.~Schlosser for reading the earlier draft and suggesting Simion and Stanton's octabasic Laguerre polynomials alongside Jiang Zeng's continued-fraction papers, recommending a fuller treatment of the $q$-Meixner connection, pointing out the Newton-basis and Jel\'inek Lemma~2.8 route to the $(q,y)$-Fubini and four-parameter continued fractions, and giving candid feedback that prompted the manuscript restructure. I also thank the Mathlib community and Peter Bala, N.~J.~A.~Sloane, E.~Andresen, K.~Kjeldsen, T.~Lockman Greenough, Vladeta Jovovi\'c, Vladimir Kruchinin, V\'aclav Kot\v{e}\v{s}ovec, V\'it Jel\'inek, Hsien-Kuei Hwang, Emma Yu Jin, Rodica Simion, Dennis Stanton, Dongsu Kim, Anisse Kasraoui, Roelof Koekoek, Ren\'e F.~Swarttouw, Rogelio \'Alvarez-Nodarse, Antonio J.~Dur\'an, Thomas J.~Stieltjes, Leonard J.~Rogers, Hubert S.~Wall, Philippe Flajolet, Alan D.~Sokal, and Jiang Zeng for the combinatorial, orthogonal-polynomial, and analytic foundations underlying this work.
+I thank Michael J.~Schlosser for reading an earlier draft, pointing out the connections to Simion and Stanton's octabasic Laguerre polynomials, Jiang Zeng's $q$-Stirling continued fractions, $q$-Meixner polynomials, and the rational Newton-basis and Jel\'inek Lemma~2.8 route, and giving candid editorial feedback on exposition and worked examples that guided this revision. I also thank the Mathlib community for maintaining the algebra, matrix, and formal power-series libraries used in the companion formalization.
 
 \section*{Code and data availability}
 
@@ -460,14 +724,16 @@ The Lean~4 formalization, standalone Python verification scripts, and manuscript
 \section{Lean 4 formalization, verification mapping, and provenance}\label{app:lean}
 
 \subsection{Toolchain, comparator boundary, and module architecture}\label{subsec:lean}
-The formalization is verified in Lean~4 (\texttt{v4.36.0}) against Mathlib (\texttt{v4.36.0}, commit \texttt{fc4f59e5\allowbreak 77feb1a4\allowbreak 956671bc\allowbreak 04ac18aa\allowbreak af8cd842}). To keep memory bounded during compilation and kernel replay without an umbrella \texttt{import Mathlib}, \texttt{Challenge.\allowbreak lean} and \texttt{OeisA289315/\allowbreak Defs.\allowbreak lean} import targeted \texttt{Mathlib.*} modules covering big operators, univariate polynomials, matrices and determinants, formal power series (\texttt{Basic}, \texttt{Inverse}, \texttt{Order}, \texttt{Pi\allowbreak Topology}), and integer topology. \texttt{Oeis\allowbreak A289315.\allowbreak lean} re-exports six submodules under \texttt{Oeis\allowbreak A289315/}: \texttt{Defs.\allowbreak lean}, \texttt{Cata\allowbreak lytic.\allowbreak lean}, \texttt{Conver\allowbreak gents.\allowbreak lean}, \texttt{Hankel.\allowbreak lean}, \texttt{Four\allowbreak Param.\allowbreak lean}, and \texttt{QMeix\allowbreak ner.\allowbreak lean}. \texttt{Solution.\allowbreak lean} proves all nine declarations in \texttt{Challenge.\allowbreak lean} audited by \texttt{leanprover/\allowbreak comparator} via \texttt{comparator.\allowbreak json}, with zero \texttt{sorry}, zero \texttt{native\_\allowbreak decide}, and transitive axioms restricted to \texttt{propext}, \texttt{Classical.\allowbreak choice}, and \texttt{Quot.\allowbreak sound} across \texttt{Solution.\allowbreak lean}, \texttt{Oeis\allowbreak A289315/\allowbreak *.lean}, and \texttt{Audit.\allowbreak lean}.
+The formalization is verified in Lean~4 (\texttt{v4.36.0}) against Mathlib (\texttt{v4.36.0}, commit \texttt{fc4f59e5\allowbreak 77feb1a4\allowbreak 956671bc\allowbreak 04ac18aa\allowbreak af8cd842}). To keep memory bounded during compilation and kernel replay without an umbrella \texttt{import Mathlib}, \texttt{Challenge.\allowbreak lean} and \texttt{OeisA289315/\allowbreak Defs.\allowbreak lean} import targeted \texttt{Mathlib.*} modules covering big operators, univariate polynomials, matrices and determinants, formal power series (\texttt{Basic}, \texttt{Inverse}, \texttt{Order}, \texttt{Pi\allowbreak Topology}), and integer topology.
 
-\begin{table}[t]
+The root module \texttt{Oeis\allowbreak A289315.\allowbreak lean} re-exports six submodules under \texttt{Oeis\allowbreak A289315/}: \texttt{Defs.\allowbreak lean}, \texttt{Cata\allowbreak lytic.\allowbreak lean}, \texttt{Conver\allowbreak gents.\allowbreak lean}, \texttt{Hankel.\allowbreak lean}, \texttt{Four\allowbreak Param.\allowbreak lean}, and \texttt{QMeix\allowbreak ner.\allowbreak lean} (which publicly imports \texttt{Four\allowbreak Param.\allowbreak lean}). \texttt{Solution.\allowbreak lean} proves all nine declarations in \texttt{Challenge.\allowbreak lean} audited by \texttt{leanprover/\allowbreak comparator} via \texttt{comparator.\allowbreak json}, with zero \texttt{sorry}, zero \texttt{native\_\allowbreak decide}, and transitive axioms restricted to \texttt{propext}, \texttt{Classical.\allowbreak choice}, and \texttt{Quot.\allowbreak sound} across \texttt{Solution.\allowbreak lean}, \texttt{Oeis\allowbreak A289315/\allowbreak *.lean}, and \texttt{Audit.\allowbreak lean}.
+
+\begin{table}[!tp]
 \centering
 \caption{Verification mapping across manuscript statements, Lean~4 declarations in namespace \texttt{OeisA289315}, and standalone verifier checks.}\label{tab:formal}
-\footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}p{2.22in}>{\raggedright\arraybackslash}p{1.34in}l@{}}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.16in}>{\raggedright\arraybackslash}p{2.54in}>{\raggedright\arraybackslash}p{1.14in}l@{}}
 \toprule
 Manuscript item & Lean~4 declaration(s) or check & Module / file & Tier \\
 \midrule
@@ -480,20 +746,32 @@ Thm.~\ref{thm:bala}(iv) (\texttt{Tendsto}) & \texttt{bala\_cf1\_cf2\_tendsto} & 
 Thm.~\ref{thm:orth-hankel}(iii) & \texttt{fishburn\_hankel\_det} & \texttt{Solution}, \texttt{Hankel} & (a) Comparator \\
 Cor.~\ref{cor:oeis} ($q \ge 2$, $2,3,4$) & \texttt{bala\_\allowbreak oeis\_\allowbreak a005321\_\allowbreak a289314\_\allowbreak a289315} & \texttt{Solution}, \texttt{Convergents} & (a) Comparator \\
 Prop.~\ref{prop:locks} & \texttt{fishburn\_\allowbreak initial\_\allowbreak values\_\allowbreak and\_\allowbreak boundary\_\allowbreak locks} & \texttt{Solution}, \texttt{Convergents} & (a) Comparator \\
-Thm.~\ref{thm:four-param}(i)--(iii), Lem.~\ref{lem:qint-abs}, \ref{lem:four-step} & \texttt{qBinom\_\allowbreak qInt\_\allowbreak absorption}, \texttt{fourParam\allowbreak Weight\_\allowbreak step}, \texttt{fourParam\_\allowbreak parametric}, \texttt{fourParam\_\allowbreak tendsto}, \texttt{fourParam\_\allowbreak hankel\_\allowbreak det}, \texttt{jelinek\_\allowbreak lemma\_2\_8\_feq} & \texttt{FourParam} & (b) Lean module \\
-Cor.~\ref{cor:fubini}, Thm.~\ref{thm:bala}(i) & \texttt{fubiniGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{fubini\_\allowbreak sfrac\_\allowbreak parametric}, \texttt{fubini\_\allowbreak sfrac\_\allowbreak tendsto}, \texttt{fishburnGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{fishburnGF\_\allowbreak eq\_\allowbreak one\_\allowbreak add\_\allowbreak cf2\_\allowbreak fourParamGF} & \texttt{FourParam} & (b) Lean module \\
-Thm.~\ref{thm:orth-hankel}(i) & \texttt{orthPoly\_\allowbreak favard\_\allowbreak orth}, \texttt{basisMoment\_\allowbreak newtonBasis}, \texttt{fishburn\allowbreak Moment\_\allowbreak newtonBasis}, \texttt{qMeixner\allowbreak Poly\_\allowbreak orthogonality}, \texttt{cf1ConvQ\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff} & \texttt{QMeixner} & (b) Lean module \\
-Catalytic helpers \& locks & \texttt{qBinom\_\allowbreak absorption}, \texttt{catWeight\_\allowbreak step}, \texttt{sTail\_\allowbreak unfold}, \texttt{coeff\_\allowbreak truncEval\_\allowbreak eq\_\allowbreak of\_\allowbreak le}, \texttt{fishburn\allowbreak Hankel\_\allowbreak eq\_\allowbreak LDL}, \texttt{Audit} locks & \texttt{Catalytic}, \texttt{Convergents}, \texttt{Hankel}, \texttt{Audit} & (b) Lean helpers \\
-Sec.~\ref{sec:intro} o.g.f., Thm.~\ref{thm:orth-hankel}(ii), Rem.~\ref{rem:mobius} & Jel\'inek~\cite[Thm.~2.1]{Jel12} (external); $\mathbb{Q}(q,y)$ ${}_2\phi_1$ $q$-Meixner, M\"obius $G_2$/$H_q$, shifted Hankel, Tables~\ref{tab:prefixes}--\ref{tab:hankel} & Prose + \texttt{verify/*.py} & (c) Prose + script \\
+Thm.~\ref{thm:four-param}(i)--(iii), Lem.~\ref{lem:qint-abs}, \ref{lem:four-step} & \texttt{qBinom\_\allowbreak qInt\_\allowbreak absorption}, \texttt{qBinom\_\allowbreak qInt\_\allowbreak row\_\allowbreak absorption}, \texttt{fourParam\allowbreak Weight\_\allowbreak step}, \texttt{fourParam\_\allowbreak parametric}, \texttt{fourParam\_\allowbreak tendsto}, \texttt{fourParam\allowbreak Hankel\_\allowbreak eq\_\allowbreak LDL}, \texttt{fourParam\_\allowbreak hankel\_\allowbreak det}, \texttt{jelinek\_\allowbreak lemma\_2\_8\_feq} & \texttt{FourParam} & (b) Lean module \\
+Cor.~\ref{cor:fubini}, Thm.~\ref{thm:bala}(i), Cor.~\ref{cor:shifted-hankel}, Eq.~\eqref{eq:wsym-eq} & \texttt{fubiniGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{fubini\_\allowbreak sfrac\_\allowbreak parametric}, \texttt{fubini\_\allowbreak sfrac\_\allowbreak tendsto}, \texttt{fubini\_\allowbreak hankel\_\allowbreak det}, \texttt{fishburnGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{fishburnGF\_\allowbreak eq\_\allowbreak one\_\allowbreak add\_\allowbreak cf2\_\allowbreak fourParamGF}, \texttt{fishburn\_\allowbreak shifted\_\allowbreak hankel\_\allowbreak det}, \texttt{catWeight\_\allowbreak eq\_\allowbreak fourParam\allowbreak Weight} & \texttt{FourParam} & (b) Lean module \\
+Table~\ref{tab:four-families} \& scaling & \texttt{qBellGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{zeng\_\allowbreak qCharlier\_\allowbreak sfrac}, \texttt{simion\_\allowbreak stanton\_\allowbreak q1\_\allowbreak laguerre\_\allowbreak meixner}, \texttt{qFactorialGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{simion\_\allowbreak stanton\_\allowbreak qLaguerre\_\allowbreak sfrac}, \texttt{fourParam\allowbreak Table\_\allowbreak scale}, \texttt{coeff\_\allowbreak fourParamGF\_\allowbreak scale} & \texttt{FourParam} & (b) Lean module \\
+Prop.~\ref{prop:four-newton}, Thm.~\ref{thm:orth-hankel}(i) & \texttt{fourParam\allowbreak NewtonCoeff\_\allowbreak step}, \texttt{fourParam\allowbreak OrthPoly\_\allowbreak eq\_\allowbreak newton\_\allowbreak sum}, \texttt{qMeixner\allowbreak Poly\_\allowbreak eq\_\allowbreak newton\_\allowbreak sum}, \texttt{fourParam\allowbreak BasisMoment\_\allowbreak newtonBasis}, \texttt{fourParam\allowbreak Moment\_\allowbreak newtonBasis}, \texttt{fourParam\allowbreak OrthPoly\_\allowbreak orthogonality}, \texttt{fourParam\allowbreak ConvQ\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff}, \texttt{fubini\allowbreak Moment\_\allowbreak newtonBasis}, \texttt{fubini\allowbreak OrthPoly\_\allowbreak orthogonality}, \texttt{fubini\allowbreak ConvQ\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff}, \texttt{genConv\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff\_\allowbreak orthPoly}, \texttt{fishburn\allowbreak Moment\_\allowbreak newtonBasis}, \texttt{qMeixner\allowbreak Poly\_\allowbreak orthogonality}, \texttt{cf1ConvQ\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff} & \texttt{QMeixner} & (b) Lean module \\
+Helpers \& \texttt{Audit} locks & \texttt{qBinom\_\allowbreak absorption}, \texttt{catWeight\_\allowbreak step}, \texttt{sTail\_\allowbreak unfold}, \texttt{coeff\_\allowbreak truncEval\_\allowbreak eq\_\allowbreak of\_\allowbreak le}, \texttt{fishburn\allowbreak Hankel\_\allowbreak eq\_\allowbreak LDL}, \texttt{fourParam\allowbreak Rising\_\allowbreak fishburn\_\allowbreak eq\_\allowbreak qBinom\_\allowbreak mul\_\allowbreak qFalling}, \texttt{orthPoly\_\allowbreak favard\_\allowbreak orth}, \texttt{orthPoly\_\allowbreak annihilate\_\allowbreak pow\_\allowbreak lt}, \texttt{rsTable\_\allowbreak orthPoly\_\allowbreak duality}, \texttt{genConv\_\allowbreak even\_\allowbreak rec}, \texttt{fourParam\allowbreak OrthPoly\_\allowbreak fishburn\_\allowbreak eq\_\allowbreak qMeixner\allowbreak Poly}, \texttt{audit\_\allowbreak qMeixner\allowbreak Poly\_\allowbreak q2\_\allowbreak deg2\_\allowbreak newton}, \texttt{audit\_\allowbreak a289315\_\allowbreak shifted\_\allowbreak hankel\_\allowbreak dets}, \texttt{audit\_\allowbreak fubini\_\allowbreak zeng\_\allowbreak qLaguerre\_\allowbreak hankel\_\allowbreak q2\_\allowbreak m3} & \texttt{Catalytic}, \texttt{Convergents}, \texttt{Hankel}, \texttt{FourParam}, \texttt{QMeixner}, \texttt{Audit} & (b) Lean helpers \\
+Sec.~\ref{sec:intro} o.g.f., Thm.~\ref{thm:orth-hankel}(ii), Rem.~\ref{rem:mobius} & Jel\'inek~\cite[Thm.~2.1]{Jel12} (external); $\mathbb{Q}(q,y)$ ${}_2\phi_1$ $q$-Meixner, $[n]_{q^2,q}$ 8-base check, $G/(t v)$ diagonal, M\"obius $\widetilde{F}_2$/$\mathcal{R}_q$, Tables~\ref{tab:prefixes} and~\ref{tab:hankel} & Prose + \texttt{verify/*.py} & (c) Prose + script \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Formal coverage and proof-route notes}\label{subsec:coverage}
-Table~\ref{tab:formal} distinguishes three tiers: (a)~the nine \texttt{comparator.json} theorems in \texttt{Challenge.lean} and \texttt{Solution.lean}, where formal convergence is stated in the coefficientwise product topology \texttt{PowerSeries.\allowbreak WithPiTopology} and \texttt{a005321}, \texttt{a289314}, \texttt{a289315} abbreviate \texttt{fishburnSeq} at $q = 2, 3, 4$; (b)~additional \texttt{sorry}-free Lean~4 modules \texttt{FourParam.lean} and \texttt{QMeixner.lean} (plus internal catalytic/continuant lemmas and \texttt{Audit.lean} witnesses inspected via \texttt{\#print axioms}); and (c)~Jel\'inek's combinatorial matrix enumeration theorem~\cite{Jel12} (external to Lean), the rational-function-field ${}_2\phi_1$ identification in Theorem~\ref{thm:orth-hankel}(ii), the M\"obius obstructions in Remark~\ref{rem:mobius}, and the shifted Hankel determinant formula. In Lean~4, \texttt{fishburn\_\allowbreak initial\_\allowbreak values\_\allowbreak and\_\allowbreak boundary\_\allowbreak locks} evaluates the integer prefixes of Proposition~\ref{prop:locks}(i) via the computable Rogers--Stieltjes recurrence \texttt{catTable} and \texttt{decide}.
+{\emergencystretch=1.5em
+Table~\ref{tab:formal} separates three verification tiers. Tier~(a) comprises the nine \texttt{comparator.\allowbreak json} theorems in \texttt{Challenge.\allowbreak lean} and \texttt{Solution.\allowbreak lean}, where formal convergence uses the coefficientwise product topology \texttt{PowerSeries.\allowbreak WithPiTopology} and \texttt{a005321}, \texttt{a289314}, \texttt{a289315} abbreviate \texttt{fishburn\allowbreak Seq} at $q = 2, 3, 4$.
+
+Tier~(b) covers the additional \texttt{sorry}-free Lean~4 modules \texttt{FourParam.\allowbreak lean} and \texttt{QMeixner.\allowbreak lean} (formalizing the four-parameter engine, $(q,y)$-Fubini, Zeng, and Simion--Stanton specializations, homogenized scaling, four-parameter and Fishburn Newton expansions, Favard orthogonality, continuant reciprocity, and closed Fubini and shifted Fishburn Hankel determinants), together with all eleven concrete evaluation witnesses and \texttt{\#print axioms} checks in \texttt{Audit.\allowbreak lean}. Note that Lean's internal \texttt{fourParam\allowbreak JLambda} and \texttt{jLambda} index $\alpha_{2k+1}\alpha_{2k+2}$ from $k = 0$ (\texttt{jLambda q k} $= \lambda_{k+1}(q)$), matching the $1$-indexed manuscript convention $\lambda_k = \alpha_{2k-1}\alpha_{2k}$ ($k \ge 1$) used throughout Sections~\ref{sec:intro}--\ref{sec:orthpoly}. In Lean~4, \texttt{fishburn\_\allowbreak initial\_\allowbreak values\_\allowbreak and\_\allowbreak boundary\_\allowbreak locks} evaluates the integer prefixes of Proposition~\ref{prop:locks}(i) via \texttt{catTable} and \texttt{decide}.\par}
+
+Tier~(c) covers Jel\'inek's combinatorial matrix enumeration theorem~\cite{Jel12} (external to Lean), the $\mathbb{Q}(q,y)$ basic hypergeometric ${}_2\phi_1$ identification in Theorem~\ref{thm:orth-hankel}(ii), and the rational-function-field M\"obius obstructions in Remark~\ref{rem:mobius}.
 
 \subsection{Independent Python verification and reproduction commands}\label{subsec:comp}
-The standalone pure-stdlib script \texttt{verify/\allowbreak verify\_\allowbreak oeis\_\allowbreak a289315.py} (requiring \texttt{--deg >= 15}, default $N = 30$, with optimization-safe runtime checks and zero \texttt{assert} statements) independently tests bounded symbolic identities in $\mathbb{Z}[q]$ and $\mathbb{Z}[q][X]$, hard-coded fixtures for Tables~\ref{tab:prefixes}--\ref{tab:hankel}, truncated power series and Hankel determinants across $q \in \{-2, \dots, 6\}$ through degree $30$, brute-force matrix counts for $(q=2, n \le 4)$ and $(q=3,4, n \le 3)$, negative controls, the four-parameter S-fraction and Hankel determinant, Jel\'inek's Lemma~2.8 functional equation, $(q,y)$-Fubini S-fractions, $q$-Meixner Favard orthogonality and continuant reciprocity, and the inverse binomial transform $B_2^{\mathrm{inv}}(X)$ against OEIS A005327 ($n \le 6$). From the repository root, run:
+The standalone pure-stdlib script \texttt{verify/\allowbreak verify\_\allowbreak oeis\_\allowbreak a289315.py} ($1{,}882$ lines, requiring \texttt{--deg >= 15}, default $N = 30$, with optimization-safe runtime checks and zero \texttt{assert} statements) independently verifies three symbolic and numerical check groups:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Symbolic identities in $\mathbb{Z}[q,a,b,c]$ and $\mathbb{Z}[q]$ for four-parameter and Fishburn Newton expansions (including \texttt{fourParamNewtonCoeff\_step}), row absorption, and symmetric weight equality \texttt{catWeight\_eq\_fourParamWeight}, alongside integer tuples across $q \in \{-2, \dots, 6\}$ through degree $N$.
+\item Symbolic Favard orthogonality, Kronecker Newton duality, Newton moments, and even-continuant reciprocity in $\mathbb{Z}[q,a,b,c]$ and $\mathbb{Z}[q,y]$, $q$-Stirling series matching, Fubini Hankel determinants, and both forms of the shifted Fishburn Hankel determinant in~\eqref{eq:shifted-hankel}, plus hard-coded fixtures for Example~\ref{ex:small-n} and Tables~\ref{tab:prefixes} and~\ref{tab:hankel}, brute-force colored Fishburn matrix counts for $(q=2, n \le 4)$ and $(q=3,4, n \le 3)$, and the inverse binomial transform $B_2^{\mathrm{inv}}(X)$ against OEIS A005327 ($n \le 6$).
+\item Symbolic checks for Zeng's $(y,0,1)$ $q$-Bell/$q$-Charlier specialization, Simion--Stanton's $q = 1$ Laguerre/Meixner (OEIS A000670) and $(0,1,0)$ $q$-Laguerre specializations together with $[n]_{q^2,q} = q^{n-1}[n]_q$ and octabasic $(\beta_n, \gamma_n)$ matching, homogenized parameter scaling $(q, s a, s b, s c)$, Jel\'inek's diagonal normalization $G(t,v,w,v,w)/(t v) = \mathcal{H}(t; v, w)$ in $\mathbb{Z}[v,w]$, and negative controls rejecting missing $q^{\binom{n-k}{2}}$, $q^r$, or $(1 + y q)$ factors, the erroneous $1 + G/(t v)$ normalization, the erroneous $q^n[n]_q$ exponent, and $q = 4$ odd-remainder sign or partial-numerator perturbations.
+\end{enumerate}
+From the repository root, run:
 \begin{verbatim}
 lake exe cache get
 lake build Challenge OeisA289315 Solution Audit
@@ -507,7 +785,7 @@ python verify/verify_oeis_a289315.py --selfcheck
 {\emergencystretch=1.5em
 As retrieved on \texttt{2026-12-13} from the OEIS and pinned against \href{https://github.com/oeis/oeisdata}{\texttt{oeis/\allowbreak oeisdata}} (HEAD \texttt{a127\allowbreak d46d\allowbreak e33c\allowbreak 653c\allowbreak 365b\allowbreak c87c\allowbreak 6eea\allowbreak 8762\allowbreak 0fd4\allowbreak dba7}), Bala's July 2017 conjectures appeared under ``Two conjectural continued fractions for the o.g.f.'' on OEIS A289315 (rev.~28, blob \texttt{a9ed\allowbreak ca13\allowbreak d221\allowbreak 4ec6\allowbreak d749\allowbreak e221\allowbreak 5689\allowbreak 65ef\allowbreak d6c4\allowbreak 5af6}), A289314 (rev.~30, blob \texttt{1f79\allowbreak 589a\allowbreak a82d\allowbreak f311\allowbreak b0e2\allowbreak db67\allowbreak 99c6\allowbreak 1191\allowbreak c14b\allowbreak f09b}), and A005321 (rev.~95, blob \texttt{6a35\allowbreak 6df8\allowbreak 8434\allowbreak 346f\allowbreak 7e85\allowbreak bcda\allowbreak c9da\allowbreak 3b98\allowbreak 4d48\allowbreak ac6d}). Supporting pinned blobs include A139382 blob \texttt{9419\allowbreak 36e0\allowbreak 4eb5\allowbreak 8de8\allowbreak dd56\allowbreak c0d1\allowbreak 309d\allowbreak 0702\allowbreak b1b7\allowbreak b835}, A169726 blob \texttt{e789\allowbreak adf4\allowbreak 5ec2\allowbreak 8287\allowbreak b70b\allowbreak 394d\allowbreak eef2\allowbreak d092\allowbreak 31e0\allowbreak e375}, A005327 blob \texttt{0ba4\allowbreak 4a8f\allowbreak de70\allowbreak 406b\allowbreak 4953\allowbreak f841\allowbreak f088\allowbreak e19b\allowbreak 76fb\allowbreak 3c84}, A022493 blob \texttt{9a0a\allowbreak dcc9\allowbreak 38bb\allowbreak c834\allowbreak 15f9\allowbreak bfc5\allowbreak bce1\allowbreak a84f\allowbreak 2dbf\allowbreak 6c31}, A369415 blob \texttt{37db\allowbreak 4780\allowbreak 940e\allowbreak cedc\allowbreak 6d71\allowbreak 1f3b\allowbreak 11a9\allowbreak 9331\allowbreak a0d2\allowbreak 99cf}, and A369336 blob \texttt{426e\allowbreak 0258\allowbreak 13ad\allowbreak 1802\allowbreak 119b\allowbreak 4871\allowbreak cdd3\allowbreak 48b4\allowbreak b0cc\allowbreak 8ab6}. Neighboring formalization \texttt{oeis-\allowbreak a022493.\allowbreak lean}~\cite{OMA26} (commit \texttt{4d0f\allowbreak 6c3a\allowbreak f2ad\allowbreak 0b81\allowbreak 04d4\allowbreak a344\allowbreak 26cb\allowbreak 8b84\allowbreak 9b54\allowbreak 3efd}) treats Gladkovskii's Euler fraction for weight-counted A022493 (distinct from $F_q(X)$). No priority claim is made, and dated repository/API checks do not cover private, unindexed, or concurrent work.\par}
 
-I directed this research, approved the target problem, repository publication, and submission parameters, and take sole responsibility as human author and maintainer for all mathematical, formal, and bibliographic claims. Under my direction, \texttt{gemini-4-carbon} (Google DeepMind, via T3 Code's emulated Antigravity integration) carried out literature screening, algebraic proof construction, Lean~4 formalization, Python verification, and manuscript drafting; \texttt{gemini-4-neon} executed read-only prior-art, literature, and editorial audits; and \texttt{gpt-6.2-sol} (OpenAI Codex CLI) executed read-only pre-submission editorial review. No AI system is listed as an author.
+I directed this research, approved the target problem, repository publication, and submission parameters, and take sole responsibility as human author and maintainer for all mathematical, formal, and bibliographic claims. Under my direction, \texttt{gemini-4-carbon} (Google DeepMind, via T3 Code's emulated Antigravity integration) carried out literature screening, algebraic proof construction, Lean~4 formalization, Python verification, and manuscript drafting; \texttt{gemini-4-neon} and \texttt{gemini-4-hydrogen} executed read-only prior-art, literature, and editorial audits; and \texttt{gpt-6.2-sol} (OpenAI Codex CLI) executed read-only pre-submission editorial review. No AI system is listed as an author.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -535,6 +813,9 @@ M.~Bousquet-M\'elou, A.~Claesson, M.~Dukes, and S.~Kitaev, \emph{$(2+2)$-free po
 
 \bibitem{Fla80}
 P.~Flajolet, \emph{Combinatorial aspects of continued fractions}, Discrete Math. \textbf{32} (1980), no.~2, 125--161. \href{https://doi.org/10.1016/0012-365X(80)90050-3}{doi:10.1016/0012-365X(80)90050-3}
+
+\bibitem{GR04}
+G.~Gasper and M.~Rahman, \emph{Basic Hypergeometric Series}, 2nd~ed., Encyclopedia of Mathematics and its Applications, vol.~96, Cambridge Univ. Press, Cambridge (2004). \href{https://doi.org/10.1017/CBO9780511526251}{doi:10.1017/CBO9780511526251}
 
 \bibitem{Gre76}
 T.~L.~Greenough, \emph{Representation and enumeration of interval orders and semiorders}, Ph.D.\ thesis, Dartmouth College (1976); Notices Amer. Math. Soc. \textbf{23} (1976), p.~A-314.

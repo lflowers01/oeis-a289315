@@ -154,6 +154,25 @@ theorem qBinom_qInt_absorption {R : Type*} [CommRing R] (q : R) (m k : ℕ) (hk 
           _ = qInt q (m - j) * qBinom q (m + 1) (j + 1) := by
                 simp only [qBinom]; ring
 
+/-- Division-free row-absorption over any `CommRing R`:
+`[n + 1 - k]_q * [n + 1 choose k]_q = [n + 1]_q * [n choose k]_q` for `k ≤ n + 1`. -/
+theorem qBinom_qInt_row_absorption {R : Type*} [CommRing R] (q : R) (n k : ℕ) (hk : k ≤ n + 1) :
+    qInt q (n + 1 - k) * qBinom q (n + 1) k = qInt q (n + 1) * qBinom q n k := by
+  cases k with
+  | zero => simp
+  | succ j =>
+    have hj : j ≤ n := Nat.le_of_succ_le_succ hk
+    rw [Nat.succ_sub_succ n j]
+    calc
+      qInt q (n - j) * qBinom q (n + 1) (j + 1)
+        = q ^ (j + 1) * qInt q (n - j) * qBinom q n (j + 1) +
+            qInt q (n - j) * qBinom q n j := by
+            simp only [qBinom]; ring
+      _ = (qInt q (j + 1) + q ^ (j + 1) * qInt q (n - j)) * qBinom q n (j + 1) := by
+            rw [← qBinom_qInt_absorption q n j hj]; ring
+      _ = qInt q (n + 1) * qBinom q n (j + 1) := by
+            rw [← qInt_add q (j + 1) (n - j), show j + 1 + (n - j) = n + 1 by omega]
+
 -- ============================================================================
 -- Four-Parameter Newton Basis, Catalytic Weights & Three-Term Step
 -- ============================================================================
@@ -249,6 +268,40 @@ theorem fourParamWeight_self {R : Type*} [CommRing R] (q a b : R) (m : ℕ) :
 theorem fourParamWeight_zero_right {R : Type*} [CommRing R] (q a b : R) (m : ℕ) :
     fourParamWeight q a b m 0 = fourParamRising q a b 0 m := by
   simp [fourParamWeight]
+
+/-- Division-free Fishburn specialization of `fourParamRising`:
+`∏_{i=k+1}^{k+r} (q^i - 1) = [k + r choose k]_q * ∏_{i=1}^r (q^i - 1)`. -/
+theorem fourParamRising_fishburn_eq_qBinom_mul_qFalling {R : Type*} [CommRing R] (q : R)
+    (k r : ℕ) :
+    fourParamRising q 0 (q - 1) k r = qBinom q (k + r) k * qFalling q r := by
+  induction r with
+  | zero => simp [fourParamRising]
+  | succ r ih =>
+    have habs := congrArg ((q - 1) * ·) (qBinom_qInt_row_absorption q (k + r) k (by omega))
+    have hsub : k + r + 1 - k = r + 1 := by omega
+    have hlhs : (q - 1) * (qInt q (r + 1) * qBinom q (k + r + 1) k) =
+        (q ^ (r + 1) - 1) * qBinom q (k + r + 1) k := by
+      rw [← mul_assoc, q_sub_one_mul_qInt]
+    have hrhs : (q - 1) * (qInt q (k + r + 1) * qBinom q (k + r) k) =
+        (q ^ (k + r + 1) - 1) * qBinom q (k + r) k := by
+      rw [← mul_assoc, q_sub_one_mul_qInt]
+    rw [hsub, hlhs, hrhs] at habs
+    rw [fourParamRising, ih, zero_add, q_sub_one_mul_qInt, Nat.add_succ, qFalling_succ]
+    calc
+      qBinom q (k + r) k * qFalling q r * (q ^ (k + r + 1) - 1)
+        = ((q ^ (k + r + 1) - 1) * qBinom q (k + r) k) * qFalling q r := by ring
+      _ = ((q ^ (r + 1) - 1) * qBinom q (k + r + 1) k) * qFalling q r := by rw [← habs]
+      _ = qBinom q (k + r + 1) k * (qFalling q r * (q ^ (r + 1) - 1)) := by ring
+
+/-- Exact identity between the symmetric Fishburn catalytic weight `catWeight q m k` and
+the specialized four-parameter weight `fourParamWeight q 0 (q - 1) m k`. -/
+theorem catWeight_eq_fourParamWeight {R : Type*} [CommRing R] (q : R) (m k : ℕ) :
+    catWeight q m k = fourParamWeight q 0 (q - 1) m k := by
+  unfold catWeight fourParamWeight
+  split_ifs with h
+  · rw [fourParamRising_fishburn_eq_qBinom_mul_qFalling, show k + (m - k) = m by omega]
+    ring
+  · rfl
 
 /-- Three-term catalytic weight recurrence for `fourParamWeight` over any `CommRing R`. -/
 theorem fourParamWeight_step {R : Type*} [CommRing R] (q a b c : R) (m k : ℕ) :
@@ -1325,5 +1378,492 @@ theorem fishburnGF_eq_one_add_cf2_fourParamGF {R : Type*} [CommRing R] (q : R) :
   have h4 : (q - 1) * ((1 : R) * q) = q * (q - 1) := by ring
   rw [h1, h2, h3, h4, ← fishburnGF_eq_fourParamGF, map_zero, zero_mul, add_zero, one_mul] at h
   exact h
+
+-- ============================================================================
+-- Closed Fubini & Shifted Fishburn Hankel Determinants, Zeng / Simion-Stanton
+-- Specializations, and Homogenized Parameter Scaling
+-- ============================================================================
+
+theorem sum_range_id_eq_div_two (m : ℕ) :
+    (∑ r ∈ Finset.range m, r) = m * (m - 1) / 2 := by
+  rw [← two_mul_sum_range_id m, Nat.mul_comm 2, Nat.mul_div_cancel _ (by decide)]
+
+theorem sum_range_sub_eq_sum_range_succ (n : ℕ) :
+    (∑ r ∈ Finset.range n, (n - r)) = ∑ r ∈ Finset.range (n + 1), r := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_range_succ' (fun r => k + 1 - r) k]
+    simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero]
+    rw [ih, Finset.sum_range_succ _ (k + 1)]
+
+theorem sum_range_sub_eq_choose_two (m : ℕ) :
+    (∑ r ∈ Finset.range (m - 1), (m - 1 - r)) = m * (m - 1) / 2 := by
+  cases m with
+  | zero => rfl
+  | succ n =>
+    simp only [Nat.add_sub_cancel]
+    rw [sum_range_sub_eq_sum_range_succ, sum_range_id_eq_div_two]
+    simp
+
+theorem sum_range_mul_sub_eq_div_six (m : ℕ) :
+    (∑ r ∈ Finset.range (m - 1), r * (m - 1 - r)) = m * (m - 1) * (m - 2) / 6 := by
+  rw [← double_sum_range_id_eq_div_six m]
+  induction m with
+  | zero => simp
+  | succ n ih =>
+    cases n with
+    | zero => simp
+    | succ n =>
+      rw [Finset.sum_range_succ _ (n + 1), ← ih]
+      simp only [Nat.add_sub_cancel]
+      rw [Finset.sum_range_succ (fun r => r * (n + 1 - r)) n,
+        Finset.sum_range_succ (fun r => r) n,
+        show n + 1 - n = 1 by omega, Nat.mul_one, ← add_assoc, ← Finset.sum_add_distrib]
+      congr 1
+      refine Finset.sum_congr rfl fun r hr => ?_
+      rw [Finset.mem_range] at hr
+      have hsub : n + 1 - r = (n - r) + 1 := by omega
+      rw [hsub]; ring
+
+theorem choose_three_add_choose_two_eq (m : ℕ) :
+    m * (m - 1) * (m - 2) / 6 + m * (m - 1) / 2 = m * (m - 1) * (m + 1) / 6 := by
+  rw [← double_sum_range_id_eq_div_six m, ← sum_range_id_eq_div_two m]
+  have h6 :
+      6 * ((∑ k ∈ Finset.range m, ∑ r ∈ Finset.range k, r) + ∑ r ∈ Finset.range m, r) =
+        m * (m - 1) * (m + 1) := by
+    rw [mul_add, six_mul_double_sum_range_id,
+      show 6 * (∑ r ∈ Finset.range m, r) = 3 * (2 * (∑ r ∈ Finset.range m, r)) by ring,
+      two_mul_sum_range_id]
+    cases m with
+    | zero => rfl
+    | succ k =>
+      cases k with
+      | zero => rfl
+      | succ l =>
+        have h1 : l + 1 + 1 - 1 = l + 1 := by omega
+        have h2 : l + 1 + 1 - 2 = l := by omega
+        rw [h1, h2]; ring
+  rw [← h6, Nat.mul_comm 6, Nat.mul_div_cancel _ (by decide)]
+
+theorem sum_range_two_mul_add_one (k : ℕ) :
+    (∑ r ∈ Finset.range k, (2 * r + 1)) = k ^ 2 := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Finset.sum_range_succ, ih]
+    ring
+
+theorem six_mul_sum_range_sq (m : ℕ) :
+    6 * (∑ k ∈ Finset.range m, k ^ 2) = m * (m - 1) * (2 * m - 1) := by
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+    rw [Finset.sum_range_succ, mul_add, ih]
+    cases k with
+    | zero => rfl
+    | succ l =>
+      have h1 : l + 1 - 1 = l := by omega
+      have h2 : 2 * (l + 1) - 1 = 2 * l + 1 := by omega
+      have h3 : l + 1 + 1 - 1 = l + 1 := by omega
+      have h4 : 2 * (l + 1 + 1) - 1 = 2 * l + 3 := by omega
+      rw [h1, h2, h3, h4]; ring
+
+theorem sum_range_sq_eq_div_six (m : ℕ) :
+    (∑ k ∈ Finset.range m, k ^ 2) = m * (m - 1) * (2 * m - 1) / 6 := by
+  rw [← six_mul_sum_range_sq m, Nat.mul_comm 6, Nat.mul_div_cancel _ (by decide)]
+
+/-- `m × m` Hankel matrix `([X^(i + j)] Φ_{q, y}(X))_{0 ≤ i, j < m}` of the `(q, y)`-Fubini series. -/
+noncomputable def fubiniHankel {R : Type*} [CommRing R] (q y : R) (m : ℕ) :
+    Matrix (Fin m) (Fin m) R :=
+  Matrix.of fun i j => PowerSeries.coeff (i.1 + j.1) (fubiniGF q y)
+
+/-- Closed Hankel determinant for the `(q, y)`-Fubini series `Φ_{q, y}(X)` over any `CommRing R`. -/
+theorem fubini_hankel_det {R : Type*} [CommRing R] (q y : R) (m : ℕ) :
+    (fubiniHankel q y m).det =
+        (∏ k ∈ Finset.range m,
+          ∏ r ∈ Finset.range k, (fubiniCoeff q y (2 * r + 1) * fubiniCoeff q y (2 * (r + 1)))) ∧
+      (fubiniHankel q y m).det =
+        q ^ (m * (m - 1) * (m - 2) / 6) * y ^ (m * (m - 1) / 2) *
+          ∏ r ∈ Finset.range (m - 1),
+            (qInt q (r + 1) ^ 2 * (1 + y * q ^ (r + 1))) ^ (m - 1 - r) := by
+  have hH : fubiniHankel q y m = fourParamHankel q 0 y 1 m := by
+    ext i j
+    simp [fubiniHankel, fourParamHankel, fubiniGF_eq_fourParamGF]
+  rw [hH]
+  refine ⟨(fourParam_hankel_det q 0 y 1 m).1, (fourParam_hankel_det q 0 y 1 m).2.trans ?_⟩
+  have hfac : ∀ r : ℕ,
+      (qInt q (r + 1) * (0 + y * qInt q (r + 1)) * (1 + y * q ^ (r + 1))) ^ (m - 1 - r) =
+        y ^ (m - 1 - r) * (qInt q (r + 1) ^ 2 * (1 + y * q ^ (r + 1))) ^ (m - 1 - r) :=
+    fun r => by rw [← mul_pow]; congr 1; ring
+  simp_rw [hfac]
+  rw [Finset.prod_mul_distrib, prod_pow_eq_pow_sum_range, sum_range_sub_eq_choose_two, ← mul_assoc]
+
+/-- Shifted `m × m` Fishburn Hankel matrix `([X^(i + j + 1)] F_q(X))_{0 ≤ i, j < m}`. -/
+noncomputable def fishburnShiftedHankel {R : Type*} [CommRing R] (q : R) (m : ℕ) :
+    Matrix (Fin m) (Fin m) R :=
+  Matrix.of fun i j => PowerSeries.coeff (i.1 + j.1 + 1) (fishburnGF q)
+
+/-- Closed shifted Hankel determinant `det([X^(i + j + 1)] F_q(X))_{0 ≤ i, j < m}` over any `CommRing R`.
+Gives both the grouped product form matching `(4.38)` of the companion paper and the factored `q`-power form. -/
+theorem fishburn_shifted_hankel_det {R : Type*} [CommRing R] (q : R) (m : ℕ) :
+    (fishburnShiftedHankel q m).det =
+        (q - 1) ^ m *
+          (∏ r ∈ Finset.range (m - 1),
+            (q ^ (r + 1) * (q ^ (r + 1) - 1) ^ 2 * (q ^ (r + 2) - 1)) ^ (m - 1 - r)) ∧
+      (fishburnShiftedHankel q m).det =
+        (q - 1) ^ m * q ^ (m * (m - 1) * (m + 1) / 6) *
+          ∏ r ∈ Finset.range (m - 1),
+            ((q ^ (r + 1) - 1) ^ 2 * (q ^ (r + 2) - 1)) ^ (m - 1 - r) := by
+  have hmat :
+      fishburnShiftedHankel q m =
+        Matrix.diagonal (fun _ : Fin m => q - 1) *
+          fourParamHankel q 0 (q * (q - 1)) (-(q - 1)) m := by
+    ext i j
+    simp only [fishburnShiftedHankel, fourParamHankel, Matrix.mul_apply, Matrix.of_apply,
+      Matrix.diagonal_apply]
+    rw [Finset.sum_eq_single i]
+    · simp only [↓reduceIte]
+      conv_lhs => rw [fishburnGF_eq_one_add_cf2_fourParamGF]
+      rw [map_add, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero _), zero_add,
+        mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul]
+    · intro x _ hxi
+      simp [Ne.symm hxi]
+    · intro hi
+      exact (hi (Finset.mem_univ i)).elim
+  have hdet_scale :
+      (fishburnShiftedHankel q m).det =
+        (q - 1) ^ m * (fourParamHankel q 0 (q * (q - 1)) (-(q - 1)) m).det := by
+    rw [hmat, Matrix.det_mul, Matrix.det_diagonal,
+      Fin.prod_univ_eq_prod_range (fun _ => q - 1) m, Finset.prod_const, Finset.card_range]
+  have hlam : ∀ r : ℕ,
+      fourParamCoeff q 0 (q * (q - 1)) (-(q - 1)) (2 * r + 1) *
+          fourParamCoeff q 0 (q * (q - 1)) (-(q - 1)) (2 * (r + 1)) =
+        q ^ (r + 1) * (q ^ (r + 1) - 1) ^ 2 * (q ^ (r + 2) - 1) := by
+    intro r
+    rw [fourParamCoeff_odd, fourParamCoeff_even]
+    have h1 : 0 + q * (q - 1) * qInt q (r + 1) = q * (q ^ (r + 1) - 1) := by
+      calc
+        0 + q * (q - 1) * qInt q (r + 1) = q * ((q - 1) * qInt q (r + 1)) := by ring
+        _ = q * (q ^ (r + 1) - 1) := by rw [q_sub_one_mul_qInt]
+    have h2 :
+        qInt q (r + 1) * (-(q - 1) + q * (q - 1) * q ^ (r + 1)) =
+          (q ^ (r + 1) - 1) * (q ^ (r + 2) - 1) := by
+      calc
+        qInt q (r + 1) * (-(q - 1) + q * (q - 1) * q ^ (r + 1)) =
+            ((q - 1) * qInt q (r + 1)) * (q ^ (r + 1) * q - 1) := by ring
+        _ = (q ^ (r + 1) - 1) * (q ^ (r + 2) - 1) := by
+            rw [q_sub_one_mul_qInt, ← pow_succ]
+    rw [h1, h2, pow_succ]
+    ring
+  have hformA :
+      (fishburnShiftedHankel q m).det =
+        (q - 1) ^ m *
+          ∏ r ∈ Finset.range (m - 1),
+            (q ^ (r + 1) * (q ^ (r + 1) - 1) ^ 2 * (q ^ (r + 2) - 1)) ^ (m - 1 - r) := by
+    rw [hdet_scale, (fourParam_hankel_det q 0 (q * (q - 1)) (-(q - 1)) m).1]
+    simp_rw [hlam]
+    rw [double_prod_eq]
+  refine ⟨hformA, hformA.trans ?_⟩
+  have hsplit : ∀ r : ℕ,
+      (q ^ (r + 1) * (q ^ (r + 1) - 1) ^ 2 * (q ^ (r + 2) - 1)) ^ (m - 1 - r) =
+        q ^ ((r + 1) * (m - 1 - r)) *
+          ((q ^ (r + 1) - 1) ^ 2 * (q ^ (r + 2) - 1)) ^ (m - 1 - r) := fun r => by
+    rw [mul_assoc (q ^ (r + 1)), mul_pow, pow_mul]
+  simp_rw [hsplit]
+  rw [Finset.prod_mul_distrib, prod_pow_eq_pow_sum_range, ← mul_assoc]
+  congr 2
+  have hexp :
+      (∑ r ∈ Finset.range (m - 1), (r + 1) * (m - 1 - r)) =
+        m * (m - 1) * (m + 1) / 6 := by
+    have hadd :
+        (∑ r ∈ Finset.range (m - 1), (r + 1) * (m - 1 - r)) =
+          (∑ r ∈ Finset.range (m - 1), r * (m - 1 - r)) +
+            ∑ r ∈ Finset.range (m - 1), (m - 1 - r) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun r _ => by ring
+    rw [hadd, sum_range_mul_sub_eq_div_six, sum_range_sub_eq_choose_two,
+      choose_three_add_choose_two_eq]
+  rw [hexp]
+
+@[simp]
+theorem qInt_one_left {R : Type*} [CommRing R] (n : ℕ) : qInt (1 : R) n = (n : R) := by
+  simp [qInt]
+
+@[simp]
+theorem qFactorial_one_left {R : Type*} [CommRing R] (n : ℕ) :
+    qFactorial (1 : R) n = (Nat.factorial n : R) := by
+  induction n with
+  | zero => simp [qFactorial]
+  | succ n ih =>
+    rw [qFactorial_succ, ih, qInt_one_left, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
+      Nat.cast_one]
+    ring
+
+/-- Zeng's (1995) `q`-Bell / unweighted `q`-Stirling ordinary generating function
+`∑_{n ≥ 0} (∑_{k=0}^n S_q(n, k) y^k) X^n`. -/
+noncomputable def qBellGF {R : Type*} [CommRing R] (q y : R) : PowerSeries R :=
+  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), qStirling q n k * y ^ k
+
+/-- Partial numerators `α_m(q, y, 0, 1)` of Zeng's `q`-Charlier S-fraction. -/
+def qCharlierCoeff {R : Type*} [CommRing R] (q y : R) (m : ℕ) : R :=
+  fourParamCoeff q y 0 1 m
+
+/-- `m × m` Hankel matrix of Zeng's `q`-Bell series `qBellGF q y`. -/
+noncomputable def qBellHankel {R : Type*} [CommRing R] (q y : R) (m : ℕ) :
+    Matrix (Fin m) (Fin m) R :=
+  Matrix.of fun i j => PowerSeries.coeff (i.1 + j.1) (qBellGF q y)
+
+theorem fourParamRising_zeng {R : Type*} [CommRing R] (q y : R) (k : ℕ) :
+    fourParamRising q y 0 0 k = y ^ k := by
+  induction k with
+  | zero => simp [fourParamRising]
+  | succ k ih =>
+    rw [fourParamRising, ih, pow_succ]
+    ring
+
+theorem qBellGF_eq_fourParamGF {R : Type*} [CommRing R] (q y : R) :
+    qBellGF q y = fourParamGF q y 0 1 := by
+  ext n
+  simp only [qBellGF, fourParamGF, fourParamColSeries, PowerSeries.coeff_mk,
+    fourParamWeight_zero_right, fourParamRising_zeng, coeff_fourParamBasis_one_eq_qStirling]
+  refine Finset.sum_congr rfl fun _ _ => by ring
+
+/-- Zeng (1995) unweighted `q`-Stirling / `q`-Charlier specialization `(a, b, c) = (y, 0, 1)`
+over any `CommRing R`: identifies `qBellGF q y` with `fourParamGF q y 0 1`, extracts the
+`q`-Charlier S-fraction and Jacobi parameters, establishes unit-tail unfolding and exact
+convergent remainders, and evaluates `det (qBellHankel q y m)`. -/
+theorem zeng_qCharlier_sfrac {R : Type*} [CommRing R] (q y : R) :
+    qBellGF q y = fourParamGF q y 0 1 ∧
+      (∀ k : ℕ,
+        qCharlierCoeff q y (2 * k + 1) = q ^ k * y ∧
+          qCharlierCoeff q y (2 * (k + 1)) = qInt q (k + 1) ∧
+          fourParamJDen q y 0 1 k = qInt q k + q ^ k * y ∧
+          fourParamJLambda q y 0 1 k = q ^ k * y * qInt q (k + 1)) ∧
+      (∃ G : ℕ → PowerSeries R,
+        G 1 = qBellGF q y ∧
+          ∀ m : ℕ, 1 ≤ m →
+            PowerSeries.constantCoeff (G m) = 1 ∧
+              G m = PowerSeries.invOfUnit
+                (1 - PowerSeries.C (qCharlierCoeff q y m) * PowerSeries.X * G (m + 1)) 1) ∧
+      (∀ m : ℕ,
+        (m : ℕ∞) ≤ PowerSeries.order (qBellGF q y *
+            (fourParamConvQ q y 0 1 m : PowerSeries R) -
+            (fourParamConvP q y 0 1 m : PowerSeries R)) ∧
+          PowerSeries.coeff m (qBellGF q y *
+              (fourParamConvQ q y 0 1 m : PowerSeries R) -
+              (fourParamConvP q y 0 1 m : PowerSeries R)) =
+            ∏ j ∈ Finset.range m, qCharlierCoeff q y (j + 1)) ∧
+      (∀ m : ℕ,
+        (qBellHankel q y m).det =
+          q ^ (m * (m - 1) * (m - 2) / 6) * y ^ (m * (m - 1) / 2) *
+            ∏ r ∈ Finset.range (m - 1), qInt q (r + 1) ^ (m - 1 - r)) := by
+  have hparam := fourParam_parametric q y 0 1
+  refine ⟨qBellGF_eq_fourParamGF q y, fun k => ?_, ?_, fun m => ?_, fun m => ?_⟩
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [qCharlierCoeff, fourParamCoeff_odd]; ring
+    · rw [qCharlierCoeff, fourParamCoeff_even]; ring
+    · rw [fourParamJDen]; ring
+    · rw [fourParamJLambda_eq]; ring
+  · simpa [← qBellGF_eq_fourParamGF, qCharlierCoeff] using hparam.1
+  · rw [qBellGF_eq_fourParamGF]
+    exact ⟨(hparam.2 m).1, (hparam.2 m).2.2⟩
+  · have hH : qBellHankel q y m = fourParamHankel q y 0 1 m := by
+      ext i j
+      simp [qBellHankel, fourParamHankel, qBellGF_eq_fourParamGF]
+    rw [hH, (fourParam_hankel_det q y 0 1 m).2]
+    have hfac : ∀ r : ℕ,
+        (qInt q (r + 1) * (y + 0 * qInt q (r + 1)) * (1 + 0 * q ^ (r + 1))) ^ (m - 1 - r) =
+          y ^ (m - 1 - r) * qInt q (r + 1) ^ (m - 1 - r) :=
+      fun r => by rw [← mul_pow]; congr 1; ring
+    simp_rw [hfac]
+    rw [Finset.prod_mul_distrib, prod_pow_eq_pow_sum_range, sum_range_sub_eq_choose_two, ← mul_assoc]
+
+/-- Simion–Stanton (1994/1996) `q = 1` classical Laguerre/Meixner specialization of `fubiniGF`:
+extracts the ordered-Bell/Stirling expansion, partial numerators, quadratic-in-`k` Jacobi
+parameters `b_k = y(k+1) + (1+y)k` and `λ_k = y(1+y)(k+1)^2`, and closed Hankel determinant. -/
+theorem simion_stanton_q1_laguerre_meixner {R : Type*} [CommRing R] (y : R) :
+    fubiniGF (1 : R) y = fourParamGF (1 : R) 0 y 1 ∧
+      (∀ n : ℕ,
+        PowerSeries.coeff n (fubiniGF (1 : R) y) =
+          ∑ k ∈ Finset.range (n + 1),
+            qStirling (1 : R) n k * (Nat.factorial k : R) * y ^ k) ∧
+      (∀ k : ℕ,
+        fubiniCoeff (1 : R) y (2 * k + 1) = y * ((k : R) + 1) ∧
+          fubiniCoeff (1 : R) y (2 * (k + 1)) = ((k : R) + 1) * (1 + y) ∧
+          fourParamJDen (1 : R) 0 y 1 k = y * ((k : R) + 1) + (1 + y) * (k : R) ∧
+          fourParamJLambda (1 : R) 0 y 1 k = y * (1 + y) * ((k : R) + 1) ^ 2) ∧
+      (∀ m : ℕ,
+        (fubiniHankel (1 : R) y m).det =
+          y ^ (m * (m - 1) / 2) *
+            ∏ r ∈ Finset.range (m - 1), (((r : R) + 1) ^ 2 * (1 + y)) ^ (m - 1 - r)) := by
+  refine ⟨fubiniGF_eq_fourParamGF 1 y, fun n => ?_, fun k => ?_, fun m => ?_⟩
+  · simp [fubiniGF]
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [fubiniCoeff, fourParamCoeff_odd, qInt_one_left, Nat.cast_add, Nat.cast_one, one_pow]
+      ring
+    · rw [fubiniCoeff, fourParamCoeff_even, qInt_one_left, Nat.cast_add, Nat.cast_one, one_pow]
+      ring
+    · rw [fourParamJDen, qInt_one_left, qInt_one_left, Nat.cast_add, Nat.cast_one, one_pow]
+      ring
+    · rw [fourParamJLambda_eq, qInt_one_left, Nat.cast_add, Nat.cast_one, one_pow, one_pow]
+      ring
+  · rw [(fubini_hankel_det (1 : R) y m).2, one_pow, one_mul]
+    congr 1
+    refine Finset.prod_congr rfl fun r _ => ?_
+    rw [qInt_one_left, Nat.cast_add, Nat.cast_one, one_pow, mul_one]
+
+/-- Ordinary generating series `∑_{n ≥ 0} [n]_q! X^n` of the division-free `q`-factorials. -/
+noncomputable def qFactorialGF {R : Type*} [CommRing R] (q : R) : PowerSeries R :=
+  PowerSeries.mk fun n => qFactorial q n
+
+/-- Partial numerators `α_m(q, 0, 1, 0)` of Simion–Stanton's `q`-Laguerre S-fraction. -/
+def qLaguerreCoeff {R : Type*} [CommRing R] (q : R) (m : ℕ) : R :=
+  fourParamCoeff q 0 1 0 m
+
+/-- `m × m` Hankel matrix `([i + j]_q!)_{0 ≤ i, j < m}` of `qFactorialGF q`. -/
+noncomputable def qFactorialHankel {R : Type*} [CommRing R] (q : R) (m : ℕ) :
+    Matrix (Fin m) (Fin m) R :=
+  Matrix.of fun i j => qFactorial q (i.1 + j.1)
+
+theorem fourParamBasis_zero_right {R : Type*} [CommRing R] (q : R) (n : ℕ) :
+    fourParamBasis q 0 n = PowerSeries.X ^ n := by
+  unfold fourParamBasis
+  have h1 : (∏ i ∈ Finset.range n,
+      PowerSeries.invOfUnit (1 - PowerSeries.C ((0 : R) * qInt q (i + 1)) * PowerSeries.X) 1) = 1 :=
+    Finset.prod_eq_one fun _ _ => by simp
+  rw [h1, mul_one]
+
+theorem qFactorialGF_eq_fourParamGF {R : Type*} [CommRing R] (q : R) :
+    qFactorialGF q = fourParamGF q 0 1 0 := by
+  ext d
+  simp only [qFactorialGF, fourParamGF, fourParamColSeries, PowerSeries.coeff_mk,
+    fourParamWeight_zero_right, fourParamRising_fubini, one_pow, mul_one]
+  rw [Finset.sum_eq_single d]
+  · rw [coeff_fourParamBasis_self, mul_one]
+  · intro n hn hnd
+    rw [Finset.mem_range] at hn
+    have hlt : n < d := by omega
+    rw [fourParamBasis_zero_right, ← mul_one (PowerSeries.X ^ n),
+      PowerSeries.coeff_X_pow_mul', ite_eq_left (by omega), PowerSeries.coeff_one,
+      ite_eq_right (by omega), mul_zero]
+  · intro hd
+    exact (hd (Finset.mem_range.mpr (Nat.lt_succ_self d))).elim
+
+/-- Simion–Stanton (1994) `q`-factorial `q`-Laguerre specialization `(a, b, c) = (0, 1, 0)`
+over any `CommRing R`: identifies `qFactorialGF q = ∑ [n]_q! X^n` with `fourParamGF q 0 1 0`,
+extracts `α_{2k+1} = q^k [k+1]_q`, `α_{2k+2} = q^(k+1) [k+1]_q`, `b_k`, and `λ_k`, establishes
+unit-tail unfolding and exact convergent remainders, and proves the closed Hankel determinant
+`q^(m(m-1)(2m-1)/6) * ∏_{r < m-1} [r+1]_q^(2(m-1-r))`. -/
+theorem simion_stanton_qLaguerre_sfrac {R : Type*} [CommRing R] (q : R) :
+    qFactorialGF q = fourParamGF q 0 1 0 ∧
+      (∀ k : ℕ,
+        qLaguerreCoeff q (2 * k + 1) = q ^ k * qInt q (k + 1) ∧
+          qLaguerreCoeff q (2 * (k + 1)) = q ^ (k + 1) * qInt q (k + 1) ∧
+          fourParamJDen q 0 1 0 k = q ^ k * (qInt q (k + 1) + qInt q k) ∧
+          fourParamJLambda q 0 1 0 k = q ^ (2 * k + 1) * qInt q (k + 1) ^ 2) ∧
+      (∃ G : ℕ → PowerSeries R,
+        G 1 = qFactorialGF q ∧
+          ∀ m : ℕ, 1 ≤ m →
+            PowerSeries.constantCoeff (G m) = 1 ∧
+              G m = PowerSeries.invOfUnit
+                (1 - PowerSeries.C (qLaguerreCoeff q m) * PowerSeries.X * G (m + 1)) 1) ∧
+      (∀ m : ℕ,
+        (m : ℕ∞) ≤ PowerSeries.order (qFactorialGF q *
+            (fourParamConvQ q 0 1 0 m : PowerSeries R) -
+            (fourParamConvP q 0 1 0 m : PowerSeries R)) ∧
+          PowerSeries.coeff m (qFactorialGF q *
+              (fourParamConvQ q 0 1 0 m : PowerSeries R) -
+              (fourParamConvP q 0 1 0 m : PowerSeries R)) =
+            ∏ j ∈ Finset.range m, qLaguerreCoeff q (j + 1)) ∧
+      (∀ m : ℕ,
+        (qFactorialHankel q m).det =
+          q ^ (m * (m - 1) * (2 * m - 1) / 6) *
+            ∏ r ∈ Finset.range (m - 1), qInt q (r + 1) ^ (2 * (m - 1 - r))) := by
+  have hparam := fourParam_parametric q 0 1 0
+  have hlam : ∀ r : ℕ,
+      fourParamCoeff q 0 1 0 (2 * r + 1) * fourParamCoeff q 0 1 0 (2 * (r + 1)) =
+        q ^ (2 * r + 1) * qInt q (r + 1) ^ 2 := by
+    intro r
+    rw [fourParamCoeff_odd, fourParamCoeff_even]
+    have hpow : q ^ r * q ^ (r + 1) = q ^ (2 * r + 1) := by
+      rw [← pow_add, show r + (r + 1) = 2 * r + 1 by omega]
+    calc
+      q ^ r * (0 + 1 * qInt q (r + 1)) * (qInt q (r + 1) * (0 + 1 * q ^ (r + 1))) =
+          (q ^ r * q ^ (r + 1)) * qInt q (r + 1) ^ 2 := by ring
+      _ = q ^ (2 * r + 1) * qInt q (r + 1) ^ 2 := by rw [hpow]
+  refine ⟨qFactorialGF_eq_fourParamGF q, fun k => ?_, ?_, fun m => ?_, fun m => ?_⟩
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [qLaguerreCoeff, fourParamCoeff_odd]; ring
+    · rw [qLaguerreCoeff, fourParamCoeff_even]; ring
+    · rw [fourParamJDen]; ring
+    · simpa [fourParamJLambda] using hlam k
+  · simpa [← qFactorialGF_eq_fourParamGF, qLaguerreCoeff] using hparam.1
+  · rw [qFactorialGF_eq_fourParamGF]
+    exact ⟨(hparam.2 m).1, (hparam.2 m).2.2⟩
+  · have hH : qFactorialHankel q m = fourParamHankel q 0 1 0 m := by
+      ext i j
+      simp [qFactorialHankel, fourParamHankel, ← qFactorialGF_eq_fourParamGF, qFactorialGF]
+    rw [hH, (fourParam_hankel_det q 0 1 0 m).1]
+    simp_rw [hlam]
+    have hinner : ∀ k : ℕ,
+        (∏ r ∈ Finset.range k, (q ^ (2 * r + 1) * qInt q (r + 1) ^ 2)) =
+          q ^ (k ^ 2) * ∏ r ∈ Finset.range k, qInt q (r + 1) ^ 2 := fun k => by
+      rw [Finset.prod_mul_distrib, prod_pow_eq_pow_sum_range, sum_range_two_mul_add_one]
+    simp_rw [hinner]
+    rw [Finset.prod_mul_distrib, prod_pow_eq_pow_sum_range, sum_range_sq_eq_div_six, double_prod_eq]
+    congr 1
+    refine Finset.prod_congr rfl fun r _ => ?_
+    rw [← pow_mul]
+
+theorem fourParamTable_scale {R : Type*} [CommRing R] (q a b c s : R) (d k : ℕ) :
+    fourParamTable q (s * a) (s * b) (s * c) d k =
+      s ^ (d - k) * fourParamTable q a b c d k := by
+  induction d generalizing k with
+  | zero =>
+    cases k <;> simp [fourParamTable]
+  | succ d ih =>
+    by_cases hgt : d + 1 < k
+    · rw [fourParamTable_of_lt _ _ _ _ hgt, fourParamTable_of_lt _ _ _ _ hgt, mul_zero]
+    · replace hgt : k ≤ d + 1 := Nat.not_lt.mp hgt
+      rcases eq_or_lt_of_le hgt with rfl | hlt
+      · simp
+      · have hkd : k ≤ d := by omega
+        have hjden : fourParamJDen q (s * a) (s * b) (s * c) k = s * fourParamJDen q a b c k := by
+          unfold fourParamJDen; ring
+        have hjlam :
+            fourParamJLambda q (s * a) (s * b) (s * c) k = s ^ 2 * fourParamJLambda q a b c k := by
+          rw [fourParamJLambda_eq, fourParamJLambda_eq]; ring
+        rw [fourParamTable, fourParamTable, hjden, hjlam, ih k, ih (k + 1)]
+        have hmid :
+            s * fourParamJDen q a b c k * (s ^ (d - k) * fourParamTable q a b c d k) =
+              s ^ (d + 1 - k) * (fourParamJDen q a b c k * fourParamTable q a b c d k) := by
+          have hexp : d + 1 - k = (d - k) + 1 := by omega
+          rw [hexp, pow_succ]; ring
+        have hthird :
+            s ^ 2 * fourParamJLambda q a b c k *
+                (s ^ (d - (k + 1)) * fourParamTable q a b c d (k + 1)) =
+              s ^ (d + 1 - k) *
+                (fourParamJLambda q a b c k * fourParamTable q a b c d (k + 1)) := by
+          rcases eq_or_lt_of_le hkd with rfl | hlt'
+          · rw [fourParamTable_of_lt q a b c (Nat.lt_succ_self k)]; ring
+          · have hexp : d + 1 - k = (d - (k + 1)) + 2 := by omega
+            rw [hexp, pow_add]; ring
+        rw [hmid, hthird]
+        cases k with
+        | zero =>
+          simp only [↓reduceIte, zero_add]
+          ring
+        | succ j =>
+          simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.succ_sub_succ_eq_sub, Nat.sub_zero, ih j]
+          ring
+
+/-- Homogenized parameter-scaling bridge over any `CommRing R`:
+`[X^d] F(X; q, s*a, s*b, s*c) = s^d * [X^d] F(X; q, a, b, c)` (connecting `(q, y)`-Fubini
+under `X ↦ X / y, y → ∞` to `qFactorialGF q = fourParamGF q 0 1 0` without division). -/
+theorem coeff_fourParamGF_scale {R : Type*} [CommRing R] (q a b c s : R) (d : ℕ) :
+    PowerSeries.coeff d (fourParamGF q (s * a) (s * b) (s * c)) =
+      s ^ d * PowerSeries.coeff d (fourParamGF q a b c) := by
+  simpa [fourParamGF, coeff_fourParamColSeries_eq_table] using fourParamTable_scale q a b c s d 0
 
 end OeisA289315

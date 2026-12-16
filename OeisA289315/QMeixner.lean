@@ -15,7 +15,7 @@ limitations under the License.
 -/
 module
 
-public import OeisA289315.Hankel
+public import OeisA289315.FourParam
 import Mathlib.Tactic.Ring
 
 /-!
@@ -682,8 +682,131 @@ theorem fishburnMoment_newtonBasis {R : Type*} [CommRing R] (q : R) (k : ℕ) :
     exact (hk (Finset.mem_range.mpr (Nat.lt_succ_self k))).elim
 
 -- ============================================================================
--- Reciprocal Polynomial Duality with Even `CF1` Continuant Denominators
+-- Reciprocal Polynomial Duality for Generic & `CF1` Continuant Denominators
 -- ============================================================================
+
+/-- Generic even-contraction recurrence for subtractive S-fraction continuant denominators
+`Q_m(X) = genConv alpha 1 1 1 m` over any `CommRing R`. -/
+theorem genConv_succ_succ {R : Type*} [CommRing R] (alpha : ℕ → R) (p0 p1 : R[X]) (k m : ℕ) :
+    genConv alpha p0 p1 k (m + 2) =
+      genConv alpha p0 p1 k (m + 1) -
+        Polynomial.C (alpha (k + m)) * Polynomial.X * genConv alpha p0 p1 k m := rfl
+
+theorem genConv_even_rec {R : Type*} [CommRing R] (alpha : ℕ → R) (n : ℕ) :
+    genConv alpha 1 1 1 (2 * (n + 2)) =
+      (1 - Polynomial.C (alpha (2 * (n + 1)) + alpha (2 * (n + 1) + 1)) * Polynomial.X) *
+          genConv alpha 1 1 1 (2 * (n + 1)) -
+        Polynomial.C (alpha (2 * n + 1) * alpha (2 * (n + 1))) * Polynomial.X ^ 2 *
+          genConv alpha 1 1 1 (2 * n) := by
+  have h1 : genConv alpha 1 1 1 (2 * n + 2) =
+      genConv alpha 1 1 1 (2 * n + 1) -
+        Polynomial.C (alpha (2 * n + 1)) * Polynomial.X * genConv alpha 1 1 1 (2 * n) := by
+    simpa [Nat.add_comm 1 (2 * n)] using genConv_succ_succ alpha 1 1 1 (2 * n)
+  have h2 : genConv alpha 1 1 1 (2 * n + 3) =
+      genConv alpha 1 1 1 (2 * n + 2) -
+        Polynomial.C (alpha (2 * n + 2)) * Polynomial.X * genConv alpha 1 1 1 (2 * n + 1) := by
+    simpa [show 1 + (2 * n + 1) = 2 * n + 2 by omega] using
+      genConv_succ_succ alpha 1 1 1 (2 * n + 1)
+  have h3 : genConv alpha 1 1 1 (2 * n + 4) =
+      genConv alpha 1 1 1 (2 * n + 3) -
+        Polynomial.C (alpha (2 * n + 3)) * Polynomial.X * genConv alpha 1 1 1 (2 * n + 2) := by
+    simpa [show 1 + (2 * n + 2) = 2 * n + 3 by omega] using
+      genConv_succ_succ alpha 1 1 1 (2 * n + 2)
+  have hodd : genConv alpha 1 1 1 (2 * n + 1) =
+      genConv alpha 1 1 1 (2 * n + 2) +
+        Polynomial.C (alpha (2 * n + 1)) * Polynomial.X * genConv alpha 1 1 1 (2 * n) := by
+    rw [h1]; ring
+  rw [show 2 * (n + 2) = 2 * n + 4 by omega, show 2 * (n + 1) = 2 * n + 2 by omega,
+    h3, h2, hodd, show 2 * n + 2 + 1 = 2 * n + 3 by omega]
+  simp only [map_add, map_mul]
+  ring
+
+/-- Generic reciprocal polynomial duality `[X^j] Q_{2n}(X) = [X^(n - j)] p_n(X)` (`j ≤ n`)
+between even S-fraction continuant denominators and monic orthogonal polynomials over `R`. -/
+theorem genConv_two_mul_coeff_orthPoly {R : Type*} [CommRing R] (alpha b lam : ℕ → R)
+    (hb0 : b 0 = alpha 1)
+    (hbsucc : ∀ k, b (k + 1) = alpha (2 * (k + 1)) + alpha (2 * (k + 1) + 1))
+    (hlam : ∀ k, lam k = alpha (2 * k + 1) * alpha (2 * (k + 1)))
+    (n j : ℕ) :
+    (genConv alpha 1 1 1 (2 * n)).coeff j =
+      if j ≤ n then (orthPoly b lam n).coeff (n - j) else 0 := by
+  suffices
+      (∀ j, (genConv alpha 1 1 1 (2 * n)).coeff j =
+        if j ≤ n then (orthPoly b lam n).coeff (n - j) else 0) ∧
+      (∀ j, (genConv alpha 1 1 1 (2 * (n + 1))).coeff j =
+        if j ≤ n + 1 then (orthPoly b lam (n + 1)).coeff (n + 1 - j) else 0) from this.1 j
+  induction n with
+  | zero =>
+    refine ⟨fun j => ?_, fun j => ?_⟩
+    · cases j with
+      | zero => simp [genConv, orthPoly]
+      | succ j => simp [genConv, Polynomial.coeff_one]
+    · have h2 : genConv alpha 1 1 1 2 = 1 - Polynomial.C (b 0) * Polynomial.X := by
+        change genConv alpha 1 1 1 1 - Polynomial.C (alpha (1 + 0)) * Polynomial.X *
+            genConv alpha 1 1 1 0 = _
+        simp only [genConv, Nat.add_zero, ← hb0]
+        ring
+      rw [show 2 * (0 + 1) = 2 from rfl, h2]
+      cases j with
+      | zero =>
+        simp [orthPoly, Polynomial.coeff_X, Polynomial.coeff_C]
+      | succ j =>
+        cases j with
+        | zero =>
+          simp [orthPoly, Polynomial.coeff_one, Polynomial.coeff_X, Polynomial.coeff_C]
+        | succ j =>
+          rw [ite_eq_right (by omega), Polynomial.coeff_sub, Polynomial.coeff_one,
+            Polynomial.coeff_C_mul, Polynomial.coeff_X, ite_eq_right (by omega),
+            ite_eq_right (by omega), mul_zero, sub_zero]
+  | succ n ih =>
+    refine ⟨ih.2, fun j => ?_⟩
+    have hrec_p : orthPoly b lam (n + 2) =
+        Polynomial.X * orthPoly b lam (n + 1) -
+          Polynomial.C (b (n + 1)) * orthPoly b lam (n + 1) -
+          Polynomial.C (lam n) * orthPoly b lam n := by
+      rw [orthPoly]; ring
+    rw [genConv_even_rec, ← hbsucc n, ← hlam n]
+    have hsub_mul :
+        (1 - Polynomial.C (b (n + 1)) * Polynomial.X) * genConv alpha 1 1 1 (2 * (n + 1)) -
+            Polynomial.C (lam n) * Polynomial.X ^ 2 * genConv alpha 1 1 1 (2 * n) =
+          genConv alpha 1 1 1 (2 * (n + 1)) -
+            Polynomial.C (b (n + 1)) * (Polynomial.X * genConv alpha 1 1 1 (2 * (n + 1))) -
+            Polynomial.C (lam n) *
+              (Polynomial.X * (Polynomial.X * genConv alpha 1 1 1 (2 * n))) := by
+      ring
+    rw [hsub_mul, Polynomial.coeff_sub, Polynomial.coeff_sub,
+      Polynomial.coeff_C_mul, Polynomial.coeff_C_mul]
+    cases j with
+    | zero =>
+      simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero, Polynomial.coeff_X_mul_zero, mul_zero,
+        sub_zero, ih.2 0, orthPoly_coeff_self]
+    | succ j1 =>
+      rw [Polynomial.coeff_X_mul, Polynomial.coeff_X_mul]
+      cases j1 with
+      | zero =>
+        rw [Polynomial.coeff_X_mul_zero, mul_zero, sub_zero, ih.2 1, ih.2 0,
+          ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega),
+          show n + 2 - 1 = n + 1 by omega, show n + 1 - 1 = n by omega, Nat.sub_zero,
+          hrec_p, Polynomial.coeff_sub, Polynomial.coeff_sub, Polynomial.coeff_X_mul,
+          Polynomial.coeff_C_mul, Polynomial.coeff_C_mul,
+          orthPoly_coeff_of_gt b lam (Nat.lt_succ_self n), mul_zero, sub_zero]
+      | succ d =>
+        rw [Polynomial.coeff_X_mul, ih.2 (d + 2), ih.2 (d + 1), ih.1 d]
+        by_cases hdn : d ≤ n
+        · have hd1 : d + 1 ≤ n + 1 := by omega
+          have hd2 : d + 2 ≤ n + 2 := by omega
+          rw [ite_eq_left hd1, ite_eq_left hdn, ite_eq_left hd2,
+            show n + 1 - (d + 1) = n - d by omega, show n + 2 - (d + 2) = n - d by omega,
+            hrec_p, Polynomial.coeff_sub, Polynomial.coeff_sub,
+            Polynomial.coeff_C_mul, Polynomial.coeff_C_mul]
+          rcases eq_or_lt_of_le hdn with rfl | hlt
+          · simp [show ¬(d + 2 ≤ d + 1) by omega]
+          · obtain ⟨s, hs⟩ : ∃ s, n - d = s + 1 := ⟨n - d - 1, by omega⟩
+            rw [ite_eq_left (show d + 2 ≤ n + 1 by omega),
+              show n + 1 - (d + 2) = s by omega, hs, Polynomial.coeff_X_mul]
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right hdn,
+            ite_eq_right (by omega)]
+          ring
 
 theorem cf1ConvQ_even_rec {R : Type*} [CommRing R] (q : R) (n : ℕ) :
     cf1ConvQ q (2 * (n + 2)) =
@@ -791,5 +914,620 @@ theorem cf1ConvQ_two_mul_coeff {R : Type*} [CommRing R] (q : R) (n j : ℕ) :
         · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right hdn,
             ite_eq_right (by omega)]
           ring
+
+-- ============================================================================
+-- Four-Parameter & `(q, y)`-Fubini Orthogonal Polynomials and Newton Moments
+-- ============================================================================
+
+/-- Monic four-parameter orthogonal polynomials `p_n(X; q, a, b, c) ∈ R[X]`. -/
+noncomputable def fourParamOrthPoly {R : Type*} [CommRing R] (q a b c : R) : ℕ → R[X] :=
+  orthPoly (fourParamJDen q a b c) (fourParamJLambda q a b c)
+
+/-- Four-parameter formal moment functional `L_{q,a,b,c}(f) = momentFunc (fourParamGF q a b c) f`. -/
+noncomputable abbrev fourParamMoment {R : Type*} [CommRing R] (q a b c : R) : R[X] → R :=
+  momentFunc (fourParamGF q a b c)
+
+/-- Four-parameter rational-basis functional `L^{(B)}_r(f) = momentFunc (fourParamBasis q c r) f`. -/
+noncomputable abbrev fourParamBasisMoment {R : Type*} [CommRing R] (q c : R) (r : ℕ) : R[X] → R :=
+  momentFunc (fourParamBasis q c r)
+
+/-- Monic four-parameter Newton basis `N_k(X; q, c) = ∏_{i=0}^{k-1} (X - c * [i]_q)` in `R[X]`. -/
+noncomputable def fourParamNewtonBasis {R : Type*} [CommRing R] (q c : R) : ℕ → R[X]
+  | 0 => 1
+  | k + 1 => (Polynomial.X - Polynomial.C (c * qInt q k)) * fourParamNewtonBasis q c k
+
+theorem fourParamTable_eq_rsTable {R : Type*} [CommRing R] (q a b c : R) (d k : ℕ) :
+    fourParamTable q a b c d k =
+      rsTable (fourParamJDen q a b c) (fourParamJLambda q a b c) d k := by
+  induction d generalizing k with
+  | zero =>
+    cases k <;> rfl
+  | succ d ih =>
+    simp only [fourParamTable, rsTable, ih]
+
+theorem fourParamMoment_eq_rsColFunc_zero {R : Type*} [CommRing R] (q a b c : R) (f : R[X]) :
+    fourParamMoment q a b c f =
+      rsColFunc (fourParamJDen q a b c) (fourParamJLambda q a b c) 0 f := by
+  unfold fourParamMoment momentFunc rsColFunc
+  refine Finset.sum_congr rfl fun d _ => ?_
+  rw [fourParamGF, coeff_fourParamColSeries_eq_table, fourParamTable_eq_rsTable]
+
+theorem fourParamMoment_orthPoly {R : Type*} [CommRing R] (q a b c : R) (n : ℕ) :
+    fourParamMoment q a b c (fourParamOrthPoly q a b c n) = if n = 0 then 1 else 0 := by
+  rw [fourParamMoment_eq_rsColFunc_zero]
+  exact rsTable_orthPoly_duality (fourParamJDen q a b c) (fourParamJLambda q a b c) n 0
+
+theorem fourParamMoment_orthPoly_succ {R : Type*} [CommRing R] (q a b c : R) (n : ℕ) :
+    fourParamMoment q a b c (fourParamOrthPoly q a b c (n + 1)) = 0 := by
+  simpa using fourParamMoment_orthPoly q a b c (n + 1)
+
+/-- Full division-free four-parameter Favard orthogonality over any `CommRing R`. -/
+theorem fourParamOrthPoly_orthogonality {R : Type*} [CommRing R] (q a b c : R) (m n : ℕ) :
+    fourParamMoment q a b c (fourParamOrthPoly q a b c m * fourParamOrthPoly q a b c n) =
+        (if m = n then fourParamLamProd q a b c n else 0) ∧
+      ∀ r < n, fourParamMoment q a b c (Polynomial.X ^ r * fourParamOrthPoly q a b c n) = 0 := by
+  refine ⟨?_, fun r hr => ?_⟩
+  · simpa [fourParamOrthPoly, fourParamLamProd] using
+      orthPoly_favard_orth (fourParamJDen q a b c) (fourParamJLambda q a b c)
+        (fourParamMoment q a b c)
+        (momentFunc_add (fourParamGF q a b c)) (momentFunc_C_mul (fourParamGF q a b c))
+        (fourParamMoment_orthPoly q a b c 0) (fourParamMoment_orthPoly_succ q a b c) m n
+  · exact orthPoly_annihilate_pow_lt (fourParamJDen q a b c) (fourParamJLambda q a b c)
+      (fourParamMoment q a b c)
+      (momentFunc_add (fourParamGF q a b c)) (momentFunc_C_mul (fourParamGF q a b c))
+      (fourParamMoment_orthPoly_succ q a b c) hr
+
+/-- Reciprocal polynomial duality `[X^j] Q_{2n}(X; q,a,b,c) = [X^(n-j)] p_n(X; q,a,b,c)` (`j ≤ n`). -/
+theorem fourParamConvQ_two_mul_coeff {R : Type*} [CommRing R] (q a b c : R) (n j : ℕ) :
+    (fourParamConvQ q a b c (2 * n)).coeff j =
+      if j ≤ n then (fourParamOrthPoly q a b c n).coeff (n - j) else 0 :=
+  genConv_two_mul_coeff_orthPoly (fourParamCoeff q a b c)
+    (fourParamJDen q a b c) (fourParamJLambda q a b c)
+    (fourParamJDen_zero q a b c) (fourParamJDen_succ q a b c)
+    (fun _ => rfl) n j
+
+theorem fourParamNewtonBasis_coeff_self_and_gt {R : Type*} [CommRing R] (q c : R) (k : ℕ) :
+    (fourParamNewtonBasis q c k).coeff k = 1 ∧
+      ∀ d, k < d → (fourParamNewtonBasis q c k).coeff d = 0 := by
+  induction k with
+  | zero =>
+    refine ⟨by simp [fourParamNewtonBasis], fun d hd => ?_⟩
+    rw [fourParamNewtonBasis, Polynomial.coeff_one, ite_eq_right (by omega)]
+  | succ k ih =>
+    refine ⟨?_, fun d hd => ?_⟩
+    · rw [fourParamNewtonBasis, sub_mul, Polynomial.coeff_sub, Polynomial.coeff_X_mul,
+        Polynomial.coeff_C_mul, ih.1, ih.2 (k + 1) (by omega)]
+      ring
+    · cases d with
+      | zero => omega
+      | succ d' =>
+        rw [fourParamNewtonBasis, sub_mul, Polynomial.coeff_sub, Polynomial.coeff_X_mul,
+          Polynomial.coeff_C_mul, ih.2 d' (by omega), ih.2 (d' + 1) (by omega)]
+        ring
+
+theorem fourParamBasisMoment_shift {R : Type*} [CommRing R] (q c : R) (r : ℕ) (f : R[X]) :
+    fourParamBasisMoment q c (r + 1) ((Polynomial.X - Polynomial.C (c * qInt q (r + 1))) * f) =
+      fourParamBasisMoment q c r f := by
+  induction f using Polynomial.induction_on' with
+  | add p g hp hg =>
+    unfold fourParamBasisMoment at hp hg ⊢
+    rw [mul_add, momentFunc_add, hp, hg, momentFunc_add]
+  | monomial d a0 =>
+    have hmon : (Polynomial.monomial d a0 : R[X]) = Polynomial.C a0 * Polynomial.X ^ d := by
+      rw [Polynomial.C_mul_X_pow_eq_monomial]
+    have hmul :
+        (Polynomial.X - Polynomial.C (c * qInt q (r + 1))) * (Polynomial.C a0 * Polynomial.X ^ d) =
+          Polynomial.C a0 * Polynomial.X ^ (d + 1) -
+            Polynomial.C (a0 * (c * qInt q (r + 1))) * Polynomial.X ^ d := by
+      simp only [pow_succ, map_mul]
+      ring
+    have hcoeff :
+        PowerSeries.coeff (d + 1) (fourParamBasis q c (r + 1)) =
+          PowerSeries.coeff d (fourParamBasis q c r) +
+            (c * qInt q (r + 1)) * PowerSeries.coeff d (fourParamBasis q c (r + 1)) := by
+      conv_lhs => rw [fourParamBasis_succ_shift]
+      rw [PowerSeries.coeff_succ_X_mul, map_add, PowerSeries.coeff_C_mul]
+    rw [hmon, hmul]
+    unfold fourParamBasisMoment
+    rw [momentFunc_sub, momentFunc_C_mul, momentFunc_C_mul, momentFunc_C_mul,
+      momentFunc_X_pow, momentFunc_X_pow, momentFunc_X_pow, hcoeff]
+    ring
+
+/-- Shifted linear-factor product `∏_{i=1}^r (X - c * [i]_q)`. -/
+noncomputable def fourParamNewtonShiftProd {R : Type*} [CommRing R] (q c : R) : ℕ → R[X]
+  | 0 => 1
+  | r + 1 => (Polynomial.X - Polynomial.C (c * qInt q (r + 1))) * fourParamNewtonShiftProd q c r
+
+theorem fourParamBasisMoment_mul_shiftProd {R : Type*} [CommRing R] (q c : R) (r : ℕ) (g : R[X]) :
+    fourParamBasisMoment q c r (g * fourParamNewtonShiftProd q c r) = g.coeff 0 := by
+  induction r generalizing g with
+  | zero =>
+    have hsub : g.support ⊆ Finset.range (g.natDegree + 1) := fun d hd =>
+      Finset.mem_range.mpr (Nat.lt_succ_of_le (Polynomial.le_natDegree_of_mem_supp d hd))
+    simp only [fourParamNewtonShiftProd, mul_one, fourParamBasisMoment, fourParamBasis_zero]
+    rw [momentFunc_eq_sum_of_subset 1 g hsub, Finset.sum_eq_single 0]
+    · simp [PowerSeries.coeff_one]
+    · intro d _ hd0; simp [PowerSeries.coeff_one, hd0]
+    · simp
+  | succ r ih =>
+    have hassoc :
+        g * fourParamNewtonShiftProd q c (r + 1) =
+          (Polynomial.X - Polynomial.C (c * qInt q (r + 1))) *
+            (g * fourParamNewtonShiftProd q c r) := by
+      rw [fourParamNewtonShiftProd]; ring
+    rw [hassoc, fourParamBasisMoment_shift, ih]
+
+theorem fourParamNewtonBasis_succ_eq_X_mul_shiftProd {R : Type*} [CommRing R] (q c : R) (k : ℕ) :
+    fourParamNewtonBasis q c (k + 1) = Polynomial.X * fourParamNewtonShiftProd q c k := by
+  induction k with
+  | zero => simp [fourParamNewtonBasis, fourParamNewtonShiftProd]
+  | succ k ih =>
+    rw [fourParamNewtonBasis, ih, fourParamNewtonShiftProd]
+    ring
+
+theorem fourParamNewtonShiftProd_factor_of_le {R : Type*} [CommRing R] (q c : R) {r k : ℕ}
+    (h : r ≤ k) :
+    ∃ s : R[X], fourParamNewtonShiftProd q c k = s * fourParamNewtonShiftProd q c r := by
+  induction k with
+  | zero =>
+    obtain rfl : r = 0 := by omega
+    exact ⟨1, by simp⟩
+  | succ k ih =>
+    rcases eq_or_lt_of_le h with rfl | hlt
+    · exact ⟨1, by simp⟩
+    · obtain ⟨s, hs⟩ := ih (by omega)
+      refine ⟨(Polynomial.X - Polynomial.C (c * qInt q (k + 1))) * s, ?_⟩
+      rw [fourParamNewtonShiftProd, hs, mul_assoc]
+
+theorem fourParamBasisMoment_newtonBasis {R : Type*} [CommRing R] (q c : R) (r k : ℕ) :
+    fourParamBasisMoment q c r (fourParamNewtonBasis q c k) = if r = k then 1 else 0 := by
+  rcases lt_trichotomy r k with hlt | rfl | hgt
+  · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    obtain ⟨s, hs⟩ := fourParamNewtonShiftProd_factor_of_le q c (r := r) (k := k') (by omega)
+    rw [ite_eq_right (by omega), fourParamNewtonBasis_succ_eq_X_mul_shiftProd, hs, ← mul_assoc,
+      fourParamBasisMoment_mul_shiftProd, Polynomial.coeff_X_mul_zero]
+  · rw [ite_eq_left rfl]
+    have hsub : (fourParamNewtonBasis q c r).support ⊆ Finset.range (r + 1) := by
+      intro d hd
+      rw [Finset.mem_range, Nat.lt_succ_iff]
+      by_contra hnot
+      exact (Polynomial.mem_support_iff.mp hd)
+        ((fourParamNewtonBasis_coeff_self_and_gt q c r).2 d (by omega))
+    rw [fourParamBasisMoment, momentFunc_eq_sum_of_subset _ _ hsub, Finset.sum_range_succ,
+      Finset.sum_eq_zero]
+    · rw [(fourParamNewtonBasis_coeff_self_and_gt q c r).1, coeff_fourParamBasis_self,
+        zero_add, one_mul]
+    · intro d hd
+      rw [Finset.mem_range] at hd
+      rw [coeff_fourParamBasis_of_lt q c hd, mul_zero]
+  · rw [ite_eq_right (by omega), fourParamBasisMoment, momentFunc]
+    refine Finset.sum_eq_zero fun d hd => ?_
+    have hdk : d ≤ k := by
+      by_contra hnot
+      exact (Polynomial.mem_support_iff.mp hd)
+        ((fourParamNewtonBasis_coeff_self_and_gt q c k).2 d (by omega))
+    rw [coeff_fourParamBasis_of_lt q c (by omega), mul_zero]
+
+/-- Four-parameter Newton moment evaluation: `L_{q,a,b,c}(N_k(X; q, c)) = ∏_{i=1}^k (a + b [i]_q)`. -/
+theorem fourParamMoment_newtonBasis {R : Type*} [CommRing R] (q a b c : R) (k : ℕ) :
+    fourParamMoment q a b c (fourParamNewtonBasis q c k) = fourParamRising q a b 0 k := by
+  have hsub : (fourParamNewtonBasis q c k).support ⊆ Finset.range (k + 1) := by
+    intro d hd
+    rw [Finset.mem_range, Nat.lt_succ_iff]
+    by_contra hnot
+    exact (Polynomial.mem_support_iff.mp hd)
+      ((fourParamNewtonBasis_coeff_self_and_gt q c k).2 d (by omega))
+  rw [fourParamMoment, momentFunc_eq_sum_of_subset _ _ hsub]
+  have hexpand : ∀ d ∈ Finset.range (k + 1),
+      (fourParamNewtonBasis q c k).coeff d * PowerSeries.coeff d (fourParamGF q a b c) =
+        ∑ r ∈ Finset.range (k + 1),
+          fourParamRising q a b 0 r *
+            ((fourParamNewtonBasis q c k).coeff d * PowerSeries.coeff d (fourParamBasis q c r)) := by
+    intro d hd
+    rw [Finset.mem_range] at hd
+    rw [fourParamGF, fourParamColSeries, PowerSeries.coeff_mk]
+    have htrunc :
+        (∑ r ∈ Finset.range (d + 1),
+            fourParamWeight q a b r 0 * PowerSeries.coeff d (fourParamBasis q c r)) =
+          ∑ r ∈ Finset.range (k + 1),
+            fourParamRising q a b 0 r * PowerSeries.coeff d (fourParamBasis q c r) := by
+      simp_rw [fourParamWeight_zero_right]
+      refine Finset.sum_subset (Finset.range_mono (by omega)) fun r _ hr => ?_
+      rw [Finset.mem_range, Nat.not_lt] at hr
+      rw [coeff_fourParamBasis_of_lt q c hr, mul_zero]
+    rw [htrunc, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun _ _ => by ring
+  rw [Finset.sum_congr rfl hexpand, Finset.sum_comm]
+  have hinner : ∀ r ∈ Finset.range (k + 1),
+      (∑ d ∈ Finset.range (k + 1),
+          fourParamRising q a b 0 r *
+            ((fourParamNewtonBasis q c k).coeff d *
+              PowerSeries.coeff d (fourParamBasis q c r))) =
+        fourParamRising q a b 0 r * fourParamBasisMoment q c r (fourParamNewtonBasis q c k) := by
+    intro r _
+    rw [← Finset.mul_sum, fourParamBasisMoment, momentFunc_eq_sum_of_subset _ _ hsub]
+  rw [Finset.sum_congr rfl hinner]
+  simp_rw [fourParamBasisMoment_newtonBasis]
+  rw [Finset.sum_eq_single k]
+  · simp
+  · intro r _ hrk; simp [hrk]
+  · intro hk; exact (hk (Finset.mem_range.mpr (Nat.lt_succ_self k))).elim
+
+/-- Monic `(q, y)`-Fubini orthogonal polynomials `p_n^{Fub}(T) = fourParamOrthPoly q 0 y 1 n`. -/
+noncomputable abbrev fubiniOrthPoly {R : Type*} [CommRing R] (q y : R) : ℕ → R[X] :=
+  fourParamOrthPoly q 0 y 1
+
+/-- `(q, y)`-Fubini formal moment functional `L^{Fub}_{q,y}(f) = momentFunc (fubiniGF q y) f`. -/
+noncomputable abbrev fubiniMoment {R : Type*} [CommRing R] (q y : R) : R[X] → R :=
+  momentFunc (fubiniGF q y)
+
+/-- `(q, y)`-Fubini Newton basis `N_k^{Fub}(T) = ∏_{i=0}^{k-1} (T - [i]_q)`. -/
+noncomputable abbrev fubiniNewtonBasis {R : Type*} [CommRing R] (q : R) : ℕ → R[X] :=
+  fourParamNewtonBasis q 1
+
+/-- `(q, y)`-Fubini continuant denominators `Q_m^{Fub}(X; q, y)`. -/
+noncomputable abbrev fubiniConvQ {R : Type*} [CommRing R] (q y : R) (m : ℕ) : R[X] :=
+  fourParamConvQ q 0 y 1 m
+
+/-- `(q, y)`-Fubini partial Jacobi weight product `∏_{r < n} λ_r^{Fub}(q, y)`. -/
+def fubiniLamProd {R : Type*} [CommRing R] (q y : R) (n : ℕ) : R :=
+  fourParamLamProd q 0 y 1 n
+
+/-- Full division-free `(q, y)`-Fubini Favard orthogonality over any `CommRing R`. -/
+theorem fubiniOrthPoly_orthogonality {R : Type*} [CommRing R] (q y : R) (m n : ℕ) :
+    fubiniMoment q y (fubiniOrthPoly q y m * fubiniOrthPoly q y n) =
+        (if m = n then fubiniLamProd q y n else 0) ∧
+      ∀ r < n, fubiniMoment q y (Polynomial.X ^ r * fubiniOrthPoly q y n) = 0 := by
+  simpa [fubiniMoment, fubiniGF_eq_fourParamGF, fubiniLamProd] using
+    fourParamOrthPoly_orthogonality q 0 y 1 m n
+
+/-- Evaluation of `fubiniMoment q y` on `fubiniNewtonBasis q k`: `L^{Fub}(N_k^{Fub}) = [k]_q! y^k`. -/
+theorem fubiniMoment_newtonBasis {R : Type*} [CommRing R] (q y : R) (k : ℕ) :
+    fubiniMoment q y (fubiniNewtonBasis q k) = qFactorial q k * y ^ k := by
+  rw [fubiniMoment, fubiniGF_eq_fourParamGF, ← fourParamRising_fubini]
+  exact fourParamMoment_newtonBasis q 0 y 1 k
+
+/-- Reciprocal polynomial duality `[X^j] Q_{2n}^{Fub}(X) = [T^(n-j)] p_n^{Fub}(T)` (`j ≤ n`). -/
+theorem fubiniConvQ_two_mul_coeff {R : Type*} [CommRing R] (q y : R) (n j : ℕ) :
+    (fubiniConvQ q y (2 * n)).coeff j =
+      if j ≤ n then (fubiniOrthPoly q y n).coeff (n - j) else 0 :=
+  fourParamConvQ_two_mul_coeff q 0 y 1 n j
+
+-- ============================================================================
+-- Explicit Division-Free Newton-Basis Expansion of `fourParamOrthPoly` & `qMeixnerPoly`
+-- ============================================================================
+
+/-- Explicit division-free Newton-basis scalar coefficients for `fourParamOrthPoly`. -/
+def fourParamNewtonCoeff {R : Type*} [CommRing R] (q a b : R) (n k : ℕ) : R :=
+  if k ≤ n then
+    (-1 : R) ^ (n - k) * q ^ ((n - k) * (n - k - 1) / 2) * fourParamWeight q a b n k
+  else 0
+
+theorem fourParamNewtonCoeff_of_gt {R : Type*} [CommRing R] (q a b : R) {n k : ℕ} (h : n < k) :
+    fourParamNewtonCoeff q a b n k = 0 := by
+  simp [fourParamNewtonCoeff, Nat.not_le.mpr h]
+
+@[simp]
+theorem fourParamNewtonCoeff_self {R : Type*} [CommRing R] (q a b : R) (n : ℕ) :
+    fourParamNewtonCoeff q a b n n = 1 := by
+  simp [fourParamNewtonCoeff]
+
+theorem choose_two_succ (d : ℕ) : (d + 1) * d / 2 = d * (d - 1) / 2 + d := by
+  have h1 := sum_range_id_eq_div_two (d + 1)
+  simp only [Nat.add_sub_cancel] at h1
+  rw [← h1, ← sum_range_id_eq_div_two d, Finset.sum_range_succ]
+
+theorem fourParamWeight_succ_row {R : Type*} [CommRing R] (q a b : R) (m k : ℕ) (hkm : k ≤ m) :
+    fourParamWeight q a b (m + 1) k =
+      (if k = 0 then 0 else fourParamWeight q a b m (k - 1)) +
+        q ^ k * (a + b * qInt q (m + 1) + b * qInt q k) * fourParamWeight q a b m k := by
+  cases k with
+  | zero =>
+    rw [ite_eq_left rfl, zero_add, pow_zero, qInt_zero, mul_zero, add_zero, one_mul,
+      fourParamWeight_zero_right, fourParamWeight_zero_right, fourParamRising, Nat.zero_add]
+    ring
+  | succ j =>
+    simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+    have hj0 : j ≤ m := by omega
+    have habs0 := qBinom_qInt_absorption q m j hj0
+    set s := m - (j + 1)
+    have hs1 : m - j = s + 1 := by omega
+    have hs2 : m + 1 - (j + 1) = s + 1 := by omega
+    have hm1_eq : m + 1 = (j + 1) + (s + 1) := by omega
+    rw [hs1] at habs0
+    rw [fourParamWeight, ite_eq_left (Nat.le_succ_of_le hkm), hs2,
+      fourParamWeight, ite_eq_left hj0, hs1,
+      fourParamWeight, ite_eq_left hkm, show m - (j + 1) = s from rfl,
+      qBinom, fourParamRising, show j + 1 + s + 1 = m + 1 by omega]
+    calc
+      (q ^ (j + 1) * qBinom q m (j + 1) + qBinom q m j) *
+          (fourParamRising q a b (j + 1) s * (a + b * qInt q (m + 1))) =
+        q ^ (j + 1) * (a + b * qInt q (m + 1)) *
+            (qBinom q m (j + 1) * fourParamRising q a b (j + 1) s) +
+          qBinom q m j * (fourParamRising q a b (j + 1) s * (a + b * qInt q (m + 1))) := by
+        ring
+      _ = q ^ (j + 1) * (a + b * qInt q (m + 1)) *
+            (qBinom q m (j + 1) * fourParamRising q a b (j + 1) s) +
+          qBinom q m j * (fourParamRising q a b (j + 1) s *
+            (a + b * (qInt q (j + 1) + q ^ (j + 1) * qInt q (s + 1)))) := by
+        conv_lhs => enter [2, 2, 2, 2, 2]; rw [hm1_eq, qInt_add]
+      _ = q ^ (j + 1) * (a + b * qInt q (m + 1)) *
+            (qBinom q m (j + 1) * fourParamRising q a b (j + 1) s) +
+          qBinom q m j * ((a + b * qInt q (j + 1)) * fourParamRising q a b (j + 1) s) +
+          b * q ^ (j + 1) * (qInt q (s + 1) * qBinom q m j) *
+            fourParamRising q a b (j + 1) s := by
+        ring
+      _ = q ^ (j + 1) * (a + b * qInt q (m + 1)) *
+            (qBinom q m (j + 1) * fourParamRising q a b (j + 1) s) +
+          qBinom q m j * fourParamRising q a b j (s + 1) +
+          b * q ^ (j + 1) * (qInt q (j + 1) * qBinom q m (j + 1)) *
+            fourParamRising q a b (j + 1) s := by
+        rw [fourParamRising_succ_left, ← habs0]
+      _ = qBinom q m j * fourParamRising q a b j (s + 1) +
+          q ^ (j + 1) * (a + b * qInt q (m + 1) + b * qInt q (j + 1)) *
+            (qBinom q m (j + 1) * fourParamRising q a b (j + 1) s) := by
+        ring
+
+theorem fourParamJLambda_mul_weight {R : Type*} [CommRing R] (q a b c : R) (n k : ℕ)
+    (hkn : k ≤ n) :
+    fourParamJLambda q a b c n * fourParamWeight q a b n k =
+      q ^ n * qInt q (n + 1 - k) * (c + b * q ^ (n + 1)) * fourParamWeight q a b (n + 1) k := by
+  have habs := qBinom_qInt_row_absorption q n k (by omega)
+  have hsub : n + 1 - k = (n - k) + 1 := by omega
+  have hadd : k + (n - k) + 1 = n + 1 := by omega
+  rw [fourParamJLambda_eq, fourParamWeight, ite_eq_left hkn,
+    fourParamWeight, ite_eq_left (Nat.le_succ_of_le hkn), hsub, fourParamRising, hadd]
+  rw [hsub] at habs
+  calc
+    q ^ n * (a + b * qInt q (n + 1)) * qInt q (n + 1) * (c + b * q ^ (n + 1)) *
+        (qBinom q n k * fourParamRising q a b k (n - k)) =
+      q ^ n * (qInt q (n + 1) * qBinom q n k) * (c + b * q ^ (n + 1)) *
+        (fourParamRising q a b k (n - k) * (a + b * qInt q (n + 1))) := by ring
+    _ = q ^ n * (qInt q (n - k + 1) * qBinom q (n + 1) k) * (c + b * q ^ (n + 1)) *
+          (fourParamRising q a b k (n - k) * (a + b * qInt q (n + 1))) := by rw [← habs]
+    _ = q ^ n * qInt q (n - k + 1) * (c + b * q ^ (n + 1)) *
+          (qBinom q (n + 1) k * (fourParamRising q a b k (n - k) *
+            (a + b * qInt q (n + 1)))) := by ring
+
+/-- Scalar 3-term recurrence satisfied by `fourParamNewtonCoeff` over any `CommRing R`. -/
+theorem fourParamNewtonCoeff_step {R : Type*} [CommRing R] (q a b c : R) (n k : ℕ) :
+    fourParamNewtonCoeff q a b (n + 2) k =
+      (if k = 0 then 0 else fourParamNewtonCoeff q a b (n + 1) (k - 1)) +
+        (c * qInt q k - fourParamJDen q a b c (n + 1)) * fourParamNewtonCoeff q a b (n + 1) k -
+        fourParamJLambda q a b c n * fourParamNewtonCoeff q a b n k := by
+  by_cases hgt : n + 2 < k
+  · have hk0 : k ≠ 0 := by omega
+    rw [ite_eq_right hk0, fourParamNewtonCoeff_of_gt q a b hgt,
+      fourParamNewtonCoeff_of_gt q a b (by omega),
+      fourParamNewtonCoeff_of_gt q a b (by omega),
+      fourParamNewtonCoeff_of_gt q a b (by omega)]
+    ring
+  · replace hgt : k ≤ n + 2 := Nat.not_lt.mp hgt
+    rcases eq_or_lt_of_le hgt with rfl | hlt
+    · simp [fourParamNewtonCoeff_of_gt q a b (Nat.lt_succ_self (n + 1)),
+        fourParamNewtonCoeff_of_gt q a b (show n < n + 2 by omega)]
+    · have hk1 : k ≤ n + 1 := by omega
+      rcases eq_or_lt_of_le hk1 with rfl | hlt'
+      · have hw := fourParamWeight_succ_row q a b (n + 1) (n + 1) le_rfl
+        simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel, fourParamWeight_self,
+          mul_one] at hw ⊢
+        have hu2 : fourParamNewtonCoeff q a b (n + 2) (n + 1) =
+            -fourParamWeight q a b (n + 2) (n + 1) := by
+          rw [fourParamNewtonCoeff, ite_eq_left (by omega), show n + 2 - (n + 1) = 1 by omega]
+          change (-1 : R) ^ 1 * q ^ 0 * fourParamWeight q a b (n + 2) (n + 1) = _
+          ring
+        have hu1 : fourParamNewtonCoeff q a b (n + 1) n = -fourParamWeight q a b (n + 1) n := by
+          rw [fourParamNewtonCoeff, ite_eq_left (by omega), show n + 1 - n = 1 by omega]
+          change (-1 : R) ^ 1 * q ^ 0 * fourParamWeight q a b (n + 1) n = _
+          ring
+        rw [hu2, hu1, fourParamNewtonCoeff_self,
+          fourParamNewtonCoeff_of_gt q a b (Nat.lt_succ_self n), hw, fourParamJDen]
+        ring
+      · have hkn : k ≤ n := by omega
+        set d := n - k
+        set S : R := (-1 : R) ^ d * q ^ (d * (d - 1) / 2)
+        have hd2_tri : (d + 2) * (d + 2 - 1) / 2 = d * (d - 1) / 2 + (2 * d + 1) := by
+          rw [show d + 2 - 1 = d + 1 by omega, choose_two_succ (d + 1),
+            show d + 1 - 1 = d by omega, choose_two_succ d]
+          omega
+        have hu0 : fourParamNewtonCoeff q a b n k = S * fourParamWeight q a b n k := by
+          simp [fourParamNewtonCoeff, hkn, d, S]
+        have hu1 : fourParamNewtonCoeff q a b (n + 1) k =
+            -S * q ^ d * fourParamWeight q a b (n + 1) k := by
+          rw [fourParamNewtonCoeff, ite_eq_left hk1, show n + 1 - k = d + 1 by omega,
+            show d + 1 - 1 = d by omega, choose_two_succ d, pow_succ (-1 : R) d, pow_add]
+          dsimp [S]; ring
+        have hu2 : fourParamNewtonCoeff q a b (n + 2) k =
+            S * q ^ (2 * d + 1) * fourParamWeight q a b (n + 2) k := by
+          rw [fourParamNewtonCoeff, ite_eq_left (by omega), show n + 2 - k = d + 2 by omega,
+            hd2_tri, pow_add (-1 : R) d 2, pow_add]
+          dsimp [S]; ring
+        have huprev :
+            (if k = 0 then 0 else fourParamNewtonCoeff q a b (n + 1) (k - 1)) =
+              S * q ^ (2 * d + 1) *
+                (if k = 0 then 0 else fourParamWeight q a b (n + 1) (k - 1)) := by
+          cases k with
+          | zero => simp
+          | succ j =>
+            simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+            rw [fourParamNewtonCoeff, ite_eq_left (by omega),
+              show n + 1 - j = d + 2 by omega, hd2_tri, pow_add (-1 : R) d 2, pow_add]
+            dsimp [S]; ring
+        have hlam := fourParamJLambda_mul_weight q a b c n k hkn
+        have hw := fourParamWeight_succ_row q a b (n + 1) k hk1
+        have hn1_eq : n + 1 = k + (d + 1) := by omega
+        have hqn1 : qInt q (n + 1) = qInt q k + q ^ k * qInt q (d + 1) := by
+          conv_lhs => rw [hn1_eq]
+          exact qInt_add q k (d + 1)
+        have hpn : q ^ n = q ^ k * q ^ d := by
+          rw [← pow_add, show k + d = n by omega]
+        have hpn1 : q ^ (n + 1) = q ^ k * q ^ d * q := by
+          rw [pow_succ, hpn, mul_assoc]
+        have hp2d1 : q ^ (2 * d + 1) = q ^ d * q ^ d * q := by
+          rw [show 2 * d + 1 = d + d + 1 by omega, pow_succ, pow_add]
+        have hthird : fourParamJLambda q a b c n * (S * fourParamWeight q a b n k) =
+            S * (q ^ n * qInt q (d + 1) * (c + b * q ^ (n + 1)) *
+              fourParamWeight q a b (n + 1) k) := by
+          calc
+            fourParamJLambda q a b c n * (S * fourParamWeight q a b n k) =
+                S * (fourParamJLambda q a b c n * fourParamWeight q a b n k) := by ring
+            _ = _ := by rw [hlam, show n + 1 - k = d + 1 by omega]
+        rw [hu2, huprev, hu1, hu0, hthird, hw, fourParamJDen, hqn1, hpn, hpn1, hp2d1]
+        ring
+
+theorem X_mul_fourParamNewtonBasis {R : Type*} [CommRing R] (q c : R) (k : ℕ) :
+    Polynomial.X * fourParamNewtonBasis q c k =
+      fourParamNewtonBasis q c (k + 1) +
+        Polynomial.C (c * qInt q k) * fourParamNewtonBasis q c k := by
+  rw [fourParamNewtonBasis]; ring
+
+/-- Explicit division-free Newton-basis expansion of `fourParamOrthPoly` over any `CommRing R`. -/
+theorem fourParamOrthPoly_eq_newton_sum {R : Type*} [CommRing R] (q a b c : R) (n : ℕ) :
+    fourParamOrthPoly q a b c n =
+      ∑ k ∈ Finset.range (n + 1),
+        Polynomial.C (fourParamNewtonCoeff q a b n k) * fourParamNewtonBasis q c k := by
+  suffices
+      (fourParamOrthPoly q a b c n =
+        ∑ k ∈ Finset.range (n + 1),
+          Polynomial.C (fourParamNewtonCoeff q a b n k) * fourParamNewtonBasis q c k) ∧
+      (fourParamOrthPoly q a b c (n + 1) =
+        ∑ k ∈ Finset.range (n + 2),
+          Polynomial.C (fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c k) from
+    this.1
+  induction n with
+  | zero =>
+    refine ⟨?_, ?_⟩
+    · simp [fourParamOrthPoly, orthPoly, fourParamNewtonBasis]
+    · rw [Finset.sum_range_succ, Finset.sum_range_one]
+      have hc0 : fourParamNewtonCoeff q a b 1 0 = -(a + b) := by
+        rw [fourParamNewtonCoeff, ite_eq_left (Nat.zero_le 1), fourParamWeight_zero_right]
+        change (-1 : R) ^ 1 * q ^ 0 * (1 * (a + b * qInt q 1)) = -(a + b)
+        rw [qInt_one]
+        ring
+      have hc1 : fourParamNewtonCoeff q a b 1 1 = 1 := fourParamNewtonCoeff_self q a b 1
+      have hn0 : fourParamNewtonBasis q c 0 = 1 := rfl
+      have hn1 : fourParamNewtonBasis q c 1 = Polynomial.X := by
+        rw [fourParamNewtonBasis, qInt_zero, mul_zero, map_zero, sub_zero]
+        exact mul_one _
+      have hb0 : fourParamJDen q a b c 0 = a + b := by
+        rw [fourParamJDen, qInt_zero, qInt_one, pow_zero]
+        ring
+      rw [fourParamOrthPoly, orthPoly, hb0, hc0, hc1, hn0, hn1, map_neg, map_one]
+      ring
+  | succ n ih =>
+    refine ⟨ih.2, ?_⟩
+    have hrec : fourParamOrthPoly q a b c (n + 2) =
+        (Polynomial.X - Polynomial.C (fourParamJDen q a b c (n + 1))) *
+            fourParamOrthPoly q a b c (n + 1) -
+          Polynomial.C (fourParamJLambda q a b c n) * fourParamOrthPoly q a b c n := rfl
+    rw [hrec, ih.2, ih.1, Finset.mul_sum, Finset.mul_sum]
+    have hterm : ∀ k : ℕ,
+        (Polynomial.X - Polynomial.C (fourParamJDen q a b c (n + 1))) *
+            (Polynomial.C (fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c k) =
+          Polynomial.C (fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c (k + 1) +
+            Polynomial.C ((c * qInt q k - fourParamJDen q a b c (n + 1)) *
+              fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c k := fun k => by
+      calc
+        (Polynomial.X - Polynomial.C (fourParamJDen q a b c (n + 1))) *
+            (Polynomial.C (fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c k) =
+          Polynomial.C (fourParamNewtonCoeff q a b (n + 1) k) *
+              (Polynomial.X * fourParamNewtonBasis q c k) -
+            Polynomial.C (fourParamJDen q a b c (n + 1) *
+              fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c k := by
+          simp only [map_mul]; ring
+        _ = _ := by
+          rw [X_mul_fourParamNewtonBasis]
+          simp only [map_sub, map_mul]; ring
+    simp_rw [hterm, Finset.sum_add_distrib]
+    have hshift :
+        (∑ k ∈ Finset.range (n + 2),
+            Polynomial.C (fourParamNewtonCoeff q a b (n + 1) k) *
+              fourParamNewtonBasis q c (k + 1)) =
+          ∑ k ∈ Finset.range (n + 3),
+            Polynomial.C (if k = 0 then 0 else fourParamNewtonCoeff q a b (n + 1) (k - 1)) *
+              fourParamNewtonBasis q c k := by
+      rw [Finset.sum_range_succ'
+        (fun k => Polynomial.C (if k = 0 then 0 else fourParamNewtonCoeff q a b (n + 1) (k - 1)) *
+          fourParamNewtonBasis q c k) (n + 2)]
+      simp
+    have hext1 :
+        (∑ k ∈ Finset.range (n + 2),
+            Polynomial.C ((c * qInt q k - fourParamJDen q a b c (n + 1)) *
+              fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c k) =
+          ∑ k ∈ Finset.range (n + 3),
+            Polynomial.C ((c * qInt q k - fourParamJDen q a b c (n + 1)) *
+              fourParamNewtonCoeff q a b (n + 1) k) * fourParamNewtonBasis q c k := by
+      symm
+      rw [Finset.sum_range_succ, fourParamNewtonCoeff_of_gt q a b (Nat.lt_succ_self (n + 1)),
+        mul_zero, map_zero, zero_mul, add_zero]
+    have hext0 :
+        (∑ k ∈ Finset.range (n + 1),
+            Polynomial.C (fourParamJLambda q a b c n) *
+              (Polynomial.C (fourParamNewtonCoeff q a b n k) * fourParamNewtonBasis q c k)) =
+          ∑ k ∈ Finset.range (n + 3),
+            Polynomial.C (fourParamJLambda q a b c n * fourParamNewtonCoeff q a b n k) *
+              fourParamNewtonBasis q c k := by
+      symm
+      rw [Finset.sum_range_succ,
+        fourParamNewtonCoeff_of_gt q a b (show n < n + 2 by omega),
+        mul_zero, map_zero, zero_mul, add_zero,
+        Finset.sum_range_succ,
+        fourParamNewtonCoeff_of_gt q a b (Nat.lt_succ_self n),
+        mul_zero, map_zero, zero_mul, add_zero]
+      refine Finset.sum_congr rfl fun k _ => by simp only [map_mul]; ring
+    rw [hshift, hext1, hext0, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [fourParamNewtonCoeff_step q a b c n k]
+    simp only [map_sub, map_add]
+    ring
+
+theorem fourParamNewtonBasis_neg_q_sub_one {R : Type*} [CommRing R] (q : R) (k : ℕ) :
+    fourParamNewtonBasis q (-(q - 1)) k = newtonBasis q k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have hq : -(q - 1) * qInt q k = -(q ^ k - 1) := by
+      rw [neg_mul, q_sub_one_mul_qInt]
+    rw [fourParamNewtonBasis, ih, hq, map_neg, sub_neg_eq_add, newtonBasis]
+
+theorem fourParamOrthPoly_fishburn_eq_qMeixnerPoly {R : Type*} [CommRing R] (q : R) :
+    fourParamOrthPoly q 0 (q - 1) (-(q - 1)) = qMeixnerPoly q := by
+  have hb : fourParamJDen q 0 (q - 1) (-(q - 1)) = jDen q := by
+    funext k
+    unfold fourParamJDen jDen
+    have h1 : qInt q k * (-(q - 1) + (q - 1) * q ^ k) = (q ^ k - 1) ^ 2 := by
+      calc
+        qInt q k * (-(q - 1) + (q - 1) * q ^ k) =
+            ((q - 1) * qInt q k) * (q ^ k - 1) := by ring
+        _ = (q ^ k - 1) ^ 2 := by rw [q_sub_one_mul_qInt]; ring
+    have h2 : q ^ k * (0 + (q - 1) * qInt q (k + 1)) = q ^ k * (q ^ (k + 1) - 1) := by
+      rw [zero_add, q_sub_one_mul_qInt]
+    rw [h1, h2]
+  have hlam : fourParamJLambda q 0 (q - 1) (-(q - 1)) = jLambda q := by
+    funext k
+    rw [fourParamJLambda_eq, jLambda_eq]
+    calc
+      q ^ k * (0 + (q - 1) * qInt q (k + 1)) * qInt q (k + 1) *
+          (-(q - 1) + (q - 1) * q ^ (k + 1)) =
+        q ^ k * ((q - 1) * qInt q (k + 1)) ^ 2 * (q ^ (k + 1) - 1) := by ring
+      _ = q ^ k * (q ^ (k + 1) - 1) ^ 3 := by rw [q_sub_one_mul_qInt]; ring
+  unfold fourParamOrthPoly qMeixnerPoly
+  rw [hb, hlam]
+
+/-- Explicit division-free Newton-basis expansion of `qMeixnerPoly` over any `CommRing R`:
+`p_n(X) = ∑_{k=0}^n (-1)^(n-k) q^C(n-k, 2) [n choose k]_q^2 φ_{n-k}(q) N_k(X)`. -/
+theorem qMeixnerPoly_eq_newton_sum {R : Type*} [CommRing R] (q : R) (n : ℕ) :
+    qMeixnerPoly q n =
+      ∑ k ∈ Finset.range (n + 1),
+        Polynomial.C ((-1 : R) ^ (n - k) * q ^ ((n - k) * (n - k - 1) / 2) *
+          qBinom q n k ^ 2 * qFalling q (n - k)) * newtonBasis q k := by
+  rw [← fourParamOrthPoly_fishburn_eq_qMeixnerPoly, fourParamOrthPoly_eq_newton_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [Finset.mem_range, Nat.lt_succ_iff] at hk
+  rw [fourParamNewtonBasis_neg_q_sub_one, fourParamNewtonCoeff, ite_eq_left hk,
+    ← catWeight_eq_fourParamWeight, catWeight, ite_eq_left hk]
+  congr 1
+  congr 1
+  ring
 
 end OeisA289315
