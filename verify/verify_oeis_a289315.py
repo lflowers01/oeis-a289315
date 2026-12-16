@@ -24,12 +24,12 @@ checks that cannot be stripped by `python -O`, requiring `--deg >= 15`; default
   2. Exact OEIS prefixes for A005321 (q=2, n=0..15), A289314 (q=3, n=0..13), and
      A289315 (q=4, n=0..12), rational boundary forms at q in {1, 0, -1} through
      degree N, and comparison of computed values against hard-coded fixtures for
-     Tables 1 and 2 (does not parse rendered PDF/TeX/Markdown tables).
+     Tables 2 and 4 (does not parse rendered PDF/TeX/Markdown tables).
   3. Exact polynomial comparisons in Z[q] and Z[q][x] at bounded indices:
      contraction identities (1 <= k <= N), q-binomial absorption (0 <= k < m <=
      N + 1), 3-term catalytic weight step (0 <= m, k <= N), even J-continuants
      (0 <= k <= N // 2), odd CF1 == CF2 continuants (0 <= k < (N + 1) // 2),
-     and the degree-3 Remark 5.3(b) polynomial determinant h_1 h_3 - h_2^2 =
+     and the degree-3 Remark 3.3 polynomial determinant h_1 h_3 - h_2^2 =
      q(q - 1)^5(q + 1).
   4. Formal power-series checks for q in {-2, -1, 0, 1, 2, 3, 4, 5, 6} through
      degree N: basis shift (0 <= n < N), catalytic column/unit series, unit tails
@@ -441,7 +441,7 @@ def verify_symbolic_zq(max_m: int) -> dict:
     for k in range((max_m + 1) // 2):
         require(P1[2 * k + 1] == P2[2 * k + 1] and Q1[2 * k + 1] == Q2[2 * k + 1], f"odd CF1/CF2 match at k={k}")
 
-    # Bounded degree-3 symbolic Z[q] check for Remark 5.3(b): H_q(w) = G_q(-w)
+    # Bounded degree-3 symbolic Z[q] check for Remark 3.3: R_q(w) = F_tilde_q(-w)
     one_minus_q = zp_sub([1], zp_qpow(1))
     one_minus_q2 = zp_sub([1], zp_qpow(2))
     one_minus_q3 = zp_sub([1], zp_qpow(3))
@@ -1873,7 +1873,7 @@ def main() -> None:
         print(json.dumps(report, indent=2))
     else:
         print(
-            f"PASS ({report['mode']}): verified bounded Z[q] identities, Table 1-2 fixtures, small matrix counts, "
+            f"PASS ({report['mode']}): verified bounded Z[q] identities, Tables 2 and 4 fixtures, small matrix counts, "
             f"and q in {list(Q_TEST_VALUES)} through degree N={args.deg} in {report['elapsed_seconds']}s."
         )
 

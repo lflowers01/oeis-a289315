@@ -51,11 +51,7 @@ Throughout, let R be a commutative ring with 1. For q ∈ R and n ∈ ℕ, defin
 
 > [n]_q := ∑_{j=0}^{n−1} q^j,    [n]_q! := ∏_{i=1}^n [i]_q,    φ_n(q) := ∏_{i=1}^n (q^i − 1),
 
-and [n choose 0]_q = 1, [0 choose k + 1]_q = 0, [n + 1 choose k + 1]_q = q^(k+1)[n choose k + 1]_q + [n choose k]_q. Over any commutative ring S, write the Q-shifted factorial and basic hypergeometric series as
-
-> (u; Q)_k := ∏_{j=0}^{k−1} (1 − u Q^j),    ₂φ₁(α_1, α_2; β_1; Q, z) := ∑_{k ≥ 0} ((α_1; Q)_k (α_2; Q)_k / ((β_1; Q)_k (Q; Q)_k)) z^k,    (1.6)
-
-following the normalization of Gasper and Rahman [GR04, (1.2.22)] and Koekoek and Swarttouw [KS98, (0.4.2)] (with 1 + s − r = 0, so no quadratic Q^(C(k, 2)) weight appears), which terminates at k = n when α_1 = Q^(−n) and (β_1; Q)_k, (Q; Q)_k are invertible. Passing to the reciprocal base Q = q⁻¹ maps combinatorial integers q ≥ 2 into the standard analytic regime 0 < Q < 1.
+and [n choose 0]_q = 1, [0 choose k + 1]_q = 0, [n + 1 choose k + 1]_q = q^(k+1)[n choose k + 1]_q + [n choose k]_q.
 
 Every formal series u(t) ∈ R⟦t⟧ with u(0) = 1 is invertible in R⟦t⟧. For a sequence γ = (γ_1, γ_2, …) in R, define the polynomial continuants (P_m(γ; t), Q_m(γ; t)) ∈ R[t]² by (P_0, Q_0) = (0, 1), (P_1, Q_1) = (1, 1), and
 
@@ -69,23 +65,23 @@ matching the index convention S_n(γ; 1, t) = P_{n+1}(γ; t) Q_{n+1}(γ; t)⁻¹
 
 **Theorem 1.1** (*Four-parameter Stieltjes continued fraction and Jelínek shift*). Let R be a commutative ring and q, a, b, c ∈ R. Define the rational-basis series
 
-> F(t; q, a, b, c) := ∑_{n ≥ 0} (∏_{i=1}^n (a + b[i]_q)) t^n ∏_{i=1}^n (1 − c[i]_q t)⁻¹ ∈ R⟦t⟧,    (1.7)
+> F(t; q, a, b, c) := ∑_{n ≥ 0} (∏_{i=1}^n (a + b[i]_q)) t^n ∏_{i=1}^n (1 − c[i]_q t)⁻¹ ∈ R⟦t⟧,    (1.6)
 
 and define α = (α_m)_{m ≥ 1} and λ_k(q, a, b, c) := α_{2k−1} α_{2k} in R for k ≥ 1 by
 
-> α_{2k−1}(q, a, b, c) = q^(k−1)(a + b[k]_q),    α_{2k}(q, a, b, c) = [k]_q(c + b q^k),    λ_k(q, a, b, c) = q^(k−1)[k]_q(a + b[k]_q)(c + b q^k).    (1.8)
+> α_{2k−1}(q, a, b, c) = q^(k−1)(a + b[k]_q),    α_{2k}(q, a, b, c) = [k]_q(c + b q^k),    λ_k(q, a, b, c) = q^(k−1)[k]_q(a + b[k]_q)(c + b q^k).    (1.7)
 
 1. *Unit-tail unfolding and convergent remainders:* There exist unit power series G_m(t) ∈ R⟦t⟧ (m ≥ 1) with G_1(t) = F(t; q, a, b, c), G_m(0) = 1, and G_m(t) = (1 − α_m t G_{m+1}(t))⁻¹. For every m ≥ 0, F(t; q, a, b, c) Q_m(α; t) − P_m(α; t) = (∏_{j=1}^m α_j) t^m + O(t^(m+1)), and for all 0 ≤ d ≤ n, [t^d]S_n(α; 1, t) = [t^d]F(t; q, a, b, c).
 2. *Closed Hankel determinants:* For every m ≥ 0, the m × m Hankel matrix H_m(q, a, b, c) = ([t^(i+j)]F(t; q, a, b, c))_{0 ≤ i, j < m} satisfies
-   > det H_m(q, a, b, c) = ∏_{k=0}^{m−1} ∏_{r=1}^k λ_r(q, a, b, c) = q^(C(m, 3)) ∏_{r=1}^{m−1} ([r]_q(a + b[r]_q)(c + b q^r))^(m−r).    (1.9)
+   > det H_m(q, a, b, c) = ∏_{k=0}^{m−1} ∏_{r=1}^k λ_r(q, a, b, c) = q^(C(m, 3)) ∏_{r=1}^{m−1} ([r]_q(a + b[r]_q)(c + b q^r))^(m−r).    (1.8)
 3. *Jelínek Lemma 2.8 functional equation:* For any v, w ∈ R, the diagonal interval-order specialization H(t; v, w) := F(t; 1 + w, 0, w(1 + v), −w) satisfies
-   > (1 + v t)H(t; v, w) = 1 + (v + w + v w)t H(t; v + w + v w, w).    (1.10)
+   > (1 + v t)H(t; v, w) = 1 + (v + w + v w)t H(t; v + w + v w, w).    (1.9)
 
 Define the unweighted q-Stirling numbers of the second kind S_q(n, k) ∈ R by S_q(0, 0) = 1, S_q(n, 0) = S_q(0, k) = 0 for n, k ≥ 1, and S_q(n, k) = [k]_q S_q(n − 1, k) + S_q(n − 1, k − 1) for 1 ≤ k ≤ n. Specializing Theorem 1.1 at (a, b, c) = (0, y, 1) resolves the two-parameter (q, y)-Fubini Stieltjes continued fraction across all degrees.
 
 **Corollary 1.2** (*The (q, y)-Fubini Stieltjes continued fraction*). Over any commutative ring R and any q, y ∈ R, the (q, y)-Fubini ordinary generating series
 
-> Φ_{q,y}(t) := ∑_{n ≥ 0} (∑_{k=0}^n S_q(n, k)[k]_q! y^k) t^n ∈ R⟦t⟧    (1.11)
+> Φ_{q,y}(t) := ∑_{n ≥ 0} (∑_{k=0}^n S_q(n, k)[k]_q! y^k) t^n ∈ R⟦t⟧    (1.10)
 
 equals F(t; q, 0, y, 1) and admits the Stieltjes continued fraction with partial numerators α_{2k−1}(q, y) = y q^(k−1)[k]_q and α_{2k}(q, y) = [k]_q(1 + y q^k) (k ≥ 1), coefficient stabilization [t^d]S_n(α(q, y); 1, t) = [t^d]Φ_{q,y}(t) for 0 ≤ d ≤ n, and Hankel determinants
 
@@ -104,9 +100,15 @@ For Bala's headed expansion CF2, define the polynomial continuants (P_m^(2)(X), 
 
 To state the orthogonal-polynomial and Hankel results, define the contracted Jacobi parameters
 
-> b_0(q) = q − 1,    b_k(q) = (q^k − 1)² + q^k(q^(k+1) − 1)  (k ≥ 1),    λ_k(q) = c_{2k−1}(q)c_{2k}(q) = q^(k−1)(q^k − 1)³  (k ≥ 1),    (1.12)
+> b_0(q) = q − 1,    b_k(q) = (q^k − 1)² + q^k(q^(k+1) − 1)  (k ≥ 1),    λ_k(q) = c_{2k−1}(q)c_{2k}(q) = q^(k−1)(q^k − 1)³  (k ≥ 1),    (1.11)
 
 the monic polynomials p_n(Y) ∈ R[Y] by p_0(Y) = 1, p_1(Y) = Y − b_0(q), and p_{n+1}(Y) = (Y − b_n(q))p_n(Y) − λ_n(q)p_{n−1}(Y) (n ≥ 1), the monic Newton basis N_k(Y) = ∏_{i=0}^{k−1} (Y + q^i − 1) ∈ R[Y], and the R-linear moment functional L : R[Y] → R determined by L(Y^m) = [X^m]F_q(X).
+
+For the basic hypergeometric comparison, pass to the reciprocal base Q = q⁻¹ (which maps integers q ≥ 2 into the convergent regime 0 < Q < 1 of Gasper and Rahman [GR04, (1.2.22)] and Koekoek and Swarttouw [KS98, (0.4.2)]), and define the Q-shifted factorial and ₂φ₁ series by
+
+> (a; Q)_k := ∏_{j=0}^{k−1} (1 − a Q^j)  (k ≥ 0),    ₂φ₁(α_1, α_2; β_1; Q, z) := ∑_{k ≥ 0} ((α_1; Q)_k (α_2; Q)_k / ((β_1; Q)_k (Q; Q)_k)) z^k,    (1.12)
+
+where 1 + s − r = 0 carries no quadratic Q^(C(k, 2)) weight and the sum terminates at k = n when α_1 = Q^(−n). Thus the q-Meixner polynomial of [KS98, Sec. 3.13] is M_n(ξ; b_0, c_0; Q) := ₂φ₁(Q^(−n), ξ; b_0 Q; Q, −Q^(n+1)/c_0).
 
 **Theorem 1.5** (*q-Meixner orthogonality, explicit Newton expansion, and Hankel determinants*). Let R be any commutative ring and q ∈ R.
 1. *Newton moments, explicit Newton expansion, Favard orthogonality, and reciprocal continuants:* For all k, m, n ∈ ℕ and 0 ≤ j ≤ n,
@@ -171,7 +173,7 @@ giving ([X²]F_q, [X³]F_q) = (2, 10) at q = 2, (12, 264) at q = 3, and (36, 205
 
 At q = 2, where a_2(0..4) = (1, 1, 2, 10, 122), (b_0, b_1, b_2) = (1, 7, 37), and (λ_1, λ_2) = (1, 54), these specialize to p_0 = 1, p_1 = Y − 1, p_2 = Y² − 8Y + 6, and p_3 = N_3(Y) − 49N_2(Y) + 294N_1(Y) − 168N_0(Y) = Y³ − 45Y² + 248Y − 168, with Q_6^(1)(X) = 1 − 45X + 248X² − 168X³. Directly on a_2, L(p_2) = 2 − 8(1) + 6(1) = 0, L(Y p_2) = 10 − 8(2) + 6(1) = 0, L(p_2²) = L(Y² p_2) = 122 − 8(10) + 6(2) = 54 = λ_1(2)λ_2(2), and L(p_3) = 10 − 45(2) + 248(1) − 168(1) = 0.
 
-(c) *q-Meixner scaling at n = 1:* With Q = q⁻¹, expanding (1.6) for M_1(1 − Y; 1, −1; Q) gives
+(c) *q-Meixner scaling at n = 1:* With Q = q⁻¹, expanding (1.12) at n = 1 gives M_1(1 + (q − 1)T; 1, y; Q) = 1 − T/y = (Q(1 − q)/(y(1 − Q)))(T − y), and at y = −1, Y = −(q − 1)T,
 
 > M_1(1 − Y; 1, −1; Q) = 1 + ((1 − Q⁻¹)Y / (1 − Q)²) Q² = 1 − (Q / (1 − Q))Y = −(Q / (1 − Q))(Y − (q − 1)) = κ_1 p_1(Y),
 
@@ -189,9 +191,9 @@ Greenough [Gre76], Jovović [Slo17], and Jelínek [Jel12] built the generating-f
 
 On the continued-fraction and orthogonal-polynomial side, Simion and Stanton [SS94, SS96] introduced the octabasic Laguerre polynomials for eight-statistic permutation enumeration. Zeng [Zen95] proved Stieltjes continued fractions for the q-Bell polynomials ∑_{k=0}^n S_q(n, k)y^k via q-Charlier polynomials, while Kim and Zeng [KZ00], Kasraoui, Stanton, and Zeng [KSZ11], and Sokal and Zeng [SZ22] developed Wall, Al-Salam-Chihara q-Laguerre, and multivariate master continued fractions for permutations, set partitions, and matchings. Multiplying S_q(n, k) by [k]_q! y^k lifts Zeng's q-Bell moments from q-Charlier to q-Meixner [KS98, AND15], and Theorem 1.1 captures all four families inside a single division-free framework over R (Table 3).
 
-Section 2 develops the rational Newton basis, motivates C_k(t) via Flajolet-Viennot weighted Motzkin paths, and proves Theorem 1.1(i),(iii) and Corollary 1.2. Section 3 specializes to F_q(X), proves odd contraction and Theorem 1.3 for Bala's CF1 and CF2, and records boundary evaluations and Möbius obstructions. Section 4 proves Theorem 1.5, Theorem 1.1(ii), and Corollary 1.6 and compares the four specializations of Theorem 1.1 across the q-Askey scheme; Section 5 states three open problems, and Appendix A documents the Lean 4 formalization.
+Section 2 develops the rational Newton basis, motivates C_k(t) via Flajolet-Viennot weighted Motzkin paths, and proves Theorem 1.1(1),(3) and Corollary 1.2. Section 3 specializes to F_q(X), proves odd contraction and Theorem 1.3 for Bala's CF1 and CF2, and records boundary evaluations and Möbius obstructions. Section 4 proves Theorem 1.5, Theorem 1.1(2), and Corollary 1.6 and compares the four specializations of Theorem 1.1 across the q-Askey scheme; Section 5 states three open problems, and Appendix A documents the Lean 4 formalization.
 
-**Figure 1** (*Causal dependency graph of the proofs*). Starting from the top-left rational Newton basis B_n(t; q, c) and q-binomial absorption (Lemma 2.1), vertical arrows track duality and specialization down each column (Newton duality L(N_k) = φ_k(q) and the explicit p_n(Y) sum in Proposition 4.1 and Theorem 1.5(i), down to reciprocal continuants (P_m^(1), Q_m^(1)) and (P_m^(2), Q_m^(2)) in Section 3), while horizontal arrows propagate the Motzkin catalytic recurrences C_k(t) and Jelínek shift (Lemma 2.2 and Theorem 1.1) to the (q, y)-Fubini and Askey slices (Corollary 1.2 and Section 4.2), the Rogers-Stieltjes factorization H_m = L_m Δ_m L_mᵀ and q-Meixner / Hankel determinants (Theorem 1.5 and Corollary 1.6), and odd contraction for Bala's CF1, CF2, and OEIS A005321, A289314, A289315 (Proposition 3.1, Theorem 1.3, and Corollary 1.4).
+**Figure 1** (*Causal dependency graph of the proofs*). Starting from the top-left rational Newton basis B_n(t; q, c) and q-binomial absorption (Lemma 2.1), vertical arrows track duality and specialization down each column (Newton duality L(N_k) = φ_k(q) and the explicit p_n(Y) sum in Proposition 4.1 and Theorem 1.5(1), down to reciprocal continuants (P_m^(1), Q_m^(1)) and (P_m^(2), Q_m^(2)) in Section 3), while horizontal arrows propagate the Motzkin catalytic recurrences C_k(t) and Jelínek shift (Lemma 2.2 and Theorem 1.1) to the (q, y)-Fubini and Askey slices (Corollary 1.2 and Section 4.2), the Rogers-Stieltjes factorization H_m = L_m Δ_m L_mᵀ and q-Meixner / Hankel determinants (Theorem 1.5 and Corollary 1.6), and odd contraction for Bala's CF1, CF2, and OEIS A005321, A289314, A289315 (Proposition 3.1, Theorem 1.3, and Corollary 1.4).
 
 ## 2. Weighted Motzkin paths and the four-parameter S-fraction
 
@@ -222,7 +224,7 @@ By part (1), q^(j+2)[m − j − 1]_q + [j + 2]_q = [m + 1]_q = q^(j+1)[m − j]
 
 For part (3), k = 0 gives [m + 1]_q = [m + 1]_q. For k = j + 1 ≤ m + 1, m + 1 − k = m − j; expanding [m + 1 choose j + 1]_q = q^(j+1)[m choose j + 1]_q + [m choose j]_q and rewriting [m − j]_q [m choose j]_q = [j + 1]_q [m choose j + 1]_q via part (2) gives [m − j]_q [m + 1 choose j + 1]_q = (q^(j+1)[m − j]_q + [j + 1]_q)[m choose j + 1]_q = [m + 1]_q [m choose j + 1]_q. ∎
 
-### 2.2 Flajolet-Viennot weighted Motzkin paths and the catalytic recurrence
+### 2.2 Flajolet-Viennot weighted Motzkin paths, catalytic weights, and Jelínek's Lemma 2.8
 
 In the combinatorial theory of continued fractions developed by Flajolet [Fla80] and Viennot, a *Motzkin path* of length d from height 0 to height k is a lattice path in ℕ² taking up-steps (1, +1) of weight 1, level-steps (1, 0) at height j ≥ 0 of weight b_j, and down-steps (1, −1) from height j ≥ 1 to j − 1 of weight λ_j. Partitioning paths of length d + 1 ending at height k by their final step gives the Rogers-Stieltjes recurrence
 
@@ -230,7 +232,7 @@ In the combinatorial theory of continued fractions developed by Flajolet [Fla80]
 
 so the column generating series C_k(t) = ∑_{d ≥ k} R_{d,k} t^d of paths ending at height k satisfies (1 − b_k t)C_k(t) − λ_{k+1} t C_{k+1}(t) = δ_{k,0} + t C_{k−1}(t).
 
-To realize this Motzkin column array for F(t; q, a, b, c), define the 0-indexed level weights b_k and 1-indexed down-step weights λ_k from (1.8) by
+To realize this Motzkin column array for F(t; q, a, b, c), define the 0-indexed level weights b_k and 1-indexed down-step weights λ_k from (1.7) by
 
 > b_k(q, a, b, c) := [k]_q(c + b q^k) + q^k(a + b[k + 1]_q)  (k ≥ 0),    λ_k(q, a, b, c) := α_{2k−1} α_{2k} = q^(k−1)[k]_q(a + b[k]_q)(c + b q^k)  (k ≥ 1),    (2.4)
 
@@ -264,11 +266,15 @@ by two applications of Lemma 2.1(1). ∎
 
 > [t^(d+1)]C_k(t) = ∑_{m=0}^d (w_{m+1,k} + c[m]_q w_{m,k})[t^d]B_m(t; q, c) = [t^d]C_{k−1}(t) + b_k [t^d]C_k(t) + λ_{k+1} [t^d]C_{k+1}(t).
 
-Combined with [t^0]C_k(t) = δ_{k,0}, this yields (1 − b_k t)C_k(t) − λ_{k+1} t C_{k+1}(t) = δ_{k,0} + t C_{k−1}(t), and canceling t^k gives the unit-series recurrence
+Combined with [t^0]C_k(t) = δ_{k,0}, this yields
 
-> (1 − b_k t)C~_k(t) − λ_{k+1} t² C~_{k+1}(t) = 1  (k = 0),    and    C~_{k−1}(t)  (k ≥ 1).    (2.8)
+> (1 − b_k t)C_k(t) − λ_{k+1} t C_{k+1}(t) = δ_{k,0} + t C_{k−1}(t),    (2.8)
 
-To unfold (2.8) into Stieltjes unit tails (inverting Wall's even contraction [Wal48, Ch. I]), form the contracted Jacobi tails J_0 = C~_0 and J_{k+1} = C~_{k+1} C~_k⁻¹, which satisfy J_k(1 − b_k t − λ_{k+1} t² J_{k+1}) = 1 for all k ≥ 0. Define G_1 = J_0, G_{2k} = 1 + α_{2k} t J_k, and G_{2k+1} = J_k G_{2k}⁻¹ (k ≥ 1). Then G_m(0) = 1, G_1(1 − α_1 t G_2) = J_0(1 − b_0 t − α_1 α_2 t² J_1) = 1, and for k ≥ 1,
+and canceling t^k gives the unit-series recurrence
+
+> (1 − b_k t)C~_k(t) − λ_{k+1} t² C~_{k+1}(t) = 1  (k = 0),    and    C~_{k−1}(t)  (k ≥ 1).    (2.9)
+
+To unfold (2.9) into Stieltjes unit tails (inverting Wall's even contraction [Wal48, Ch. I]), form the contracted Jacobi tails J_0 = C~_0 and J_{k+1} = C~_{k+1} C~_k⁻¹, which satisfy J_k(1 − b_k t − λ_{k+1} t² J_{k+1}) = 1 for all k ≥ 0. Define G_1 = J_0, G_{2k} = 1 + α_{2k} t J_k, and G_{2k+1} = J_k G_{2k}⁻¹ (k ≥ 1). Then G_m(0) = 1, G_1(1 − α_1 t G_2) = J_0(1 − b_0 t − α_1 α_2 t² J_1) = 1, and for k ≥ 1,
 
 > G_{2k}(1 − α_{2k} t G_{2k+1}) = G_{2k} − α_{2k} t J_k = 1,
 >
@@ -276,19 +282,19 @@ To unfold (2.8) into Stieltjes unit tails (inverting Wall's even contraction [Wa
 
 Write Π_m = ∏_{j=1}^m α_j. Induction on k ≥ 0 yields the exact remainder formulas
 
-> F Q_{2k}(α; t) − P_{2k}(α; t) = Π_{2k} t^(2k) C~_k(t),    F Q_{2k+1}(α; t) − P_{2k+1}(α; t) = Π_{2k+1} t^(2k+1)(C~_k(t) + α_{2k+2} t C~_{k+1}(t)).    (2.9)
+> F Q_{2k}(α; t) − P_{2k}(α; t) = Π_{2k} t^(2k) C~_k(t),    F Q_{2k+1}(α; t) − P_{2k+1}(α; t) = Π_{2k+1} t^(2k+1)(C~_k(t) + α_{2k+2} t C~_{k+1}(t)).    (2.10)
 
-At k = 0, F Q_0 − P_0 = C~_0, and (2.8) at k = 0 gives F Q_1 − P_1 = C~_0 − 1 = α_1 t(C~_0 + α_2 t C~_1). Assuming (2.9) at k, subtracting α_{2k+1} t(F Q_{2k} − P_{2k}) from F Q_{2k+1} − P_{2k+1} cancels C~_k and leaves Π_{2k+2} t^(2k+2) C~_{k+1}; subtracting α_{2k+2} t(F Q_{2k+1} − P_{2k+1}) from F Q_{2k+2} − P_{2k+2} and substituting (1 − α_{2k+2} t)C~_{k+1} − C~_k = α_{2k+3} t(C~_{k+1} + α_{2k+4} t C~_{k+2}) from (2.8) gives Π_{2k+3} t^(2k+3)(C~_{k+1} + α_{2k+4} t C~_{k+2}). Because C~_k(0) = 1 and S_n(α; 1, t) = P_{n+1}(α; t)Q_{n+1}(α; t)⁻¹, multiplying by Q_{n+1}(α; t)⁻¹ yields F − S_n(α; 1, t) = O(t^(n+1)), proving part (1) (part (2) is proved in Section 4.3).
+At k = 0, F Q_0 − P_0 = C~_0, and (2.9) at k = 0 gives F Q_1 − P_1 = C~_0 − 1 = α_1 t(C~_0 + α_2 t C~_1). Assuming (2.10) at k, subtracting α_{2k+1} t(F Q_{2k} − P_{2k}) from F Q_{2k+1} − P_{2k+1} cancels C~_k and leaves Π_{2k+2} t^(2k+2) C~_{k+1}; subtracting α_{2k+2} t(F Q_{2k+1} − P_{2k+1}) from F Q_{2k+2} − P_{2k+2} and substituting (1 − α_{2k+2} t)C~_{k+1} − C~_k = α_{2k+3} t(C~_{k+1} + α_{2k+4} t C~_{k+2}) from (2.9) gives Π_{2k+3} t^(2k+3)(C~_{k+1} + α_{2k+4} t C~_{k+2}). Because C~_k(0) = 1 and S_n(α; 1, t) = P_{n+1}(α; t)Q_{n+1}(α; t)⁻¹, multiplying by Q_{n+1}(α; t)⁻¹ yields F − S_n(α; 1, t) = O(t^(n+1)), proving part (1) (part (2) is proved in Section 4.3).
 
 For part (3), Jelínek [Jel12, Lemma 2.8] proved that his four-parameter nonempty interval-order series G(t, v, w, x, y) = t x + O(t²) satisfies (1 + t v)G(t, v, w, x, y) = t x + t v G(t, v + w + v w, w, x + y + x y, y). On the diagonal x = v, y = w with v' = v + w + v w, dividing by t v gives
 
 > (1 + v t) (G(t, v, w, v, w) / (t v)) = 1 + v' t (G(t, v', w, v', w) / (t v')),
 
-so the normalized series G(t, v, w, v, w)/(t v) = 1 + O(t) obeys (1.10). Over an arbitrary commutative ring R, set q = 1 + w, u = 1 + v, and K(t; u) := H(t; u − 1, q − 1) = ∑_{n ≥ 0} u^n φ_n(q) B_n(t; q, −(q − 1)) using Lemma 2.1(1). Applying (2.2) to [t^(d+1)]((1 + (u − 1)t)K(t; u) − (u q − 1)t K(t; u q)) telescopes the coefficient of φ_m(q)[t^d]B_m to
+so the normalized series G(t, v, w, v, w)/(t v) = 1 + O(t) obeys (1.9). Over an arbitrary commutative ring R, set q = 1 + w, u = 1 + v, and K(t; u) := H(t; u − 1, q − 1) = ∑_{n ≥ 0} u^n φ_n(q) B_n(t; q, −(q − 1)) using Lemma 2.1(1). Applying (2.2) to [t^(d+1)]((1 + (u − 1)t)K(t; u) − (u q − 1)t K(t; u q)) telescopes the coefficient of φ_m(q)[t^d]B_m to
 
 > u^(m+1)(q^(m+1) − 1) − u^m(q^m − 1) + (u − 1)u^m − (u q − 1)(u q)^m = 0
 
-for every m ≥ 0, leaving constant term 1 and proving (1.10). ∎
+for every m ≥ 0, leaving constant term 1 and proving (1.9). ∎
 
 ### 2.3 Proof of the (q, y)-Fubini continued fraction and homogenized scaling
 
@@ -300,7 +306,7 @@ In addition, for any scalar s ∈ R, scaling (a, b, c) to (s a, s b, s c) multip
 
 ### 3.1 Specialization to F_q(X), symmetric weights, and odd contraction
 
-Write B_n(X) := B_n(X; q, −(q − 1)) = X^n ∏_{i=1}^n (1 + (q^i − 1)X)⁻¹. By Lemma 2.1(1), (q − 1)[i]_q = q^i − 1, so setting (a, b, c) = (0, q − 1, −(q − 1)) in (1.7) and (1.8) sends ∏_{i=1}^n (a + b[i]_q) to φ_n(q), sends F(X; q, 0, q − 1, −(q − 1)) to F_q(X), and sends α_m(q, 0, q − 1, −(q − 1)) to c_m(q) in (1.4) for every m ≥ 1. Likewise, setting (v, w) = (0, q − 1) in Jelínek's shift (1.10) gives
+Write B_n(X) := B_n(X; q, −(q − 1)) = X^n ∏_{i=1}^n (1 + (q^i − 1)X)⁻¹. By Lemma 2.1(1), (q − 1)[i]_q = q^i − 1, so setting (a, b, c) = (0, q − 1, −(q − 1)) in (1.6) and (1.7) sends ∏_{i=1}^n (a + b[i]_q) to φ_n(q), sends F(X; q, 0, q − 1, −(q − 1)) to F_q(X), and sends α_m(q, 0, q − 1, −(q − 1)) to c_m(q) in (1.4) for every m ≥ 1. Likewise, setting (v, w) = (0, q − 1) in Jelínek's shift (1.9) gives
 
 > F_q(X) = H(X; 0, q − 1) = 1 + (q − 1)X H(X; q − 1, q − 1) = 1 + d_0(q)X F(X; q, 0, q(q − 1), −(q − 1)),    (3.1)
 
@@ -372,21 +378,25 @@ For any formal series S(t) ∈ R⟦t⟧, define the R-linear functional L_S : R[
 
 *Proof.* For part (1), reading [t^(d+1)] in (1 − c[r + 1]_q t)B_{r+1}(t; q, c) = t B_r(t; q, c) gives L_{r+1;q,c}((Y − c[r + 1]_q)f(Y)) = L_{r;q,c}(f(Y)) for every f ∈ R[Y]. Iterating down to L_{0;q,c}(g) = g(0) yields L_{r;q,c}(g(Y)∏_{i=1}^r (Y − c[i]_q)) = g(0). Because N_k(Y; q, c) carries the i = 0 factor Y when k ≥ 1, this gives L_{r;q,c}(N_k) = 0 for r < k, while [t^d]B_r = 0 (d < r) and [t^r]B_r = 1 give L_{r;q,c}(N_k) = 0 for r > k and L_{k;q,c}(N_k) = 1. Summing F(t; q, a, b, c) = ∑_{r ≥ 0} w_{r,0}(q, a, b) B_r(t; q, c) gives L_{q,a,b,c}(N_k) = w_{k,0}(q, a, b).
 
-For part (2), set u_{n,k} = (−1)^(n−k) q^(C(n−k, 2)) w_{n,k}(q, a, b) for 0 ≤ k ≤ n, and u_{n,k} = 0 otherwise. At n = 0 and n = 1, u_{0,0}N_0 = 1 = p_0 and u_{1,1}N_1 + u_{1,0}N_0 = Y − (a + b) = p_1. Using Y N_k(Y; q, c) = N_{k+1}(Y; q, c) + c[k]_q N_k(Y; q, c), two-step induction on n reduces (4.1) at n + 2 to the scalar recurrence
+For part (2), set u_{n,k} = (−1)^(n−k) q^(C(n−k, 2)) w_{n,k}(q, a, b) for 0 ≤ k ≤ n, and u_{n,k} = 0 otherwise. At n = 0 and n = 1, u_{0,0}N_0 = 1 = p_0 and u_{1,1}N_1 + u_{1,0}N_0 = Y − (a + b) = p_1. For n ≥ 1, consider the scalar three-term recurrence
 
-> u_{n+2,k} = u_{n+1,k−1} + (c[k]_q − b_{n+1}(q, a, b, c))u_{n+1,k} − λ_{n+1}(q, a, b, c) u_{n,k}    (0 ≤ k ≤ n + 2).    (4.2)
+> u_{n+1,k} = u_{n,k−1} + (c[k]_q − b_n(q, a, b, c))u_{n,k} − λ_n(q, a, b, c) u_{n−1,k}    (k ≥ 0).    (4.2)
 
-At k = n + 2, both sides equal 1. Fix 0 ≤ k ≤ n + 1 and write r = n + 1 − k ≥ 0. Multiplying Lemma 2.1(3) ([r]_q[n + 1 choose k]_q = [n + 1]_q[n choose k]_q) by ∏_{i=k+1}^{n+1}(a + b[i]_q) gives [n + 1]_q(a + b[n + 1]_q)w_{n,k} = [r]_q w_{n+1,k}; since (−1)^(r−1) q^n q^(C(r−1, 2)) = −(−1)^r q^k q^(C(r, 2)) for r ≥ 1 (and [0]_q = 0 at r = 0), this gives −λ_{n+1} u_{n,k} = q^k[r]_q(c + b q^(n+1))u_{n+1,k}. Combining this with [n + 1]_q = [k]_q + q^k[r]_q from Lemma 2.1(1) cancels c completely:
+Both sides vanish when k > n + 1 and equal 1 when k = n + 1. Assume 0 ≤ k ≤ n and set r = n − k. When r = 0, u_{n−1,n} = 0 and [r]_q = 0; when r ≥ 1, applying [n]_q[n − 1 choose k]_q = [n − k]_q[n choose k]_q from Lemma 2.1(3) with n − 1 + C(r − 1, 2) = k + C(r, 2) gives −λ_n(q, a, b, c)u_{n−1,k} = q^k[n − k]_q(c + b q^n)u_{n,k}. Using [k]_q + q^k[n − k]_q = [n]_q cancels c:
 
-> (c[k]_q − b_{n+1})u_{n+1,k} − λ_{n+1} u_{n,k} = −q^(n+1)(a + b[n + 2]_q + b[k]_q)u_{n+1,k}.
+> (c[k]_q − b_n(q, a, b, c))u_{n,k} − λ_n(q, a, b, c) u_{n−1,k} = −q^n(a + b[n + 1]_q + b[k]_q)u_{n,k}.
 
-Meanwhile, multiplying (2.7) at m = n + 1 by (−1)^(r+1) q^(C(r+1, 2)) = −(−1)^r q^r q^(C(r, 2)) with q^(k+r) = q^(n+1) gives u_{n+2,k} − u_{n+1,k−1} = −q^(n+1)(a + b[n + 2]_q + b[k]_q)u_{n+1,k}, proving (4.2) and (4.1). ∎
+Meanwhile, multiplying (2.7) at m = n by (−1)^(r+1) q^(C(r+1, 2)) and using C(r + 1, 2) + k = C(r, 2) + n gives u_{n+1,k} − u_{n,k−1} = −q^n(a + b[n + 1]_q + b[k]_q)u_{n,k}, proving (4.2). Inducting on n via Y N_k(Y; q, c) = N_{k+1}(Y; q, c) + c[k]_q N_k(Y; q, c) proves (4.1). ∎
 
-For F_q(X), write L = L_{F_q} and let R_{m,k}(q) = [X^m]C_k(X) be the Fishburn Rogers-Stieltjes array, satisfying R_{0,k}(q) = δ_{k,0} and R_{m+1,k}(q) = R_{m,k−1}(q) + b_k(q)R_{m,k}(q) + λ_{k+1}(q)R_{m,k+1}(q) (R_{m,−1} = 0), with column functionals L^(k)(f) = ∑_{d ≥ 0} ([Y^d]f) R_{d,k}(q) (L^(0) = L).
+For F_q(X), write L = L_{F_q} and let R_{m,k}(q) = [X^m]C_k(X) be the Fishburn Rogers-Stieltjes array, satisfying R_{0,k}(q) = δ_{k,0} and
+
+> R_{m+1,k}(q) = R_{m,k−1}(q) + b_k(q)R_{m,k}(q) + λ_{k+1}(q)R_{m,k+1}(q)    (m, k ≥ 0,  R_{m,−1} = 0),    (4.3)
+
+with column functionals L^(k)(f) = ∑_{d ≥ 0} ([Y^d]f) R_{d,k}(q) (L^(0) = L).
 
 *Proof of Theorem 1.5(1) and (2).* Specializing Proposition 4.1 at (a, b, c) = (0, q − 1, −(q − 1)) sends N_k(Y; q, −(q − 1)) to N_k(Y), gives L(N_k(Y)) = w_{k,0}(q, 0, q − 1) = φ_k(q), and via (3.2) proves the Newton expansion (1.13).
 
-Next, linearity and the recurrence for R_{m,k}(q) give L^(k)(Y f) = L^(k−1)(f) + b_k(q)L^(k)(f) + λ_{k+1}(q)L^(k+1)(f). Two-step induction on n along p_{n+1}(Y) = (Y − b_n(q))p_n(Y) − λ_n(q)p_{n−1}(Y) proves Kronecker column duality L^(k)(p_n) = δ_{n,k} for all n, k ≥ 0; at k = 0, L(p_0) = 1 and L(p_{n+1}) = 0. Rewriting Y p_n = p_{n+1} + b_n p_n + λ_n p_{n−1} (with λ_0 = 0) and inducting on m yields
+Next, linearity and (4.3) give L^(k)(Y f) = L^(k−1)(f) + b_k(q)L^(k)(f) + λ_{k+1}(q)L^(k+1)(f). Two-step induction on n along p_{n+1}(Y) = (Y − b_n(q))p_n(Y) − λ_n(q)p_{n−1}(Y) proves Kronecker column duality L^(k)(p_n) = δ_{n,k} for all n, k ≥ 0; at k = 0, L(p_0) = 1 and L(p_{n+1}) = 0. Rewriting Y p_n = p_{n+1} + b_n p_n + λ_n p_{n−1} (with λ_0 = 0) and inducting on m yields
 
 > L(p_m p_n) = δ_{m,n} ∏_{r=1}^n λ_r(q)  (m, n ≥ 0),    L(Y^r p_n) = 0  (0 ≤ r < n).
 
@@ -396,15 +406,15 @@ Eliminating Q_{2n+1}^(1) and Q_{2n+3}^(1) from Q_{m+2}^(1) = Q_{m+1}^(1) − c_{
 
 matching the reversed-coefficient recurrence of p_n(Y) from Q_0^(1) = 1, Q_2^(1) = 1 − b_0(q)X and proving [X^j]Q_{2n}^(1)(X) = [Y^(n−j)]p_n(Y) for 0 ≤ j ≤ n.
 
-For part (2), work over ℚ(q, y) with Q = q⁻¹ and ξ = 1 + (q − 1)T. In the terminating ₂φ₁ sum (1.6) for M_n(ξ; 1, y; Q), only the k = n summand contains ξ^n; using (Q^(−n); Q)_n = (−1)^n Q^(−C(n+1, 2))(Q; Q)_n and [ξ^n](ξ; Q)_n = (−1)^n Q^(C(n, 2)), the leading T^n coefficient of M_n(1 + (q − 1)T; 1, y; Q) is κ~_n := Q^(n²)(1 − q)^n/(y^n(Q; Q)_n). At n = 0 and n = 1, M_0 = 1 = κ~_0 p_0^Fub(T) and
+For part (2), work over ℚ(q, y) with Q = q⁻¹ and ξ = 1 + (q − 1)T. By (1.12), the leading coefficient of ξ^n in M_n(ξ; 1, y; Q) = ₂φ₁(Q^(−n), ξ; Q; Q, −Q^(n+1)/y) is (−1)^n Q^(n²)/(y^n(Q; Q)_n). In [KS98, (3.13.3)-(3.13.4)] at (b_0, c_0) = (1, y), M_n(ξ) satisfies (1 − ξ)M_n(ξ) = A_n M_{n+1}(ξ) − (A_n + C_n)M_n(ξ) + C_n M_{n−1}(ξ), so the monic polynomials M^_n(ξ) := (−1)^n y^n Q^(−n²)(Q; Q)_n M_n(ξ; 1, y; Q) obey
 
-> M_1(1 + (q − 1)T; 1, y; Q) = 1 + ((1 − Q⁻¹)/(1 − Q)²)(−Q²/y)(−(q − 1)T) = 1 − T/y = κ~_1(T − y) = κ~_1 p_1^Fub(T).
+> M^_{n+1}(ξ) = (ξ − 1 − (A_n + C_n))M^_n(ξ) − A_{n−1}C_n M^_{n−1}(ξ)    (n ≥ 0,  M^_{−1} := 0),    (4.4)
 
-For n ≥ 1, Koekoek and Swarttouw's q-Meixner recurrence [KS98, (3.13.4)] at (b_0, c_0) = (1, y) reads
+with A_n = y Q^(−2n−1)(1 − Q^(n+1)) = (q − 1)y q^n[n + 1]_q and C_n = Q^(−2n)(1 − Q^n)(Q^n + y) = (q − 1)[n]_q(1 + y q^n) (C_0 = 0). Setting ξ = 1 + (q − 1)T and dividing (4.4) by (q − 1)^(n+1) shows that P_n(T) := (q − 1)^(−n) M^_n(1 + (q − 1)T) satisfies
 
-> (1 − ξ)M_n(ξ) = A_n M_{n+1}(ξ) − (A_n + C_n)M_n(ξ) + C_n M_{n−1}(ξ),
+> P_{n+1}(T) = (T − b_n^Fub(q, y))P_n(T) − λ_n^Fub(q, y)P_{n−1}(T),
 
-with A_n = y Q^(−2n−1)(1 − Q^(n+1)) and C_n = Q^(−n)(1 − Q^n)(1 + y Q^(−n)). Dividing M_n(1 + (q − 1)T; 1, y; Q) by κ~_n and using 1 − ξ = −((1 − Q)/Q)T together with [n]_q = Q^(1−n)(1 − Q^n)/(1 − Q) sends −(Q/(1 − Q))A_n(κ~_{n+1}/κ~_n) to 1, sends (Q/(1 − Q))(A_n + C_n) to b_n^Fub(q, y) = y q^n[n + 1]_q + [n]_q(1 + y q^n), and sends −(Q/(1 − Q))C_n(κ~_{n−1}/κ~_n) to −λ_n^Fub(q, y) = −y q^(n−1)[n]_q²(1 + y q^n). Thus κ~_n⁻¹ M_n(1 + (q − 1)T; 1, y; Q) satisfies the monic three-term recurrence of p_n^Fub(T), proving (1.14). (Directly on moments, (1 + (q − 1)T; Q)_k = (−1)^k(q − 1)^k Q^(C(k, 2)) N_k(T; q, 1) also gives L^Fub((1 + (q − 1)T; Q)_k) = (−y)^k Q^(−k)(Q; Q)_k and L^Fub(M_n(1 + (q − 1)T; 1, y; Q)) = (1; Q)_n = δ_{n,0} by the terminating q-binomial theorem.) Setting y = −1 and Y = −(q − 1)T gives M_n(1 − Y; 1, −1; Q) = κ_n p_n(Y). ∎
+with b_n^Fub(q, y) = y q^n[n + 1]_q + [n]_q(1 + y q^n) and λ_n^Fub(q, y) = y q^(n−1)[n]_q²(1 + y q^n) matching Corollary 1.2. Since P_0(T) = 1 = p_0^Fub(T) and P_1(T) = T − y = p_1^Fub(T) (Example 1.7(c)), P_n(T) = p_n^Fub(T) for all n ≥ 0, proving (1.14). (Directly on moments, (1 + (q − 1)T; Q)_k = (−1)^k(q − 1)^k Q^(C(k, 2)) N_k(T; q, 1) gives L^Fub((1 + (q − 1)T; Q)_k) = (−y)^k Q^(−k)(Q; Q)_k and L^Fub(M_n(1 + (q − 1)T; 1, y; Q)) = (1; Q)_n = δ_{n,0}.) Setting y = −1 and Y = −(q − 1)T completes part (2). ∎
 
 ### 4.2 Four-family specialization table, octabasic Laguerre polynomials, and Zeng's q-Stirling fractions
 
@@ -436,17 +446,17 @@ For real y > 0 and integer q ≥ 2, the parameters Q = q⁻¹ ∈ (0, 1), b_0 = 
 
 ### 4.3 Rogers-Stieltjes arrays and closed Hankel determinants
 
-*Proof of Theorem 1.1(2), Theorem 1.5(3), and Corollary 1.6.* In the general four-parameter setting of Section 2, set R_{d,k} = [t^d]C_k(t) and Λ_k = ∏_{r=1}^k λ_r(q, a, b, c) (k ≥ 0, Λ_0 = 1). Because C_k(t) = t^k C~_k(t) with C~_k(0) = 1, the array satisfies R_{d,k} = 0 for d < k, R_{k,k} = 1, R_{d,0} = [t^d]F(t; q, a, b, c), and R_{d+1,k} = R_{d,k−1} + b_k R_{d,k} + λ_{k+1} R_{d,k+1} by (2.3). Using Λ_k λ_{k+1} = Λ_{k+1} and reindexing the two off-diagonal sums gives
+*Proof of Theorem 1.1(2), Theorem 1.5(3), and Corollary 1.6.* In the general four-parameter setting of Section 2, set R_{d,k} = [t^d]C_k(t) and Λ_k = ∏_{r=1}^k λ_r(q, a, b, c) (k ≥ 0, Λ_0 = 1). Because C_k(t) = t^k C~_k(t) with C~_k(0) = 1, the array satisfies R_{d,k} = 0 for d < k, R_{k,k} = 1, R_{d,0} = [t^d]F(t; q, a, b, c), and R_{d+1,k} = R_{d,k−1} + b_k R_{d,k} + λ_{k+1} R_{d,k+1} from (2.8). Using Λ_k λ_{k+1} = Λ_{k+1} and reindexing the two off-diagonal sums gives
 
 > ∑_{k ≥ 0} R_{i+1,k} Λ_k R_{j,k} = ∑_{k ≥ 0} (R_{i,k−1} + b_k R_{i,k} + λ_{k+1} R_{i,k+1}) Λ_k R_{j,k} = ∑_{k ≥ 0} R_{i,k} Λ_k R_{j+1,k}.
 
 Inducting on i from R_{0,k} = δ_{k,0} yields Stieltjes and Rogers's Hankel-entry decomposition [Sti94, Rog07]:
 
-> [t^(i+j)]F(t; q, a, b, c) = R_{i+j,0} = ∑_{k=0}^{min(i, j)} R_{i,k} Λ_k R_{j,k},    H_m(q, a, b, c) = L_m Δ_m L_mᵀ,
+> [t^(i+j)]F(t; q, a, b, c) = R_{i+j,0} = ∑_{k=0}^{min(i, j)} R_{i,k} Λ_k R_{j,k},    H_m(q, a, b, c) = L_m Δ_m L_mᵀ,    (4.5)
 
-where L_m = (R_{i,k})_{0 ≤ i, k < m} is unit lower-triangular and Δ_m = diag(Λ_0, …, Λ_{m−1}) (illustrated at m = 3, q = 2 in Example 1.7(d)). Taking determinants gives det H_m(q, a, b, c) = ∏_{k=0}^{m−1} Λ_k = ∏_{r=1}^{m−1} λ_r(q, a, b, c)^(m−r). Since λ_r(q, a, b, c) = q^(r−1)[r]_q(a + b[r]_q)(c + b q^r) and ∑_{r=1}^{m−1} (r − 1)(m − r) = C(m, 3), equation (1.9) follows. Specializing (a, b, c) = (0, q − 1, −(q − 1)) sends [r]_q(a + b[r]_q)(c + b q^r) to (q^r − 1)³ and proves (1.15).
+where L_m = (R_{i,k})_{0 ≤ i, k < m} is unit lower-triangular and Δ_m = diag(Λ_0, …, Λ_{m−1}) (illustrated at m = 3, q = 2 in Example 1.7(d)). Taking determinants gives det H_m(q, a, b, c) = ∏_{k=0}^{m−1} Λ_k = ∏_{r=1}^{m−1} λ_r(q, a, b, c)^(m−r). Since λ_r(q, a, b, c) = q^(r−1)[r]_q(a + b[r]_q)(c + b q^r) and ∑_{r=1}^{m−1} (r − 1)(m − r) = C(m, 3), equation (1.8) follows. Specializing (a, b, c) = (0, q − 1, −(q − 1)) sends [r]_q(a + b[r]_q)(c + b q^r) to (q^r − 1)³ and proves (1.15).
 
-For Corollary 1.6, equation (3.1) gives [X^(i+j+1)]F_q(X) = (q − 1)[X^(i+j)]F(X; q, 0, q(q − 1), −(q − 1)), so H_m^(1)(q) = (q − 1)H_m(q, 0, q(q − 1), −(q − 1)). Factoring (q − 1) out of all m rows gives det H_m^(1)(q) = (q − 1)^m det H_m(q, 0, q(q − 1), −(q − 1)). Evaluating (1.8) at (0, q(q − 1), −(q − 1)) gives λ_r(q, 0, q(q − 1), −(q − 1)) = d_{2r−1}(q)d_{2r}(q) = q^r(q^r − 1)²(q^(r+1) − 1), and substituting ∑_{r=1}^{m−1} r(m − r) = C(m + 1, 3) yields both expressions in (1.16) [Wal48, Bal15, Sok23]. When q ≥ 2 is an integer, every factor q − 1, q^r, q^r − 1, and q^(r+1) − 1 (r ≥ 1) is positive, so det H_m(q) > 0 and det H_m^(1)(q) > 0 for all m ≥ 0, making (a_q(n))_{n ≥ 0} a Stieltjes moment sequence on [0, ∞) [Sti94, Wal48]. ∎
+For Corollary 1.6, equation (3.1) gives [X^(i+j+1)]F_q(X) = (q − 1)[X^(i+j)]F(X; q, 0, q(q − 1), −(q − 1)), so H_m^(1)(q) = (q − 1)H_m(q, 0, q(q − 1), −(q − 1)). Factoring (q − 1) out of all m rows gives det H_m^(1)(q) = (q − 1)^m det H_m(q, 0, q(q − 1), −(q − 1)). Evaluating (1.7) at (0, q(q − 1), −(q − 1)) gives λ_r(q, 0, q(q − 1), −(q − 1)) = d_{2r−1}(q)d_{2r}(q) = q^r(q^r − 1)²(q^(r+1) − 1), and substituting ∑_{r=1}^{m−1} r(m − r) = C(m + 1, 3) yields both expressions in (1.16) [Wal48, Bal15, Sok23]. When q ≥ 2 is an integer, every factor q − 1, q^r, q^r − 1, and q^(r+1) − 1 (r ≥ 1) is positive, so det H_m(q) > 0 and det H_m^(1)(q) > 0 for all m ≥ 0, making (a_q(n))_{n ≥ 0} a Stieltjes moment sequence on [0, ∞) [Sti94, Wal48]. ∎
 
 **Table 4.** Contracted Jacobi parameters and Hankel determinants det H_m(q) (0 ≤ m ≤ 5) across q ∈ {−1, 0, 1, 2, 3, 4}.
 
@@ -473,7 +483,7 @@ At q ∈ {1, 0, −1}, det H_m(q) vanishes for m ≥ 2, 3, 3, matching the ratio
 
 Expanding F(t; q, a, b, c) in the rational Newton basis B_n(t; q, c) and organizing its catalytic columns C_k(t) as Flajolet-Viennot generating series of weighted Motzkin paths proves the four-parameter Stieltjes continued fraction, its direct specializations to q-Bell, q-factorial, and (q, y)-Fubini series, Bala's 2017 CF1 and CF2 conjectures on OEIS A005321, A289314, and A289315, division-free q-Meixner orthogonality with explicit Newton expansions, and closed unshifted and shifted Hankel determinants over any commutative ring R. Three concrete open problems remain:
 
-1. Construct an explicit height-weighted Motzkin-path bijection [Fla80] directly on (q − 1)-colored primitive Fishburn matrices of dimension m [HJS23, He26] explaining the contracted Jacobi weights b_k(q) and λ_k(q) in (1.12) and the Rogers-Stieltjes entries R_{m,k}(q) in Example 1.7(d), and formalize Jelínek's combinatorial matrix enumeration theorem [Jel12, Theorem 2.1] in Lean 4.
+1. Construct an explicit height-weighted Motzkin-path bijection [Fla80] directly on (q − 1)-colored primitive Fishburn matrices of dimension m [HJS23, He26] explaining the contracted Jacobi weights b_k(q) and λ_k(q) in (1.11) and the Rogers-Stieltjes entries R_{m,k}(q) in Example 1.7(d), and formalize Jelínek's combinatorial matrix enumeration theorem [Jel12, Theorem 2.1] in Lean 4.
 2. Classify all off-diagonal parameter slices of Jelínek's four-variable interval-order series G(t, v, w, x, y) and of the self-dual interval-order generating series in [Jel12, Sec. 3, Theorem 3.1] that admit Stieltjes, Jacobi, or Thron continued fractions with polynomial partial numerators.
 3. Determine whether the Stieltjes moment problem for (a_q(n))_{n ≥ 0} at integers q ≥ 2 is determinate or indeterminate, and construct an explicit positive representing measure on [0, ∞) for the c_0 = −1 q-Meixner moment functional L(Y^m) = a_q(m) [KS98, AND15].
 
@@ -483,7 +493,7 @@ I thank Michael J. Schlosser for reading an earlier draft of this paper, pointin
 
 ## Code and data availability
 
-The Lean 4 formalization, standalone Python verification scripts, and manuscript sources are available in the companion open-source repository under the Apache 2.0 license; see Appendix A for the module layout and reproduction commands.
+The Lean 4 formalization, standalone Python verification script, and manuscript sources are available in the companion open-source repository under the Apache 2.0 license; see Appendix A for the module layout and reproduction commands.
 
 ## Appendix A: Lean 4 formalization, verification mapping, and provenance
 
@@ -506,11 +516,12 @@ The root module `OeisA289315.lean` re-exports six submodules under `OeisA289315/
 | Thm. 1.5(3) | `fishburn_hankel_det` | `Solution`, `Hankel` | (a) Comparator |
 | Cor. 1.4 (q ≥ 2, 2, 3, 4) | `bala_oeis_a005321_a289314_a289315` | `Solution`, `Convergents` | (a) Comparator |
 | Prop. 3.2 | `fishburn_initial_values_and_boundary_locks` | `Solution`, `Convergents` | (a) Comparator |
-| Thm. 1.1(1)-(3), Lem. 2.1, 2.2 | `qBinom_qInt_absorption`, `qBinom_qInt_row_absorption`, `fourParamWeight_step`, `fourParam_parametric`, `fourParam_tendsto`, `fourParam_hankel_det`, `jelinek_lemma_2_8_feq`, `coeff_fourParamGF_scale` | `FourParam` | (b) Lean module |
-| Cor. 1.2, Thm. 1.3(1), Cor. 1.6, Eq. (3.2), Table 3 | `fubiniGF_eq_fourParamGF`, `fubini_sfrac_parametric`, `fubini_sfrac_tendsto`, `fubini_hankel_det`, `fishburnGF_eq_fourParamGF`, `fishburnGF_eq_one_add_cf2_fourParamGF`, `fishburn_shifted_hankel_det`, `fourParamRising_fishburn_eq_qBinom_mul_qFalling`, `catWeight_eq_fourParamWeight`, `zeng_qCharlier_sfrac`, `simion_stanton_q1_laguerre_meixner`, `simion_stanton_qLaguerre_sfrac` | `FourParam` | (b) Lean module |
-| Prop. 4.1, Thm. 1.5(1) | `orthPoly_favard_orth`, `rsTable_orthPoly_duality`, `genConv_even_rec`, `genConv_two_mul_coeff_orthPoly`, `fourParamBasisMoment_newtonBasis`, `fourParamMoment_newtonBasis`, `fourParamOrthPoly_orthogonality`, `fourParamConvQ_two_mul_coeff`, `fubiniMoment_newtonBasis`, `fubiniOrthPoly_orthogonality`, `fubiniConvQ_two_mul_coeff`, `basisMoment_newtonBasis`, `fishburnMoment_newtonBasis`, `qMeixnerPoly_orthogonality`, `cf1ConvQ_two_mul_coeff`, `fourParamNewtonCoeff_step`, `fourParamOrthPoly_eq_newton_sum`, `qMeixnerPoly_eq_newton_sum` | `QMeixner` | (b) Lean module |
-| Catalytic helpers & locks | `qBinom_absorption`, `catWeight_step`, `sTail_unfold`, `coeff_truncEval_eq_of_le`, `fishburnHankel_eq_LDL`, `Audit` witnesses | `Catalytic`, `Convergents`, `Hankel`, `Audit` | (b) Lean helpers |
-| Sec. 1.1 o.g.f., Thm. 1.5(2), Rem. 3.3 | Jelínek [Jel12, Thm. 2.1] (external); ℚ(q, y) `2phi1` q-Meixner, Möbius F~_2/R_q, Tables 2 and 4 | Prose + `verify/*.py` | (c) Prose + script |
+| Thm. 1.1(1)-(3), Lem. 2.1, 2.2 | `qBinom_qInt_absorption`, `qBinom_qInt_row_absorption`, `fourParamWeight_step`, `fourParam_parametric`, `fourParam_tendsto`, `fourParamHankel_eq_LDL`, `fourParam_hankel_det`, `jelinek_lemma_2_8_feq` | `FourParam` | (b) Lean module |
+| Cor. 1.2, Thm. 1.3(1), Cor. 1.6, Eq. (3.2) | `fubiniGF_eq_fourParamGF`, `fubini_sfrac_parametric`, `fubini_sfrac_tendsto`, `fubini_hankel_det`, `fishburnGF_eq_fourParamGF`, `fishburnGF_eq_one_add_cf2_fourParamGF`, `fishburn_shifted_hankel_det`, `catWeight_eq_fourParamWeight` | `FourParam` | (b) Lean module |
+| Table 3 & scaling | `qBellGF_eq_fourParamGF`, `zeng_qCharlier_sfrac`, `simion_stanton_q1_laguerre_meixner`, `qFactorialGF_eq_fourParamGF`, `simion_stanton_qLaguerre_sfrac`, `fourParamTable_scale`, `coeff_fourParamGF_scale` | `FourParam` | (b) Lean module |
+| Prop. 4.1, Thm. 1.5(1) | `fourParamNewtonCoeff_step`, `fourParamOrthPoly_eq_newton_sum`, `qMeixnerPoly_eq_newton_sum`, `fourParamBasisMoment_newtonBasis`, `fourParamMoment_newtonBasis`, `fourParamOrthPoly_orthogonality`, `fourParamConvQ_two_mul_coeff`, `fubiniMoment_newtonBasis`, `fubiniOrthPoly_orthogonality`, `fubiniConvQ_two_mul_coeff`, `genConv_two_mul_coeff_orthPoly`, `fishburnMoment_newtonBasis`, `qMeixnerPoly_orthogonality`, `cf1ConvQ_two_mul_coeff` | `QMeixner` | (b) Lean module |
+| Helpers & `Audit` locks | `qBinom_absorption`, `catWeight_step`, `sTail_unfold`, `coeff_truncEval_eq_of_le`, `fishburnHankel_eq_LDL`, `fourParamRising_fishburn_eq_qBinom_mul_qFalling`, `orthPoly_favard_orth`, `orthPoly_annihilate_pow_lt`, `rsTable_orthPoly_duality`, `genConv_even_rec`, `fourParamOrthPoly_fishburn_eq_qMeixnerPoly`, `audit_qMeixnerPoly_q2_deg2_newton`, `audit_a289315_shifted_hankel_dets`, `audit_fubini_zeng_qLaguerre_hankel_q2_m3` | `Catalytic`, `Convergents`, `Hankel`, `FourParam`, `QMeixner`, `Audit` | (b) Lean helpers |
+| Sec. 1.1 o.g.f., Thm. 1.5(2), Rem. 3.3 | Jelínek [Jel12, Thm. 2.1] (external); ℚ(q, y) `2phi1` q-Meixner, [n]_{q²,q} 8-base check, G/(t v) diagonal, Möbius F~_2/R_q, Tables 2 and 4 | Prose + `verify/verify_oeis_a289315.py` | (c) Prose + script |
 
 ### A.2 Formal coverage and proof-route notes
 
@@ -539,30 +550,30 @@ I directed this research, approved the target problem, repository publication, a
 
 ## References
 
-- [AND15] R. Álvarez-Nodarse and A. J. Durán, *Using D-operators to construct orthogonal polynomials satisfying higher order q-difference equations*, *J. Math. Anal. Appl.* 424(1) (2015), 304-320 (`arXiv:1309.3296v1`).
-- [AJ14] G. E. Andrews and V. Jelínek, *European J. Combin.* 39 (2014), 178-187 (`arXiv:1309.6669v2`).
-- [AK76] E. Andresen and K. Kjeldsen, *Discrete Math.* 14(2) (1976), 103-119.
-- [Bal15] P. Bala, *Some S-fractions related to the expansions of sin(ax)/cos(bx) and cos(ax)/cos(bx)*, OEIS electronic note (2015), `https://oeis.org/A002439/a002439.pdf`.
-- [Bal17a] P. Bala and OEIS Foundation Inc., *OEIS A289315* (2017).
-- [Bal17b] P. Bala and OEIS Foundation Inc., *OEIS A289314* (2017).
-- [BCDK10] M. Bousquet-Mélou, A. Claesson, M. Dukes, and S. Kitaev, *J. Combin. Theory Ser. A* 117(7) (2010), 884-909 (`arXiv:0806.0666v2`).
-- [Fla80] P. Flajolet, *Discrete Math.* 32(2) (1980), 125-161.
-- [GR04] G. Gasper and M. Rahman, *Basic Hypergeometric Series*, 2nd ed., Cambridge Univ. Press (2004).
-- [Gre76] T. L. Greenough, Ph.D. thesis, Dartmouth College (1976); *Notices Amer. Math. Soc.* 23 (1976), A-314.
-- [He26] Z. He, Zenodo preprint `doi:10.5281/zenodo.25129664` (2026).
-- [HJS23] H.-K. Hwang, E. Y. Jin, and M. J. Schlosser, *Random Structures Algorithms* 62(2) (2023), 479-518 (`arXiv:2012.13570v1`).
-- [Jel12] V. Jelínek, *J. Combin. Theory Ser. A* 119(3) (2012), 599-614 (`arXiv:1106.2261v1`).
-- [KSZ11] A. Kasraoui, D. Stanton, and J. Zeng, *Adv. in Appl. Math.* 47(2) (2011), 216-239 (`arXiv:0810.3232v2`).
-- [KZ00] D. Kim and J. Zeng, *Ramanujan J.* 4(4) (2000), 421-427.
-- [KS98] R. Koekoek and R. F. Swarttouw, TU Delft Report 98-17 (1998), Sec. 3.13, pp. 95-96.
-- [OMA26] Open Math Agents Contributors, `lefttosolve2/open-math-agents` (`oeis-a022493.lean`, 2026).
-- [Rog07] L. J. Rogers, *Proc. London Math. Soc.* (2) 4 (1907), 72-89.
-- [SS94] R. Simion and D. Stanton, *SIAM J. Math. Anal.* 25(2) (1994), 712-719 (`arXiv:math/9307219`).
-- [SS96] R. Simion and D. Stanton, *J. Comput. Appl. Math.* 68(1-2) (1996), 297-329.
-- [Slo17] N. J. A. Sloane et al., *OEIS A005321* (2008-2026).
-- [Sok23] A. D. Sokal, *Expo. Math.* 41(2) (2023), 245-287 (`arXiv:2206.15434v2`).
-- [SZ22] A. D. Sokal and J. Zeng, *Adv. in Appl. Math.* 138 (2022), Art. 102341 (`arXiv:2003.08192v2`).
-- [Sti94] T. J. Stieltjes, *Ann. Fac. Sci. Toulouse* 8 (1894), J1-J122.
-- [Wal48] H. S. Wall, *Analytic Theory of Continued Fractions*, Van Nostrand (1948).
-- [Zag01] D. Zagier, *Topology* 40(5) (2001), 945-960.
-- [Zen95] J. Zeng, *J. Comput. Appl. Math.* 57(3) (1995), 413-424.
+- [AND15] R. Álvarez-Nodarse and A. J. Durán, *Using D-operators to construct orthogonal polynomials satisfying higher order q-difference equations*, *J. Math. Anal. Appl.* 424(1) (2015), 304-320 (`arXiv:1309.3296v1`, `doi:10.1016/j.jmaa.2014.11.011`).
+- [AJ14] G. E. Andrews and V. Jelínek, *On q-series identities related to interval orders*, *European J. Combin.* 39 (2014), 178-187 (`arXiv:1309.6669v2`, `doi:10.1016/j.ejc.2014.01.003`).
+- [AK76] E. Andresen and K. Kjeldsen, *On certain subgraphs of a complete transitively directed graph*, *Discrete Math.* 14(2) (1976), 103-119 (`doi:10.1016/0012-365X(76)90054-6`).
+- [Bal15] P. Bala, *Some S-fractions related to the expansions of sin(ax)/cos(bx) and cos(ax)/cos(bx)*, OEIS electronic note (2015), Sec. 1, `https://oeis.org/A002439/a002439.pdf`.
+- [Bal17a] P. Bala and OEIS Foundation Inc., *Sequence A289315: Number of n × n Fishburn matrices with entries in {0, 1, 2, 3}*, The On-Line Encyclopedia of Integer Sequences (2017), `https://oeis.org/A289315`.
+- [Bal17b] P. Bala and OEIS Foundation Inc., *Sequence A289314: Number of n × n Fishburn matrices with entries in {0, 1, 2}*, The On-Line Encyclopedia of Integer Sequences (2017), `https://oeis.org/A289314`.
+- [BCDK10] M. Bousquet-Mélou, A. Claesson, M. Dukes, and S. Kitaev, *(2+2)-free posets, ascent sequences and pattern avoiding permutations*, *J. Combin. Theory Ser. A* 117(7) (2010), 884-909 (`arXiv:0806.0666v2`, `doi:10.1016/j.jcta.2009.12.007`).
+- [Fla80] P. Flajolet, *Combinatorial aspects of continued fractions*, *Discrete Math.* 32(2) (1980), 125-161 (`doi:10.1016/0012-365X(80)90050-3`).
+- [GR04] G. Gasper and M. Rahman, *Basic Hypergeometric Series*, 2nd ed., Encyclopedia of Mathematics and its Applications, vol. 96, Cambridge Univ. Press (2004) (`doi:10.1017/CBO9780511526251`).
+- [Gre76] T. L. Greenough, *Representation and enumeration of interval orders and semiorders*, Ph.D. thesis, Dartmouth College (1976); *Notices Amer. Math. Soc.* 23 (1976), p. A-314.
+- [He26] Z. He, *Isolated-diagonal cores of primitive Fishburn matrices*, Zenodo preprint (Dec. 12, 2026), 4 pp. (`doi:10.5281/zenodo.25129664`).
+- [HJS23] H.-K. Hwang, E. Y. Jin, and M. J. Schlosser, *Asymptotics and statistics on Fishburn matrices: Dimension distribution and a conjecture of Stoimenow*, *Random Structures Algorithms* 62(2) (2023), 479-518 (`arXiv:2012.13570v1`, `doi:10.1002/rsa.21100`).
+- [Jel12] V. Jelínek, *Counting general and self-dual interval orders*, *J. Combin. Theory Ser. A* 119(3) (2012), 599-614 (`arXiv:1106.2261v1`, `doi:10.1016/j.jcta.2011.11.010`).
+- [KSZ11] A. Kasraoui, D. Stanton, and J. Zeng, *The combinatorics of Al-Salam-Chihara q-Laguerre polynomials*, *Adv. in Appl. Math.* 47(2) (2011), 216-239 (`arXiv:0810.3232v2`, `doi:10.1016/j.aam.2010.04.008`).
+- [KZ00] D. Kim and J. Zeng, *On a continued fraction formula of Wall*, *Ramanujan J.* 4(4) (2000), 421-427 (`doi:10.1023/A:1009820100483`).
+- [KS98] R. Koekoek and R. F. Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials and its q-analogue*, Delft University of Technology, Report 98-17 (1998), Sec. 3.13, pp. 95-96 (`https://tudelft.roelofkoekoek.nl/documents/as98.pdf#page=97`).
+- [OMA26] Open Math Agents Contributors, *Lean 4 formalization of Gladkovskii's Euler continued fraction on OEIS A022493*, GitHub repository `lefttosolve2/open-math-agents` (2026), `https://github.com/lefttosolve2/open-math-agents`.
+- [Rog07] L. J. Rogers, *On the representation of certain asymptotic series as convergent continued fractions*, *Proc. London Math. Soc.* (2) 4 (1907), 72-89 (`doi:10.1112/plms/s2-4.1.72`).
+- [SS94] R. Simion and D. Stanton, *Specializations of generalized Laguerre polynomials*, *SIAM J. Math. Anal.* 25(2) (1994), 712-719 (`arXiv:math/9307219`, `doi:10.1137/S003614109322854X`).
+- [SS96] R. Simion and D. Stanton, *Octabasic Laguerre polynomials and permutation statistics*, *J. Comput. Appl. Math.* 68(1-2) (1996), 297-329 (`doi:10.1016/0377-0427(95)00250-2`).
+- [Slo17] N. J. A. Sloane (with contributions by V. Jovović, P. Bala, V. Kruchinin, and V. Kotěšovec) and OEIS Foundation Inc., *Sequence A005321: Upper triangular n × n (0, 1)-matrices with no zero rows or columns*, The On-Line Encyclopedia of Integer Sequences (2008-2026), `https://oeis.org/A005321`.
+- [Sok23] A. D. Sokal, *A simple algorithm for expanding a power series as a continued fraction*, *Expo. Math.* 41(2) (2023), 245-287 (`arXiv:2206.15434v2`, `doi:10.1016/j.exmath.2022.12.001`).
+- [SZ22] A. D. Sokal and J. Zeng, *Some multivariate master polynomials for permutations, set partitions, and perfect matchings, and their continued fractions*, *Adv. in Appl. Math.* 138 (2022), Art. 102341, 132 pp. (`arXiv:2003.08192v2`, `doi:10.1016/j.aam.2022.102341`).
+- [Sti94] T. J. Stieltjes, *Recherches sur les fractions continues*, *Ann. Fac. Sci. Toulouse Sci. Math. Sci. Phys.* 8 (1894), J1-J122 (`doi:10.5802/afst.108`).
+- [Wal48] H. S. Wall, *Analytic Theory of Continued Fractions*, D. Van Nostrand Co., Inc., New York (1948).
+- [Zag01] D. Zagier, *Vassiliev invariants and a strange identity related to the Dedekind eta-function*, *Topology* 40(5) (2001), 945-960 (`doi:10.1016/S0040-9383(00)00005-7`).
+- [Zen95] J. Zeng, *The q-Stirling numbers, continued fractions and the q-Charlier and q-Laguerre polynomials*, *J. Comput. Appl. Math.* 57(3) (1995), 413-424 (`doi:10.1016/0377-0427(93)e0211-4`).

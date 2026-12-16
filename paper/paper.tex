@@ -27,6 +27,7 @@
 \newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
 
 \newcommand{\CFone}{\mathrm{CF1}}
 \newcommand{\CFtwo}{\mathrm{CF2}}
@@ -34,7 +35,7 @@
 \newcommand{\llbracket}{\mathopen{[\mkern-1.6mu[}}
 \newcommand{\rrbracket}{\mathclose{]\mkern-1.6mu]}}
 
-\title[Continued Fractions and \texorpdfstring{$q$}{q}-Meixner Polynomials for \texorpdfstring{$q$}{q}-Fishburn Series]{Stieltjes Continued Fractions, Weighted Motzkin Paths, and \texorpdfstring{$q$}{q}-Meixner Polynomials for Generalized \texorpdfstring{$q$}{q}-Fishburn Series}
+\title[Continued Fractions and \texorpdfstring{\MakeLowercase{$q$}}{q}-Meixner Polynomials for \texorpdfstring{\MakeLowercase{$q$}}{q}-Fishburn Series]{Stieltjes Continued Fractions, Weighted Motzkin Paths, and \texorpdfstring{\MakeLowercase{$q$}}{q}-Meixner Polynomials for Generalized \texorpdfstring{\MakeLowercase{$q$}}{q}-Fishburn Series}
 
 \author{Lucas Flowers}
 \address{Purdue University, West Lafayette, IN 47907, USA}
@@ -97,9 +98,9 @@ Every formal series $u(t) \in R\llbracket t\rrbracket$ with $u(0) = 1$ is invert
 P_{m+2}(\gamma; t) = P_{m+1}(\gamma; t) - \gamma_{m+1} t P_m(\gamma; t), \qquad Q_{m+2}(\gamma; t) = Q_{m+1}(\gamma; t) - \gamma_{m+1} t Q_m(\gamma; t),
 \]
 and define the depth-$n$ nested Stieltjes convergent $S_n(\gamma; k, t) \in R\llbracket t\rrbracket$ by $S_0(\gamma; k, t) = 1$ and $S_{n+1}(\gamma; k, t) = (1 - \gamma_k t S_n(\gamma; k+1, t))^{-1}$. Thus $Q_m(\gamma; 0) = 1$ for all $m \ge 0$, the initial four continuant pairs are
-\begin{equation}\label{eq:continuants-small}
+\[
 (P_0, Q_0) = (0, 1), \enspace (P_1, Q_1) = (1, 1), \enspace (P_2, Q_2) = (1, 1 - \gamma_1 t), \enspace (P_3, Q_3) = \bigl(1 - \gamma_2 t,\; 1 - (\gamma_1 + \gamma_2)t\bigr),
-\end{equation}
+\]
 and $S_n(\gamma; 1, t) = P_{n+1}(\gamma; t) Q_{n+1}(\gamma; t)^{-1}$ is the $n$-th convergent of depth $n$ (so $S_0 = 1 = P_1 Q_1^{-1}$, $S_1 = (1 - \gamma_1 t)^{-1} = P_2 Q_2^{-1}$, and $S_2 = (1 - \gamma_2 t)(1 - (\gamma_1 + \gamma_2)t)^{-1} = P_3 Q_3^{-1}$).
 
 \begin{theorem}[Four-parameter Stieltjes continued fraction and Jel\'inek shift]\label{thm:four-param}
@@ -718,7 +719,7 @@ I thank Michael J.~Schlosser for reading an earlier draft, pointing out the conn
 
 \section*{Code and data availability}
 
-The Lean~4 formalization, standalone Python verification scripts, and manuscript sources are available in the companion open-source repository under the Apache~2.0 license; see Appendix~\ref{app:lean} for the module layout and reproduction commands.
+The Lean~4 formalization, standalone Python verification script, and manuscript sources are available in the companion open-source repository under the Apache~2.0 license; see Appendix~\ref{app:lean} for the module layout and reproduction commands.
 
 \appendix
 \section{Lean 4 formalization, verification mapping, and provenance}\label{app:lean}
@@ -751,7 +752,7 @@ Cor.~\ref{cor:fubini}, Thm.~\ref{thm:bala}(i), Cor.~\ref{cor:shifted-hankel}, Eq
 Table~\ref{tab:four-families} \& scaling & \texttt{qBellGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{zeng\_\allowbreak qCharlier\_\allowbreak sfrac}, \texttt{simion\_\allowbreak stanton\_\allowbreak q1\_\allowbreak laguerre\_\allowbreak meixner}, \texttt{qFactorialGF\_\allowbreak eq\_\allowbreak fourParamGF}, \texttt{simion\_\allowbreak stanton\_\allowbreak qLaguerre\_\allowbreak sfrac}, \texttt{fourParam\allowbreak Table\_\allowbreak scale}, \texttt{coeff\_\allowbreak fourParamGF\_\allowbreak scale} & \texttt{FourParam} & (b) Lean module \\
 Prop.~\ref{prop:four-newton}, Thm.~\ref{thm:orth-hankel}(i) & \texttt{fourParam\allowbreak NewtonCoeff\_\allowbreak step}, \texttt{fourParam\allowbreak OrthPoly\_\allowbreak eq\_\allowbreak newton\_\allowbreak sum}, \texttt{qMeixner\allowbreak Poly\_\allowbreak eq\_\allowbreak newton\_\allowbreak sum}, \texttt{fourParam\allowbreak BasisMoment\_\allowbreak newtonBasis}, \texttt{fourParam\allowbreak Moment\_\allowbreak newtonBasis}, \texttt{fourParam\allowbreak OrthPoly\_\allowbreak orthogonality}, \texttt{fourParam\allowbreak ConvQ\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff}, \texttt{fubini\allowbreak Moment\_\allowbreak newtonBasis}, \texttt{fubini\allowbreak OrthPoly\_\allowbreak orthogonality}, \texttt{fubini\allowbreak ConvQ\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff}, \texttt{genConv\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff\_\allowbreak orthPoly}, \texttt{fishburn\allowbreak Moment\_\allowbreak newtonBasis}, \texttt{qMeixner\allowbreak Poly\_\allowbreak orthogonality}, \texttt{cf1ConvQ\_\allowbreak two\_\allowbreak mul\_\allowbreak coeff} & \texttt{QMeixner} & (b) Lean module \\
 Helpers \& \texttt{Audit} locks & \texttt{qBinom\_\allowbreak absorption}, \texttt{catWeight\_\allowbreak step}, \texttt{sTail\_\allowbreak unfold}, \texttt{coeff\_\allowbreak truncEval\_\allowbreak eq\_\allowbreak of\_\allowbreak le}, \texttt{fishburn\allowbreak Hankel\_\allowbreak eq\_\allowbreak LDL}, \texttt{fourParam\allowbreak Rising\_\allowbreak fishburn\_\allowbreak eq\_\allowbreak qBinom\_\allowbreak mul\_\allowbreak qFalling}, \texttt{orthPoly\_\allowbreak favard\_\allowbreak orth}, \texttt{orthPoly\_\allowbreak annihilate\_\allowbreak pow\_\allowbreak lt}, \texttt{rsTable\_\allowbreak orthPoly\_\allowbreak duality}, \texttt{genConv\_\allowbreak even\_\allowbreak rec}, \texttt{fourParam\allowbreak OrthPoly\_\allowbreak fishburn\_\allowbreak eq\_\allowbreak qMeixner\allowbreak Poly}, \texttt{audit\_\allowbreak qMeixner\allowbreak Poly\_\allowbreak q2\_\allowbreak deg2\_\allowbreak newton}, \texttt{audit\_\allowbreak a289315\_\allowbreak shifted\_\allowbreak hankel\_\allowbreak dets}, \texttt{audit\_\allowbreak fubini\_\allowbreak zeng\_\allowbreak qLaguerre\_\allowbreak hankel\_\allowbreak q2\_\allowbreak m3} & \texttt{Catalytic}, \texttt{Convergents}, \texttt{Hankel}, \texttt{FourParam}, \texttt{QMeixner}, \texttt{Audit} & (b) Lean helpers \\
-Sec.~\ref{sec:intro} o.g.f., Thm.~\ref{thm:orth-hankel}(ii), Rem.~\ref{rem:mobius} & Jel\'inek~\cite[Thm.~2.1]{Jel12} (external); $\mathbb{Q}(q,y)$ ${}_2\phi_1$ $q$-Meixner, $[n]_{q^2,q}$ 8-base check, $G/(t v)$ diagonal, M\"obius $\widetilde{F}_2$/$\mathcal{R}_q$, Tables~\ref{tab:prefixes} and~\ref{tab:hankel} & Prose + \texttt{verify/*.py} & (c) Prose + script \\
+Sec.~\ref{sec:intro} o.g.f., Thm.~\ref{thm:orth-hankel}(ii), Rem.~\ref{rem:mobius} & Jel\'inek~\cite[Thm.~2.1]{Jel12} (external); $\mathbb{Q}(q,y)$ ${}_2\phi_1$ $q$-Meixner, $[n]_{q^2,q}$ 8-base check, $G/(t v)$ diagonal, M\"obius $\widetilde{F}_2$/$\mathcal{R}_q$, Tables~\ref{tab:prefixes} and~\ref{tab:hankel} & Prose + \texttt{verify/\allowbreak verify\_\allowbreak oeis\_\allowbreak a289315.py} & (c) Prose + script \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -802,11 +803,11 @@ E.~Andresen and K.~Kjeldsen, \emph{On certain subgraphs of a complete transitive
 \bibitem{Bal15}
 P.~Bala, \emph{Some S-fractions related to the expansions of $\sin(ax)/\cos(bx)$ and $\cos(ax)/\cos(bx)$}, OEIS electronic note (2015), \S 1. \url{https://oeis.org/A002439/a002439.pdf}
 
-\bibitem{Bal17b}
-P.~Bala and OEIS Foundation Inc., \emph{Sequence A289314: Number of $n \times n$ Fishburn matrices with entries in $\{0,1,2\}$}, The On-Line Encyclopedia of Integer Sequences (2017). \url{https://oeis.org/A289314}
-
 \bibitem{Bal17a}
 P.~Bala and OEIS Foundation Inc., \emph{Sequence A289315: Number of $n \times n$ Fishburn matrices with entries in $\{0,1,2,3\}$}, The On-Line Encyclopedia of Integer Sequences (2017). \url{https://oeis.org/A289315}
+
+\bibitem{Bal17b}
+P.~Bala and OEIS Foundation Inc., \emph{Sequence A289314: Number of $n \times n$ Fishburn matrices with entries in $\{0,1,2\}$}, The On-Line Encyclopedia of Integer Sequences (2017). \url{https://oeis.org/A289314}
 
 \bibitem{BCDK10}
 M.~Bousquet-M\'elou, A.~Claesson, M.~Dukes, and S.~Kitaev, \emph{$(2+2)$-free posets, ascent sequences and pattern avoiding permutations}, J. Combin. Theory Ser. A \textbf{117} (2010), no.~7, 884--909 (\href{https://arxiv.org/abs/0806.0666v2}{arXiv:0806.0666v2}). \href{https://doi.org/10.1016/j.jcta.2009.12.007}{doi:10.1016/j.jcta.2009.12.007}

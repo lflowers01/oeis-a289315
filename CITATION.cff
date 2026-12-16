@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this formalization or companion paper, please cite it as below."
-title: "Stieltjes Continued Fractions and Hankel Determinants for Generalized q-Fishburn Generating Functions"
+title: "Stieltjes Continued Fractions, Weighted Motzkin Paths, and q-Meixner Polynomials for Generalized q-Fishburn Series"
 type: software
 version: "1.0.0"
-# Aligned with lakefile.toml version = "1.0.0".
+# Matches lakefile.toml version = "1.0.0".
 license: "Apache-2.0"
 authors:
   - family-names: "Flowers"
@@ -13,10 +13,13 @@ authors:
 keywords:
   - "Fishburn matrices"
   - "interval orders"
+  - "weighted Motzkin paths"
   - "Stieltjes continued fractions"
-  - "Jacobi continued fractions"
+  - "q-Stirling numbers"
+  - "q-Fubini numbers"
+  - "q-Meixner polynomials"
+  - "octabasic Laguerre polynomials"
   - "Hankel determinants"
-  - "q-binomial coefficients"
   - "OEIS A289315"
   - "OEIS A289314"
   - "OEIS A005321"
@@ -25,7 +28,7 @@ keywords:
   - "formal verification"
 preferred-citation:
   type: article
-  title: "Stieltjes Continued Fractions and Hankel Determinants for Generalized q-Fishburn Generating Functions"
+  title: "Stieltjes Continued Fractions, Weighted Motzkin Paths, and q-Meixner Polynomials for Generalized q-Fishburn Series"
   authors:
     - family-names: "Flowers"
       given-names: "Lucas"
