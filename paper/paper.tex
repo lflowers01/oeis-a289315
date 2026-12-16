@@ -63,7 +63,7 @@ correspond to the two unlabeled interval orders on two elements without duplicat
 
 Across all dimensions $n \ge 0$, OEIS A005321 ($1, 1, 2, 10, 122, 3346, \dots$) counts $n \times n$ primitive $(0,1)$ Fishburn matrices, whereas the weight-counted Fishburn numbers OEIS A022493 ($1, 1, 2, 5, 15, 53, \dots$) enumerate nonnegative-integer Fishburn matrices by entry sum~\cite{Zag01,BCDK10}. At $q = 3$ and $q = 4$, OEIS A289314 ($1, 2, 12, 264, 19632, \dots$) and A289315 ($1$, $3$, $36$, $2052$, $505764$, $\dots$) record the dimension counts over $\{0,1,2\}$ and $\{0,1,2,3\}$~\cite{Bal17b,Bal17a,HJS23}.
 
-Jovovi\'c posted the rational-product ordinary generating function at $q = 2$ on the OEIS in 2008~\cite{Slo17}, and Jel\'inek~\cite[Theorem~2.1 and Corollary~2.4]{Jel12} proved for every integer $q \ge 2$ that the dimension generating function of $(q-1)$-colored primitive Fishburn matrices is
+Jovovi\'c posted the rational-product ordinary generating function at $q = 2$ on the OEIS in 2008~\cite{Slo17}, and Jel\'inek~\cite[Theorem~2.1]{Jel12} (at $v = w = x = y = q - 1$ plus the $n = 0$ empty matrix, generalizing~\cite[Corollary~2.4]{Jel12} at $q = 2$) proved for every integer $q \ge 2$ that the dimension generating function of $(q-1)$-colored primitive Fishburn matrices is
 \begin{equation}\label{eq:fq-def}
 F_q(X) \coloneqq \sum_{n=0}^{\infty} X^n \prod_{i=1}^n \frac{q^i - 1}{1 + (q^i - 1)X}.
 \end{equation}
@@ -167,7 +167,7 @@ F_q Q_m^{(1)} - P_m^{(1)} = \Biggl(\prod_{j=1}^m c_j(q)\Biggr) X^m + O(X^{m+1}),
 For every integer $q \ge 2$, and in particular for $q = 2$ \textup{(}OEIS A005321\textup{)}, $q = 3$ \textup{(}OEIS A289314\textup{)}, and $q = 4$ \textup{(}OEIS A289315\textup{)}, both continued fractions $\CFone$ and $\CFtwo$ in~\eqref{eq:cf1}--\eqref{eq:cf2} converge coefficientwise in $\mathbb{Z}\llbracket X\rrbracket$ to $F_q(X)$.
 \end{corollary}
 
-Throughout the paper we standardize on $1$-indexed Jacobi products $\lambda_k$ ($k \ge 1$, with $\lambda_0 \coloneqq 0$). For $F_q(X)$, define
+Throughout the paper, Jacobi products $\lambda_k$ are $1$-indexed ($k \ge 1$, with $\lambda_0 \coloneqq 0$). For $F_q(X)$, define
 \begin{equation}\label{eq:bk-lk}
 \begin{aligned}
 b_0(q) &= q - 1, \qquad b_k(q) = (q^k - 1)^2 + q^k(q^{k+1} - 1) \quad (k \ge 1), \\
@@ -427,7 +427,7 @@ G_{2k}(1 - \alpha_{2k} t G_{2k+1}) &= G_{2k} - \alpha_{2k} t J_k = 1, \\
 G_{2k+1}(1 - \alpha_{2k+1} t G_{2k+2}) &= J_k G_{2k}^{-1}\bigl(1 - \alpha_{2k+1} t - \lambda_{k+1} t^2 J_{k+1}\bigr) = G_{2k}^{-1}(1 + \alpha_{2k} t J_k) = 1.
 \end{align*}
 
-Write $\Pi_m = \prod_{j=1}^m \alpha_j$. We prove by induction on $k \ge 0$ the exact remainder identities
+Write $\Pi_m = \prod_{j=1}^m \alpha_j$. Induction on $k \ge 0$ yields the exact remainder identities
 \begin{equation}\label{eq:rem-parity}
 \begin{aligned}
 \mathcal{F} Q_{2k}(\alpha; t) - P_{2k}(\alpha; t) &= \Pi_{2k} t^{2k}\widetilde{C}_k(t), \\
@@ -493,7 +493,7 @@ For~\eqref{eq:conv-odd}--\eqref{eq:conv-even}, induct on $k$ simultaneously for 
 \[
 U_{2k+3}^{(2)} = U_{2k+2}^{(2)} - d_{2k+1}X U_{2k+1}^{(2)} = U_{2k+2}^{(1)} - \bigl(d_{2k+1} - (q^{k+1} - 1)\bigr)X U_{2k+1}^{(1)} = U_{2k+3}^{(1)}.
 \]
-Next, using $c_{2k+3}(q) - d_{2k+2}(q) = q^{k+2} - 1$ and $d_{2k+2}(q)(q^{k+1} - 1) = (q^{k+2} - 1)c_{2k+2}(q)$, we obtain for $U \in \{P, Q\}$,
+Next, $c_{2k+3}(q) - d_{2k+2}(q) = q^{k+2} - 1$ and $d_{2k+2}(q)(q^{k+1} - 1) = (q^{k+2} - 1)c_{2k+2}(q)$ yield, for $U \in \{P, Q\}$,
 \begin{align*}
 U_{2k+4}^{(2)} &= U_{2k+3}^{(1)} - d_{2k+2}X\bigl(U_{2k+2}^{(1)} + (q^{k+1} - 1)X U_{2k+1}^{(1)}\bigr) \\
 &= \bigl(U_{2k+3}^{(1)} - c_{2k+3}X U_{2k+2}^{(1)}\bigr) + (q^{k+2} - 1)X\bigl(U_{2k+2}^{(1)} - c_{2k+2}X U_{2k+1}^{(1)}\bigr) \\
@@ -574,7 +574,7 @@ p_n(Y; q, a, b, c) = \sum_{k=0}^n (-1)^{n-k} q^{\binom{n-k}{2}} w_{n,k}(q, a, b)
 \begin{proof}
 For~(i), reading $[t^{d+1}]$ in $(1 - c[r+1]_q t)B_{r+1}(t; q, c) = t B_r(t; q, c)$ gives $\mathcal{L}_{r+1; q,c}((Y - c[r+1]_q)f(Y)) = \mathcal{L}_{r; q,c}(f(Y))$ for every $f \in R[Y]$. Iterating down to $\mathcal{L}_{0; q,c}(g) = g(0)$ yields $\mathcal{L}_{r; q,c}\bigl(g(Y)\prod_{i=1}^r (Y - c[i]_q)\bigr) = g(0)$. Because $N_k(Y; q, c)$ carries the $i = 0$ factor $Y$ when $k \ge 1$, this gives $\mathcal{L}_{r; q,c}(N_k) = 0$ for $r < k$, while $[t^d]B_r = 0$ ($d < r$) and $[t^r]B_r = 1$ give $\mathcal{L}_{r; q,c}(N_k) = 0$ for $r > k$ and $\mathcal{L}_{k; q,c}(N_k) = 1$. Summing $\mathcal{F}(t; q,a,b,c) = \sum_{r \ge 0} w_{r,0}(q,a,b) B_r(t; q, c)$ gives $\mathcal{L}_{q,a,b,c}(N_k) = w_{k,0}(q,a,b)$.
 
-For~(ii), set $u_{n,k} = (-1)^{n-k} q^{\binom{n-k}{2}} w_{n,k}(q, a, b)$ for $0 \le k \le n$, and $u_{n,k} = 0$ otherwise. At $n = 0$ and $n = 1$, $u_{0,0}N_0 = 1 = p_0$ and $u_{1,1}N_1 + u_{1,0}N_0 = Y - (a + b) = p_1$. For $n \ge 1$, we check the scalar three-term recurrence
+For~(ii), set $u_{n,k} = (-1)^{n-k} q^{\binom{n-k}{2}} w_{n,k}(q, a, b)$ for $0 \le k \le n$, and $u_{n,k} = 0$ otherwise. At $n = 0$ and $n = 1$, $u_{0,0}N_0 = 1 = p_0$ and $u_{1,1}N_1 + u_{1,0}N_0 = Y - (a + b) = p_1$. For $n \ge 1$, consider the scalar three-term recurrence
 \begin{equation}\label{eq:unk-step}
 u_{n+1,k} = u_{n,k-1} + \bigl(c[k]_q - b_n(q,a,b,c)\bigr)u_{n,k} - \lambda_n(q,a,b,c)u_{n-1,k} \qquad (k \ge 0).
 \end{equation}
@@ -632,7 +632,7 @@ $(0, q-1, -(q-1))$ & $F_q(X)$ (at $t = X$; $\CFone$) & $q^{k-1}(q^k - 1),\; (q^k
 \end{tabular}
 \end{table}
 
-Simion and Stanton~\cite{SS94,SS96} defined the monic octabasic Laguerre polynomials via $P_{n+1}(x) = (x - \beta_n)P_n(x) - \gamma_n P_{n-1}(x)$ with scalar parameters $\tilde{a}, \tilde{b}$ and eight bases $p_1, q_1, p_2, q_2, p_3, q_3, p_4, q_4$ (renamed here to avoid colliding with our base $q$):
+Simion and Stanton~\cite{SS94,SS96} defined the monic octabasic Laguerre polynomials via $P_{n+1}(x) = (x - \beta_n)P_n(x) - \gamma_n P_{n-1}(x)$ with scalar parameters $\tilde{a}, \tilde{b}$ and eight bases $p_1, q_1, p_2, q_2, p_3, q_3, p_4, q_4$ (renamed here to avoid colliding with the base $q$):
 \[
 \beta_n = \tilde{a}[n+1]_{p_1,q_1} + \tilde{b}[n]_{p_2,q_2}, \qquad \gamma_n = \tilde{a}\tilde{b}[n]_{p_3,q_3}[n]_{p_4,q_4}, \qquad [n]_{u,w} \coloneqq \frac{u^n - w^n}{u - w}.
 \]
@@ -661,7 +661,7 @@ Inducting on $i$ from $R_{0,k} = \delta_{k,0}$ yields Stieltjes and Rogers's dec
 \begin{equation}\label{eq:hankel-ldl}
 [t^{i+j}]\mathcal{F}(t; q,a,b,c) = R_{i+j,0} = \sum_{k=0}^{\min(i,j)} R_{i,k}\Lambda_k R_{j,k}, \qquad H_m(q,a,b,c) = L_m \Delta_m L_m^{\mathsf{T}},
 \end{equation}
-where $L_m = (R_{i,k})_{0 \le i,k < m}$ is unit lower-triangular and $\Delta_m = \operatorname{diag}(\Lambda_0, \dots, \Lambda_{m-1})$ (illustrated at $m = 3, q = 2$ in Example~\ref{ex:small-n}(d)). Taking determinants gives $\det H_m(q,a,b,c) = \prod_{k=0}^{m-1} \Lambda_k = \prod_{r=1}^{m-1} \lambda_r(q,a,b,c)^{m-r}$. Since $\lambda_r(q,a,b,c) = q^{r-1}[r]_q(a + b[r]_q)(c + b q^r)$ and $\sum_{r=1}^{m-1} (r - 1)(m - r) = \binom{m}{3}$, we obtain~\eqref{eq:four-param-hankel}. Specializing $(a,b,c) = (0, q - 1, -(q - 1))$ sends $[r]_q(a + b[r]_q)(c + b q^r)$ to $(q^r - 1)^3$ and proves~\eqref{eq:fishburn-hankel}.
+where $L_m = (R_{i,k})_{0 \le i,k < m}$ is unit lower-triangular and $\Delta_m = \operatorname{diag}(\Lambda_0, \dots, \Lambda_{m-1})$ (illustrated at $m = 3, q = 2$ in Example~\ref{ex:small-n}(d)). Taking determinants gives $\det H_m(q,a,b,c) = \prod_{k=0}^{m-1} \Lambda_k = \prod_{r=1}^{m-1} \lambda_r(q,a,b,c)^{m-r}$. Since $\lambda_r(q,a,b,c) = q^{r-1}[r]_q(a + b[r]_q)(c + b q^r)$ and $\sum_{r=1}^{m-1} (r - 1)(m - r) = \binom{m}{3}$, equation~\eqref{eq:four-param-hankel} follows. Specializing $(a,b,c) = (0, q - 1, -(q - 1))$ sends $[r]_q(a + b[r]_q)(c + b q^r)$ to $(q^r - 1)^3$ and proves~\eqref{eq:fishburn-hankel}.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:shifted-hankel}]
@@ -791,7 +791,7 @@ I directed this research, approved the target problem, repository publication, a
 \raggedright
 
 \bibitem{AND15}
-R.~\'Alvarez-Nodarse and A.~J.~Dur\'an, \emph{On orthogonal polynomials with respect to some discrete measures and $q$-calculus}, J. Math. Anal. Appl. \textbf{424} (2015), no.~1, 304--320. \href{https://doi.org/10.1016/j.jmaa.2014.11.011}{doi:10.1016/j.jmaa.2014.11.011}
+R.~\'Alvarez-Nodarse and A.~J.~Dur\'an, \emph{Using $\mathcal{D}$-operators to construct orthogonal polynomials satisfying higher order $q$-difference equations}, J. Math. Anal. Appl. \textbf{424} (2015), no.~1, 304--320 (\href{https://arxiv.org/abs/1309.3296v1}{arXiv:1309.3296v1}). \href{https://doi.org/10.1016/j.jmaa.2014.11.011}{doi:10.1016/j.jmaa.2014.11.011}
 
 \bibitem{AJ14}
 G.~E.~Andrews and V.~Jel\'inek, \emph{On $q$-series identities related to interval orders}, European J. Combin. \textbf{39} (2014), 178--187 (\href{https://arxiv.org/abs/1309.6669v2}{arXiv:1309.6669v2}). \href{https://doi.org/10.1016/j.ejc.2014.01.003}{doi:10.1016/j.ejc.2014.01.003}
@@ -836,7 +836,7 @@ A.~Kasraoui, D.~Stanton, and J.~Zeng, \emph{The combinatorics of Al-Salam--Chiha
 D.~Kim and J.~Zeng, \emph{On a continued fraction formula of Wall}, Ramanujan J. \textbf{4} (2000), no.~4, 421--427. \href{https://doi.org/10.1023/A:1009820100483}{doi:10.1023/A:1009820100483}
 
 \bibitem{KS98}
-R.~Koekoek and R.~F.~Swarttouw, \emph{The Askey-scheme of hypergeometric orthogonal polynomials and its $q$-analogue}, Delft University of Technology, Report 98-17 (1998), \S 3.13, pp.~97--98. \url{https://tudelft.roelofkoekoek.nl/documents/as98.pdf#page=97}
+R.~Koekoek and R.~F.~Swarttouw, \emph{The Askey-scheme of hypergeometric orthogonal polynomials and its $q$-analogue}, Delft University of Technology, Report 98-17 (1998), \S 3.13, pp.~95--96. \url{https://tudelft.roelofkoekoek.nl/documents/as98.pdf#page=97}
 
 \bibitem{OMA26}
 Open Math Agents Contributors, \emph{Lean~4 formalization of Gladkovskii's Euler continued fraction on OEIS A022493}, GitHub repository \texttt{lefttosolve2/open-math-agents} (2026). \url{https://github.com/lefttosolve2/open-math-agents}

@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "Stieltjes continued fractions, orthogonal polynomials, and Hankel determinants for generalized q-Fishburn series"
+  name: "Stieltjes continued fractions, weighted Motzkin paths, and q-Meixner polynomials for generalized q-Fishburn series"
   description: >-
     For q in a commutative ring R, let F_q(X) = sum_{n >= 0} X^n prod_{i=1}^n (q^i - 1) /
     (1 + (q^i - 1) X) in R[[X]]. At q = 2, Greenough (1976) enumerated unlabeled interval
@@ -46,12 +46,12 @@ classification:
     - "68V20"
 
 sources:
-  - title: "Stieltjes Continued Fractions, Orthogonal Polynomials, and Hankel Determinants for Generalized q-Fishburn Series"
+  - title: "Stieltjes Continued Fractions, Weighted Motzkin Paths, and q-Meixner Polynomials for Generalized q-Fishburn Series"
     authors:
       - "Lucas Flowers"
     id: "paper/paper.pdf"
     type: "paper"
-    location: "paper/paper.pdf (LaTeX source paper/paper.tex, Markdown twin paper/paper.md): Theorems 1.1, 1.3, 1.5, Corollaries 1.2, 1.4, 1.6, Example 1.7, Lemmas 2.1-2.2, Propositions 3.1-3.2, Remark 3.3, Proposition 4.1, Tables 1-4, and Appendix A"
+    location: "paper/paper.pdf (LaTeX source paper/paper.tex, Markdown twin paper/paper.md): Theorems 1.1, 1.3, 1.5, Corollaries 1.2, 1.4, 1.6, Example 1.7, Lemmas 2.1-2.2, Propositions 3.1-3.2, Remark 3.3, Proposition 4.1, Tables 1-5, and Appendix A"
     relationship: "formalizes"
     author_endorsement: "participated"
     note: >-
@@ -142,7 +142,7 @@ sources:
       - "Rene F. Swarttouw"
     id: "https://tudelft.roelofkoekoek.nl/documents/as98.pdf"
     type: "paper"
-    location: "Delft University of Technology, Report 98-17 (1998), Section 3.13 (q-Meixner), pp. 97-98, equations (3.13.1), (3.13.2), and (3.13.4)"
+    location: "Delft University of Technology, Report 98-17 (1998), Section 3.13 (q-Meixner), pp. 95-96, equations (3.13.1), (3.13.2), and (3.13.4)"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
@@ -448,7 +448,7 @@ fidelity:
     degree-m product vanishes so PowerSeries.order can strictly exceed m, reflected by
     (m : ENat) <= PowerSeries.order (...) paired with the exact degree-m coefficient identity.
     (3) Manuscript proof routes, indexing convention, and companion v3 modules (Appendix A,
-    Table 4): In Lean, jLambda and fourParamJLambda index alpha_{2k+1} * alpha_{2k+2} from
+    Table 5): In Lean, jLambda and fourParamJLambda index alpha_{2k+1} * alpha_{2k+2} from
     k = 0 (jLambda q k = lambda_{k+1}(q)), whereas Sections 1-4 of the manuscript index
     lambda_k = alpha_{2k-1} * alpha_{2k} from k = 1. OeisA289315/FourParam.lean formalizes
     Theorem 1.1(1)-(3), Corollary 1.2, Theorem 1.3(1), Corollary 1.6 (CommRing determinant),
@@ -462,7 +462,7 @@ fidelity:
     at q = 4, m = 0..3, degree-1 and degree-2 qMeixnerPoly Newton witnesses at q = 2, and
     q = 2, m = 3 Fubini/Zeng/q-Laguerre Hankel witnesses, while #print axioms inspects all nine
     selected declarations plus 33 extension theorems. Theorem 1.5(2) (Q(q, y) 2phi1 q-Meixner
-    identification), Remark 3.3 (Mobius M_q(z) and Rogers-Fine R_q(w) obstructions), and the
+    identification), Remark 3.3 (Mobius F_tilde_q(z) and Rogers-Fine R_q(w) obstructions), and the
     real-analytic Stieltjes [0, infinity) measure citation in Corollary 1.6 are prose companions
     backed by bounded checks in the 1882-line verifier verify/verify_oeis_a289315.py.
     (4) Module split and targeted Mathlib imports: Challenge.lean and OeisA289315/Defs.lean
@@ -496,7 +496,7 @@ alignment:
   namespace: "OeisA289315"
   statements:
     - source: >-
-        Companion manuscript (paper/paper.pdf, Section 1.1, eq. (1.1) and Appendix A, Table 4),
+        Companion manuscript (paper/paper.pdf, Section 1.1, eq. (1.1) and Appendix A, Table 5),
         establishing HasSum convergence in PowerSeries.WithPiTopology for the rational-product
         series F_q(X) of Jovovic (2008, q = 2) and Jelinek (2012, Theorem 2.1, q >= 2).
       lean: "OeisA289315.fishburnGF_hasSum"
@@ -542,7 +542,7 @@ alignment:
     - source: >-
         Closed evaluation of the m x m Hankel determinant det([X^(i+j)] F_q(X))_{0 <= i,j < m}
         = q^(m(m-1)(m-2)/6) prod_{r=1}^{m-1} (q^r - 1)^(3(m - r)) over any CommRing R
-        (Theorem 1.5(3) and Section 4.2, via OeisA289315.fishburnHankel_eq_LDL).
+        (Theorem 1.5(3) and Section 4.3, via OeisA289315.fishburnHankel_eq_LDL).
       lean: "OeisA289315.fishburn_hankel_det"
       module: "Solution"
       status: "proved"
@@ -566,7 +566,7 @@ acknowledgements: >-
   Kotesovec, and the OEIS Foundation; E. Andresen, K. Kjeldsen, T. Lockman Greenough, Vit
   Jelinek, Hsien-Kuei Hwang, Emma Yu Jin, Michael J. Schlosser (including helpful feedback on an
   earlier draft), Rodica Simion, Dennis Stanton, Dongsu Kim, Anisse Kasraoui, George Gasper,
-  Mizan Rahman, Roelof Koekoek, Rene F. Swarttouw, Rogelio Alvarez-Nodarse, Antonio J. Duran,
+  Mizan Rahman, Roelof Koekoek, Rene F. Swarttouw, Renato Alvarez-Nodarse, Antonio J. Duran,
   Thomas J. Stieltjes, Leonard J. Rogers, Hubert S. Wall, Philippe Flajolet, Alan D. Sokal, and
   Jiang Zeng for prior work on Fishburn matrices, q-orthogonal polynomials, and continued
   fractions; Google Antigravity (gemini-4-carbon, gemini-4-neon, and gemini-4-hydrogen, Google
