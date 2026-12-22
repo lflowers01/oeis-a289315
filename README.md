@@ -1,6 +1,6 @@
 # Lean 4 Proofs of Generalized q-Fishburn, (q, y)-Fubini, and Four-Parameter Stieltjes Continued Fractions, q-Meixner Orthogonality, and Hankel Determinants
 
-[![Palomar Mechanical Preflight](https://github.com/lflowers01/oeis-a289315/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/oeis-a289315/actions/workflows/palomar-preflight.yml)
+[![Palomar Mechanical Preflight](https://github.com/lflowers01/oeis-a289315/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/oeis-a289315/actions/workflows/palomar-preflight.yml) [![Palomar registered](https://img.shields.io/badge/Palomar-registered%20%C2%B7%20PALOMAR--2026--12--22--000040-2ea44f)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000040) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25518660.svg)](https://doi.org/10.5281/zenodo.25518660)
 
 **Author & Maintainer:** Lucas Daniel Flowers (Purdue University, `lflowers01`)  
 **AI Co-Investigator & Formalization System:** Automated tooling under human direction (not an author or co-investigator) via Google Antigravity (`gemini-4-carbon`, `gemini-4-neon`, and `gemini-4-hydrogen` via emulated T3 Code driver) and OpenAI Codex (`gpt-6.2-sol`)  
